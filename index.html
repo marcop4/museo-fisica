@@ -65,12 +65,12 @@
           </p>
 
           <div class="hero-actions">
-            <a href="./plano-inclinado/" class="btn-brass">
-              <span>Explorar El Plano Inclinado</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+            <a href="#catalogo" class="btn-brass">
+              <span>Recorrer el Catálogo de Maquetas</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
             </a>
-            <a href="#catalogo" class="btn-ghost">
-              <span>Recorrer el Catálogo</span>
+            <a href="#sede" class="btn-ghost">
+              <span>Conocer la Sede CPU</span>
             </a>
           </div>
 
@@ -90,48 +90,68 @@
           </dl>
         </div>
 
-        <!-- Vitrina Destacada: Maqueta Activa -->
-        <aside class="featured-showcase" aria-label="Maqueta destacada activa">
-          <a href="./plano-inclinado/" class="showcase-card">
-            <div class="showcase-frame">
+        <!-- Placa Oficial del Museo Itinerante (sin protagonismo individual) -->
+        <aside class="featured-showcase" aria-label="Placa institucional del Museo Itinerante">
+          <div class="museum-crest-card">
+            <div class="crest-stage">
               <span class="corner tl" aria-hidden="true"></span>
               <span class="corner tr" aria-hidden="true"></span>
               <span class="corner bl" aria-hidden="true"></span>
               <span class="corner br" aria-hidden="true"></span>
+              <div class="plate-grid-bg" aria-hidden="true"></div>
 
-              <img
-                src="./plano-inclinado/public/images/maqueta-vitrina.jpg"
-                alt="Maqueta real del Plano Inclinado en la vitrina del Museo Itinerante UNSM"
-                loading="eager"
-              />
-              <div class="showcase-vignette" aria-hidden="true"></div>
+              <!-- Emblema Científico Vectorial (Mecánica · Termodinámica · Electromagnetismo) -->
+              <svg class="crest-svg" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="180" cy="110" r="84" stroke="#d4a34a" stroke-opacity="0.35" stroke-width="1"/>
+                <circle cx="180" cy="110" r="68" stroke="#d4a34a" stroke-width="1.2" stroke-dasharray="3 4"/>
+                <circle cx="180" cy="110" r="44" stroke="#62b0a2" stroke-opacity="0.55" stroke-width="1.1"/>
+                <ellipse cx="180" cy="110" rx="86" ry="30" transform="rotate(-24 180 110)" stroke="#d4a34a" stroke-width="1.3"/>
+                <ellipse cx="180" cy="110" rx="86" ry="30" transform="rotate(24 180 110)" stroke="#62b0a2" stroke-width="1.3"/>
+                <line x1="66" y1="110" x2="294" y2="110" stroke="#f4ede2" stroke-opacity="0.22" stroke-width="1"/>
+                <line x1="180" y1="18" x2="180" y2="202" stroke="#f4ede2" stroke-opacity="0.22" stroke-width="1"/>
+                <polygon points="180,82 204,126 156,126" stroke="#f4ede2" stroke-width="1.5" fill="rgba(212,163,74,0.12)"/>
+                <circle cx="180" cy="110" r="5" fill="#d4a34a"/>
+                <circle cx="104" cy="76" r="4" fill="#84cfc1"/>
+                <circle cx="256" cy="144" r="4" fill="#e7bf73"/>
+                <circle cx="248" cy="74" r="3.5" fill="#e38664"/>
+                <text x="180" y="14" text-anchor="middle" fill="#a69c8d" font-family="monospace" font-size="8.5" letter-spacing="2">0°</text>
+                <text x="308" y="113" text-anchor="start" fill="#a69c8d" font-family="monospace" font-size="8.5">90°</text>
+                <text x="52" y="113" text-anchor="end" fill="#a69c8d" font-family="monospace" font-size="8.5">270°</text>
+              </svg>
 
-              <span class="showcase-tag">
-                <span class="live-dot" aria-hidden="true"></span>
-                EXPERIENCIA 3D INTERACTIVA
-              </span>
-
-              <span class="plate-signature" title="Encargado de maqueta">Marco</span>
+              <span class="crest-top-tag">CONVENIO UNSM · CONCYTEC</span>
+              <span class="crest-coords">TARAPOTO · SAN MARTÍN · PERÚ</span>
             </div>
 
-            <div class="showcase-body">
-              <div class="showcase-meta">
-                <span class="code-plate">EXP. 01</span>
-                <span class="wing-label">Mecánica Clásica</span>
+            <div class="crest-body">
+              <div class="crest-header-row">
+                <span class="code-plate">COLECCIÓN 2026</span>
+                <span class="wing-label">Divulgación Científica</span>
               </div>
-              <h2 class="showcase-title">El Plano Inclinado</h2>
-              <p class="showcase-desc">
-                Despiece anatómico 3D, manivela de inclinación real, vectores de fuerza en tiempo real y curador interactivo.
+              <h2 class="crest-title">Gabinete Interactivo de Física</h2>
+              <p class="crest-desc">
+                Diez maquetas experimentales distribuidas en tres salas temáticas para demostrar principios clásicos de la física de forma visual, táctil y accesible.
               </p>
-              <div class="showcase-footer">
-                <code class="formula-chip">F∥ = m · g · sen(θ)</code>
-                <span class="enter-link">
-                  Ingresar a sala
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                </span>
+
+              <div class="crest-index">
+                <button type="button" class="crest-row" data-wing-jump="mecanica">
+                  <span class="crest-roman">I</span>
+                  <span class="crest-name">Mecánica Clásica</span>
+                  <span class="crest-qty">02 maquetas →</span>
+                </button>
+                <button type="button" class="crest-row" data-wing-jump="termodinamica">
+                  <span class="crest-roman">II</span>
+                  <span class="crest-name">Termodinámica</span>
+                  <span class="crest-qty">04 maquetas →</span>
+                </button>
+                <button type="button" class="crest-row" data-wing-jump="electricidad">
+                  <span class="crest-roman">III</span>
+                  <span class="crest-name">Electricidad y Magnetismo</span>
+                  <span class="crest-qty">04 maquetas →</span>
+                </button>
               </div>
             </div>
-          </a>
+          </div>
         </aside>
       </div>
     </section>
