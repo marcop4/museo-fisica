@@ -1,5 +1,7 @@
 node_modules/
 dist/
+_site/
+.netlify/
 .DS_Store
 *.log
 .env

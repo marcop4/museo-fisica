@@ -30,33 +30,7 @@ jobs:
           node-version: 20
 
       - name: Ensamblar Hall Principal, vistas QR (/objeto/:id) y compilar maquetas Vite
-        run: |
-          mkdir -p _site
-          cp index.html 404.html objetos.json _site/
-          cp -r assets _site/assets
-          cp -r objeto _site/objeto
-
-          # Recorre cada carpeta de maqueta en la raíz
-          for dir in */; do
-            name="${dir%/}"
-            case "$name" in
-              assets|objeto|_site|.git|.github) continue ;;
-            esac
-            if [ -f "$name/package.json" ]; then
-              echo ">>> Compilando maqueta Node/Vite: $name"
-              (cd "$name" && npm ci && npm run build)
-              mkdir -p "_site/$name"
-              cp -r "$name/dist/." "_site/$name/"
-              if [ -d "$name/public" ]; then
-                mkdir -p "_site/$name/public"
-                cp -r "$name/public/." "_site/$name/public/"
-              fi
-            elif [ -f "$name/index.html" ]; then
-              echo ">>> Copiando maqueta estática HTML: $name"
-              mkdir -p "_site/$name"
-              cp -r "$name/." "_site/$name/"
-            fi
-          done
+        run: bash scripts/build-site.sh
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

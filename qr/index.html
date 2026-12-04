@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Códigos QR Imprimibles · Museo Itinerante (CPU — UNSM)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/portal.css" />
+  <style>
+    .qr-admin-wrap { width: min(1180px, 100% - 32px); margin: 28px auto 64px; }
+    .qr-admin-bar {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; margin-bottom: 26px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .qr-url-control { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .qr-url-control input {
+      background: var(--bg-inset); border: 1px solid var(--border-card); border-radius: 9px;
+      padding: 9px 12px; color: var(--text-primary); font-family: var(--font-mono); font-size: 0.8rem; width: 310px;
+    }
+    .qr-sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .qr-placard {
+      background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 14px;
+      padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center;
+      position: relative; break-inside: avoid;
+    }
+    .qr-placard-top {
+      font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.12em;
+      color: var(--accent-gold); margin-bottom: 4px;
+    }
+    .qr-placard h2 {
+      font-family: var(--font-serif); font-size: 1.18rem; color: var(--text-primary); margin-bottom: 4px;
+    }
+    .qr-placard-sala {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-verdigris-bright); margin-bottom: 14px;
+    }
+    .qr-box {
+      background: #ffffff; padding: 10px; border-radius: 10px; margin-bottom: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qr-box img { width: 176px; height: 176px; display: block; }
+    .qr-placard-hint { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .qr-placard-url {
+      font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted);
+      word-break: break-all; margin-bottom: 12px;
+    }
+    .qr-placard-open {
+      font-size: 0.78rem; font-weight: 600; color: var(--accent-glow); text-decoration: none;
+    }
+    .qr-placard-sig {
+      position: absolute; right: 12px; bottom: 8px; font-family: var(--font-serif);
+      font-style: italic; font-size: 0.7rem; color: rgba(244,237,226,0.38);
+    }
+    @media (max-width: 960px) { .qr-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .qr-sheet { grid-template-columns: 1fr; } .qr-url-control input { width: 100%; } }
+    @media print {
+      body { background: #ffffff !important; color: #111111 !important; }
+      .no-print { display: none !important; }
+      .qr-admin-wrap { width: 100%; margin: 0; }
+      .qr-sheet { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .qr-placard {
+        background: #ffffff !important; border: 1.5px solid #222 !important; color: #111 !important;
+        box-shadow: none !important; padding: 14px;
+      }
+      .qr-placard h2, .qr-placard-hint { color: #111 !important; }
+      .qr-placard-top, .qr-placard-sala, .qr-placard-url { color: #444 !important; }
+      .qr-placard-open { display: none !important; }
+      .qr-placard-sig { color: #666 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-nav no-print">
+    <div class="nav-inner">
+      <a href="../" class="brand-lockup">
+        <span class="brand-pip"></span>
+        <span class="brand-stack">
+          <span class="brand-title">← MUSEO ITINERANTE</span>
+          <span class="brand-sub">TARJETAS QR PARA VITRINAS · CPU UNSM</span>
+        </span>
+      </a>
+      <button type="button" class="btn-brass" onclick="window.print()" style="padding:9px 16px;font-size:0.84rem;">
+        Imprimir / Guardar PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="qr-admin-wrap">
+    <div class="qr-admin-bar no-print">
+      <div>
+        <p class="section-kicker">GENERADOR AUTOMÁTICO DESDE OBJETOS.JSON</p>
+        <h1 class="section-title">Códigos QR de las Maquetas</h1>
+      </div>
+      <div class="qr-url-control">
+        <label for="base-url" style="font-size:0.8rem;color:var(--text-secondary);">Dominio público:</label>
+        <input id="base-url" type="url" value="https://museo-fisica.netlify.app" />
+      </div>
+    </div>
+
+    <section class="qr-sheet" id="qr-sheet"></section>
+  </main>
+
+  <script type="module">
+    const sheet = document.getElementById('qr-sheet');
+    const baseInput = document.getElementById('base-url');
+
+    if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
+      const originBase = window.location.href.replace(/\/qr\/?.*$/i, '');
+      baseInput.value = originBase;
+    }
+
+    let objects = [];
+
+    function renderQRs() {
+      const base = baseInput.value.replace(/\/+$/, '');
+      sheet.innerHTML = objects.map((obj) => {
+        const targetUrl = `${base}/objeto/${encodeURIComponent(obj.id)}`;
+        const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(targetUrl)}`;
+        return `
+          <article class="qr-placard">
+            <div class="qr-placard-top">MUSEO ITINERANTE CPU — UNSM · ${obj.codigo || obj.id.toUpperCase()}</div>
+            <h2>${obj.nombre}</h2>
+            <div class="qr-placard-sala">${obj.sala}</div>
+            <div class="qr-box">
+              <img src="${qrImg}" alt="Código QR de ${obj.nombre}" loading="lazy" />
+            </div>
+            <p class="qr-placard-hint">Escanea para consultar al Curador IA sobre esta maqueta</p>
+            <div class="qr-placard-url">${targetUrl}</div>
+            <a href="../objeto/?id=${encodeURIComponent(obj.id)}" class="qr-placard-open">Probar ficha QR →</a>
+            ${obj.firma ? `<span class="qr-placard-sig">— ${obj.firma}</span>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    const res = await fetch('../objetos.json');
+    const data = await res.json();
+    objects = data.objetos || [];
+    renderQRs();
+    baseInput.addEventListener('input', renderQRs);
+  </script>
+</body>
+</html>

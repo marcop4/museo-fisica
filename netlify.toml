@@ -1,0 +1,18 @@
+[build]
+  command = "bash scripts/build-site.sh"
+  publish = "_site"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Rutas limpias para códigos QR: /objeto/plano-inclinado -> /objeto/index.html (HTTP 200)
+[[redirects]]
+  from = "/objeto/:id"
+  to = "/objeto/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/objeto/:id/"
+  to = "/objeto/index.html"
+  status = 200

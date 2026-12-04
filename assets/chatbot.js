@@ -454,11 +454,10 @@ export class MuseumChatbot {
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
         body: JSON.stringify({
-          model: CHATBOT_CONFIG.model,
           objectId: this.object?.id || null,
+          audienceLevel: this.audienceLevel,
           systemPrompt: this.systemPrompt,
           messages: [
-            { role: 'system', content: `${this.systemPrompt}\nNivel de respuesta solicitado: ${this.audienceLevel}.` },
             ...history,
             { role: 'user', content: userText }
           ]
@@ -466,8 +465,10 @@ export class MuseumChatbot {
       });
       if (!res.ok) return null;
       const data = await res.json();
+      if (data.fallback) return null;
       const text = data.reply || data.choices?.[0]?.message?.content;
-      return text ? { reply: text.trim(), source: `LLM Externo · ${this.object?.nombre || 'Museo'}` } : null;
+      const prov = data.provider || 'LLM';
+      return text ? { reply: text.trim(), source: `${prov} · ${this.object?.nombre || 'Museo'}` } : null;
     } catch (_) {
       return null;
     } finally {
