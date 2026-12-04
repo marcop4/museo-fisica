@@ -1,40 +1,67 @@
 # Museo Itinerante de Ciencia y Tecnología · Sala de Física (CPU — UNSM)
 
-Portal web colaborativo del **Museo Itinerante de Ciencia y Tecnología**, ubicado en el **Centro Preuniversitario (CPU) de la Universidad Nacional de San Martín** (*Jr. Orellana N.° 575, Tarapoto*, convenio UNSM – CONCYTEC).
+Web colaborativa del **Museo Itinerante de Ciencia y Tecnología** (sede **CPU — Universidad Nacional de San Martín**, *Jr. Orellana N.° 575, Tarapoto*, convenio UNSM – CONCYTEC) con **vistas dinámicas por código QR (`/objeto/:id`)** y un **Chatbot Curador con IA de contexto dinámico**.
 
-El portal principal (`index.html`) presenta el museo y enlaza automáticamente cada maqueta desde [`maquetas.json`](./maquetas.json). Cada integrante desarrolla su maqueta dentro de su propia carpeta independiente sin generar conflictos con el resto del equipo.
+## Arquitectura del Proyecto (Separación Datos vs. Código)
 
-## Catálogo de Maquetas
-
-| Código | Maqueta | Sala | Carpeta | Estado |
-| :--- | :--- | :--- | :--- | :--- |
-| `EXP. 01` | **El Plano Inclinado** | Mecánica Clásica | [`plano-inclinado/`](./plano-inclinado/) | Activa (3D/SVG) |
-| `EXP. 02` | **El Pájaro Bebedor** | Termodinámica | `pajaro-bebedor/` | En montaje |
-| `EXP. 03` | **Máquina Electrostática de Wimshurst** | Electrostática | `maquina-wimshurst/` | En montaje |
-| `EXP. 04` | **El Mundo de la Electricidad** | Electricidad | `mundo-electricidad/` | En montaje |
-| `EXP. 05` | **Movimiento de Cuerpos** | Mecánica Clásica | `movimiento-cuerpos/` | En montaje |
-| `EXP. 06` | **Radiómetro de Crookes** | Termodinámica | `radiometro-crookes/` | En montaje |
-| `EXP. 07` | **Transformador Eléctrico** | Electromagnetismo | `transformador-electrico/` | En montaje |
-| `EXP. 08` | **Inductor de Thomson** | Electromagnetismo | `inductor-thomson/` | En montaje |
-| `EXP. 09` | **Potencia del Calor** | Termodinámica | `potencia-del-calor/` | En montaje |
-| `EXP. 10` | **Dilatación de Gases** | Termodinámica | `dilatacion-de-gases/` | En montaje |
-
-## Vista local del Portal y de El Plano Inclinado
-
-```bash
-# 1. Ver el Hall Principal del museo (desde la raíz del repositorio):
-python3 -m http.server 8080
-# Abrir http://127.0.0.1:8080
-
-# 2. Ejecutar la maqueta interactiva de El Plano Inclinado en modo desarrollo:
-cd plano-inclinado
-npm install
-npm run dev
+```text
+museo-fisica/
+├── objetos.json              ← ÚNICO archivo que edita el equipo (datos + contexto_ia)
+├── index.html                ← Réplica general del museo + Chatbot IA (modo Guía General)
+├── objeto/index.html         ← Vista móvil para QR (/objeto/:id) + Chatbot IA (contexto del objeto)
+├── 404.html                  ← Enrutador limpio para URLs /objeto/:id en GitHub Pages
+├── assets/
+│   ├── chatbot.js            ← Componente único reutilizable (RAG + prompt dinámico)
+│   ├── chatbot-config.js     ← Endpoint LLM externo opcional (sin API keys en el repo)
+│   ├── portal.js / .css      ← Hall Principal del museo
+│   └── engravings.js         ← Grabados técnicos vectoriales
+└── plano-inclinado/          ← Simulador 3D interactivo (ejemplo de maqueta con web propia)
 ```
 
-## Cómo integrar tu maqueta al portal (para integrantes del grupo)
+## Cómo agregar o actualizar una maqueta (Guía rápida para el equipo)
 
-1. Haz **Fork** de este repositorio (o clónalo si ya eres colaborador).
-2. Crea la carpeta asignada a tu maqueta en la raíz (por ejemplo `pajaro-bebedor/`) con tu `index.html` o proyecto Vite (**sin subir `node_modules/` ni `dist/`**).
-3. En [`maquetas.json`](./maquetas.json), actualiza el bloque de tu maqueta cambiando `"estado": "en-montaje"` por `"estado": "activa"` (y opcionalmente agrega `"imagen"` con una foto real de tu maqueta y tu nombre completo en `"firma"`).
-4. Envía un **Pull Request** hacia `main`. Al aprobarse, el workflow de GitHub Pages compila y publica automáticamente tu maqueta dentro del portal principal.
+Para agregar o mejorar tu maqueta **NO necesitas tocar el código HTML ni JavaScript**. Solo sigue estos 3 pasos:
+
+1. *(Opcional)* Sube una foto real de tu maqueta dentro de `assets/img/` (por ejemplo `assets/img/pajaro-bebedor.jpg`).
+2. Abre **`objetos.json`** y agrega (o edita) un bloque dentro de `"objetos"`:
+
+```json
+{
+  "id": "mi-maqueta",
+  "codigo": "EXP. 11",
+  "nombre": "Nombre de la Maqueta",
+  "sala": "Termodinámica",
+  "salaId": "termodinamica",
+  "estado": "activa",
+  "ruta_simulador": null,
+  "imagen": "./assets/img/mi-maqueta.jpg",
+  "formula": "Fórmula principal",
+  "firma": "Tu Nombre",
+  "descripcion": "Descripción breve visible en la ficha de la vitrina.",
+  "contexto_ia": {
+    "resumen_sencillo": "Explicación simple en lenguaje cotidiano para cualquier visitante.",
+    "funcionamiento": "Explicación detallada paso a paso de cómo opera físicamente la maqueta.",
+    "partes": "Lista de piezas y materiales visibles.",
+    "formulas": "Leyes y ecuaciones que rigen el fenómeno.",
+    "historia": "Origen histórico e inventor.",
+    "experimento": "Qué debe observar o probar el visitante frente a la vitrina.",
+    "curiosidades": "Dato interesante o aplicación en la vida diaria.",
+    "preguntas_sugeridas": [
+      "¿Cómo funciona esta maqueta?",
+      "¿Qué ley física demuestra?",
+      "Explícamelo de forma sencilla"
+    ]
+  }
+}
+```
+
+3. **URL lista para generar tu código QR:**
+   ```text
+   https://marcop4.github.io/museo-fisica/objeto/<id>
+   ```
+   Ejemplos ya listos:
+   - `https://marcop4.github.io/museo-fisica/objeto/plano-inclinado`
+   - `https://marcop4.github.io/museo-fisica/objeto/pajaro-bebedor`
+   - `https://marcop4.github.io/museo-fisica/objeto/inductor-thomson`
+
+*(Valores válidos para `salaId`: `"mecanica"`, `"termodinamica"`, `"electricidad"`).*

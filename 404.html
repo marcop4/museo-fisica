@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirigiendo · Museo Itinerante</title>
+  <script>
+    // Enrutador limpio para GitHub Pages: convierte /objeto/:id -> /objeto/?id=:id
+    // manteniendo el prefijo del repositorio (/museo-fisica/) si existe.
+    (function () {
+      var path = window.location.pathname;
+      var match = path.match(/^(.*\/)objeto\/([^/]+)\/?$/i);
+      if (match && match[2] && match[2].toLowerCase() !== 'index.html') {
+        var base = match[1];
+        var id = encodeURIComponent(decodeURIComponent(match[2]));
+        window.location.replace(base + 'objeto/?id=' + id);
+      }
+    })();
+  </script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0b0a; color: #f4ede2; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
+    a { color: #e7bf73; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>Museo Itinerante de Física (CPU — UNSM)</h1>
+    <p>La ruta solicitada no existe. <a href="./">Volver al Hall Principal</a>.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,219 @@
+/**
+ * objeto.css
+ * Vista Mobile-First para fichas QR (/objeto/:id) del Museo Itinerante (CPU — UNSM).
+ */
+
+.qr-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(13, 11, 10, 0.90);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.qr-topbar-inner {
+  width: min(1160px, 100% - 28px);
+  margin-inline: auto;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.qr-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: var(--accent-glow);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold);
+  background: var(--tint-gold);
+  transition: filter 0.2s ease;
+}
+
+.qr-back-btn:hover {
+  filter: brightness(1.12);
+}
+
+.qr-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qr-main {
+  width: min(1160px, 100% - 28px);
+  margin: 22px auto 48px;
+}
+
+.qr-loading {
+  text-align: center;
+  padding: 60px 16px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.qr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.qr-object-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.qr-visual {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(212, 163, 74, 0.11), transparent 72%),
+    #0a0908;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.qr-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.qr-visual svg.engraving {
+  width: 78%;
+  height: 80%;
+}
+
+.qr-info {
+  padding: 20px 22px 22px;
+}
+
+.qr-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.qr-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.qr-desc {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+
+.qr-formula-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.qr-formula-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.qr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.qr-sim-btn,
+.qr-museum-btn {
+  justify-content: center;
+  width: 100%;
+}
+
+.qr-not-found {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  text-align: center;
+}
+
+.qr-not-found h1 {
+  font-family: var(--font-serif);
+  margin-bottom: 10px;
+}
+
+.qr-not-found p {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 18px;
+}
+
+.qr-not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.qr-not-found-links a {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.qr-not-found-links a:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-glow);
+}
+
+@media (max-width: 900px) {
+  .qr-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .qr-main {
+    margin-top: 14px;
+  }
+  .qr-info {
+    padding: 16px;
+  }
+}

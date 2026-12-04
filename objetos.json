@@ -1,0 +1,283 @@
+{
+  "museo": {
+    "nombre": "Museo Itinerante de Ciencia y Tecnología",
+    "subtitulo": "Sala de Física Experimental · CPU — UNSM",
+    "institucion": "Universidad Nacional de San Martín",
+    "convenio": "UNSM · CONCYTEC",
+    "sede": "Complejo Universitario CPU — Jr. Orellana N.° 575, Tarapoto, San Martín"
+  },
+  "objetos": [
+    {
+      "id": "plano-inclinado",
+      "codigo": "EXP. 01",
+      "nombre": "El Plano Inclinado",
+      "sala": "Mecánica Clásica",
+      "salaId": "mecanica",
+      "estado": "activa",
+      "ruta_simulador": "./plano-inclinado/",
+      "imagen": "./plano-inclinado/public/images/maqueta-vitrina.jpg",
+      "formula": "F∥ = m · g · sen(θ)",
+      "firma": "Marco",
+      "descripcion": "Rampa de cristal templado con goniómetro graduado (0°–90°) y manivela de elevación que ralentiza la caída libre para revelar la descomposición vectorial del peso.",
+      "contexto_ia": {
+        "resumen_sencillo": "Es una rampa de vidrio que puedes inclinar girando una manivela. Como la caída libre es muy rápida para verla a simple vista, esta rampa hace que el carrito baje más despacio para entender cómo actúa la gravedad.",
+        "funcionamiento": "Al girar la manivela frontal se enrolla un cable sobre un husillo que pasa por la polea superior y levanta la rampa de cristal templado. El peso del carrito (W = m·g) se descompone en dos fuerzas: la fuerza normal (FN = m·g·cos θ), que presiona las ruedas contra el vidrio, y la fuerza paralela (F∥ = m·g·sen θ), que acelera el carrito cuesta abajo. Al tener vidrio pulido y micro-rodamientos (fricción de rodadura μ ≈ 0.018), el carrito comienza a deslizarse apenas supera ~1.5°.",
+        "partes": "Bancada principal de caoba maciza con 4 patas de bronce, torre vertical de elevación, polea de reenvío superior, goniómetro esmaltado graduado de 0° a 90°, rampa de cristal templado con regla milimetrada (0–100 cm), carrito de latón con ruedas acrílicas, 10 pesas cilíndricas de latón (50 g cada una) y mecanismo de manivela con cable.",
+        "formulas": "Peso: W = m·g. Fuerza normal: FN = m·g·cos(θ). Fuerza paralela: F∥ = m·g·sen(θ). Aceleración en rampa: a = g·(sen θ − μ·cos θ). Ventaja mecánica: VM = 1 / sen(θ) = Longitud / Altura. A 45° la fuerza paralela y la normal son exactamente iguales (≈ 70.7% del peso).",
+        "historia": "Aunque el plano inclinado se usó desde el antiguo Egipto para elevar bloques de piedra, fue Galileo Galilei en 1604 quien lo convirtió en un instrumento científico para dilatar el tiempo de caída y demostrar que la distancia recorrida es proporcional al cuadrado del tiempo (d ∝ t²).",
+        "experimento": "Gira la manivela para ajustar el ángulo en el goniómetro (por ejemplo 15°, 30° y 45°), observa cómo cambia la aceleración del carrito y comprueba que agregar o quitar las pesas de latón no cambia el tiempo de bajada porque la masa se cancela en a = g·sen(θ).",
+        "curiosidades": "El uso de vidrio templado en vez de madera reduce al mínimo la fricción y permite ver el contacto de las ruedas sin sombras. La ventaja mecánica explica por qué las carreteras de montaña suben en zigzag en lugar de en línea recta.",
+        "preguntas_sugeridas": [
+          "¿Cómo funciona el plano inclinado?",
+          "¿Qué fórmulas intervienen?",
+          "¿Por qué la rampa es de vidrio?",
+          "Explícamelo de forma sencilla"
+        ]
+      }
+    },
+    {
+      "id": "pajaro-bebedor",
+      "codigo": "EXP. 02",
+      "nombre": "El Pájaro Bebedor",
+      "sala": "Termodinámica",
+      "salaId": "termodinamica",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "ΔP = P_sat(T₁) − P_sat(T₂)",
+      "firma": "Anlly R.",
+      "descripcion": "Máquina térmica oscilante de baja temperatura que convierte la evaporación de agua en la cabeza húmeda en movimiento periódico continuo.",
+      "contexto_ia": {
+        "resumen_sencillo": "Parece un juguete mágico que nunca deja de beber agua, pero en realidad funciona gracias al frío que produce el agua al evaporarse de su cabeza de fieltro. No es movimiento perpetuo: usa el calor del ambiente como combustible.",
+        "funcionamiento": "El interior contiene un líquido muy volátil (generalmente diclorometano) en equilibrio con su vapor. Cuando el pico mojado se evapora, absorbe calor y enfría la cabeza superior. Al enfriarse, parte del vapor se condensa y baja la presión arriba. La mayor presión en el bulbo inferior empuja el líquido por el tubo hacia la cabeza; eso sube el centro de masa hasta que el pájaro se inclina, moja de nuevo el pico, iguala presiones y vuelve a erguirse.",
+        "partes": "Dos bulbos de vidrio sellados conectados por un tubo capilar, líquido volátil teñido en su interior, recubrimiento absorbente de fieltro en cabeza y pico, eje metálico pivote sobre base y un vaso con agua al frente.",
+        "formulas": "Diferencia de presión de vapor: ΔP = P_sat(T_base) − P_sat(T_cabeza). Columna de fluido elevada: ΔP = ρ · g · h. Se rige por la primera y segunda ley de la termodinámica (máquina térmica con foco caliente ambiental y foco frío por evaporación).",
+        "historia": "Patentado en 1945 por Miles V. Sullivan, ingeniero de los Laboratorios Bell, y admirado por físicos como Albert Einstein y Richard Feynman como demostración brillante de ciclos termodinámicos.",
+        "experimento": "Observa el nivel del líquido subiendo lentamente por el cuello tras mojar el pico. Si colocas un vaso vacío o cubres el pájaro con una campana cerrada saturada de humedad, la evaporación cesa y el pájaro deja de oscilar.",
+        "curiosidades": "Mucha gente lo confunde con una máquina de movimiento perpetuo, pero se detiene en cuanto se acaba el agua del vaso o si la humedad relativa del ambiente llega al 100%.",
+        "preguntas_sugeridas": [
+          "¿Por qué el pájaro nunca deja de moverse?",
+          "¿Es una máquina de movimiento perpetuo?",
+          "¿Qué líquido tiene adentro?",
+          "Explícamelo de forma sencilla"
+        ]
+      }
+    },
+    {
+      "id": "maquina-wimshurst",
+      "codigo": "EXP. 03",
+      "nombre": "Máquina Electrostática de Wimshurst",
+      "sala": "Electrostática",
+      "salaId": "electricidad",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "V = Q / C  ·  E ≈ 30 kV/cm",
+      "firma": "Por asignar",
+      "descripcion": "Generador electrostático de influencia con dos discos contrarrotantes de sectores metálicos capaz de producir arcos eléctricos de decenas de kilovoltios.",
+      "contexto_ia": {
+        "resumen_sencillo": "Al girar una manivela, dos discos giran en sentidos opuestos y separan cargas eléctricas hasta acumular suficiente voltaje para crear un pequeño rayo brillante en el aire.",
+        "funcionamiento": "Dos discos aislantes con sectores metálicos giran en sentidos contrarios. Una mínima carga inicial induce cargas opuestas en el disco enfrentado por inducción electrostática; las barras neutralizadoras redistribuyen cargas y los peines colectores las almacenan en dos botellas de Leyden (condensadores) hasta superar la rigidez dieléctrica del aire y producir una chispa entre los electrodos.",
+        "partes": "Dos discos aislantes contrarrotantes con sectores metálicos, manivela y correas, barras neutralizadoras con escobillas, peines colectores, dos botellas de Leyden y explosor de esferas ajustables.",
+        "formulas": "Potencial eléctrico: V = Q / C. Ruptura dieléctrica del aire seco: E ≈ 30 kV/cm (una chispa de 3 cm requiere cerca de 90,000 voltios, pero con corriente muy baja).",
+        "historia": "Inventada entre 1880 y 1883 por el ingeniero británico James Wimshurst; fue usada en los primeros laboratorios de física y para alimentar los primeros tubos de rayos X.",
+        "experimento": "Acerca y separa lentamente las esferas metálicas superiores mientras giras la manivela para ver cómo aumenta la longitud y sonido de la descarga eléctrica.",
+        "curiosidades": "Aunque alcanza decenas de miles de voltios, la cantidad de carga acumulada en las botellas de Leyden es pequeña; aun así debe manipularse solo desde los mangos aislantes.",
+        "preguntas_sugeridas": [
+          "¿Cómo genera chispas sin enchufarse?",
+          "¿Cuántos voltios produce?",
+          "¿Para qué sirven las botellas de Leyden?"
+        ]
+      }
+    },
+    {
+      "id": "mundo-electricidad",
+      "codigo": "EXP. 04",
+      "nombre": "El Mundo de la Electricidad",
+      "sala": "Electricidad",
+      "salaId": "electricidad",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "V = I · R  ·  P = V · I",
+      "firma": "ANN",
+      "descripcion": "Módulo demostrativo de generación, conducción y transformación de la corriente eléctrica a través de circuitos interactivos y materiales conductores.",
+      "contexto_ia": {
+        "resumen_sencillo": "Muestra cómo viaja la electricidad a través de distintos materiales y circuitos, y cómo esa energía se convierte en luz, calor o movimiento en nuestra vida diaria.",
+        "funcionamiento": "Una fuente de diferencia de potencial impulsa electrones a través de trayectorias cerradas (circuitos). Al cambiar entre materiales conductores y aislantes o entre configuraciones en serie y paralelo, varía la corriente total y el brillo o potencia entregada a cada carga.",
+        "partes": "Fuente de alimentación controlada, interruptores, panel de circuitos en serie y paralelo, muestras de materiales conductores y aislantes, lámparas indicadoras e instrumentos de medición (voltímetro y amperímetro).",
+        "formulas": "Ley de Ohm: V = I · R. Potencia eléctrica: P = V · I = I²·R. Resistencia en serie: R_eq = R₁ + R₂. En paralelo: 1/R_eq = 1/R₁ + 1/R₂.",
+        "historia": "Reúne los principios descubiertos entre los siglos XVIII y XIX por Alessandro Volta, Georg Simon Ohm y Michael Faraday, base de toda la red eléctrica moderna.",
+        "experimento": "Prueba cerrar distintos circuitos y compara qué ocurre con la intensidad luminosa al conectar lámparas en serie frente a conectarlas en paralelo.",
+        "curiosidades": "En casa todos los tomacorrientes están conectados en paralelo para que al apagar un foco o desconectar un equipo los demás sigan funcionando con el mismo voltaje.",
+        "preguntas_sugeridas": [
+          "¿Cuál es la diferencia entre serie y paralelo?",
+          "¿Qué dice la Ley de Ohm?",
+          "¿Qué materiales conducen mejor la electricidad?"
+        ]
+      }
+    },
+    {
+      "id": "movimiento-cuerpos",
+      "codigo": "EXP. 05",
+      "nombre": "Movimiento de Cuerpos",
+      "sala": "Mecánica Clásica",
+      "salaId": "mecanica",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "x(t) = x₀ + v₀t + ½ a t²",
+      "firma": "Ari",
+      "descripcion": "Dispositivo experimental para contrastar trayectorias, inercia, conservación del momento y variación de la velocidad bajo distintas fuerzas aplicadas.",
+      "contexto_ia": {
+        "resumen_sencillo": "Permite ver en vivo cómo se mueven los objetos cuando se les aplica una fuerza, por qué siguen avanzando por inercia y cómo la gravedad curva su trayectoria.",
+        "funcionamiento": "Ilustra las tres leyes de Newton: un cuerpo mantiene su estado de reposo o movimiento rectilíneo uniforme si la fuerza neta es cero (inercia); una fuerza neta produce aceleración proporcional a su magnitud e inversamente proporcional a la masa (ΣF = m·a); y la energía potencial gravitatoria se transforma en energía cinética durante el recorrido.",
+        "partes": "Pista o riel de trayectorias, móviles de prueba, disparador o liberador controlado, marcas de referencia espacial y topes de amortiguación.",
+        "formulas": "Segunda ley de Newton: ΣF = m · a. Cinemática con aceleración constante: x(t) = x₀ + v₀·t + ½·a·t² y v² = v₀² + 2·a·Δx. Energía mecánica: E = m·g·h + ½·m·v².",
+        "historia": "Basado en los Principia Mathematica (1687) de Isaac Newton, que unificaron el movimiento terrestre y celeste bajo las mismas leyes matemáticas.",
+        "experimento": "Libera móviles desde distintas alturas o impulsos iniciales y compara sus trayectorias y velocidades al llegar a la base.",
+        "curiosidades": "Si no existiera fricción ni resistencia del aire, un cuerpo puesto en movimiento continuaría viajando eternamente a velocidad constante sin necesidad de empujarlo de nuevo.",
+        "preguntas_sugeridas": [
+          "¿Qué leyes de Newton demuestra esta maqueta?",
+          "¿Qué es la inercia?",
+          "¿Cómo se conserva la energía en el movimiento?"
+        ]
+      }
+    },
+    {
+      "id": "radiometro-crookes",
+      "codigo": "EXP. 06",
+      "nombre": "Radiómetro de Crookes",
+      "sala": "Termodinámica",
+      "salaId": "termodinamica",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "F_term ∝ ΔT · L_borde",
+      "firma": "Bizantino",
+      "descripcion": "Molinete de cuatro paletas bicolores (negras y plateadas) alojado en una ampolla de vidrio en vacío parcial que gira aceleradamente al recibir radiación luminosa.",
+      "contexto_ia": {
+        "resumen_sencillo": "Es un molinete dentro de una bombilla de vidrio que gira solo cuando le da la luz del sol o una linterna, sin pilas ni cables. Cuanta más luz recibe, más rápido gira.",
+        "funcionamiento": "Contrario a la intuición común, no gira por presión directa de la luz (que lo empujaría al revés), sino por transpiración térmica: las caras negras absorben más radiación y se calientan más que las plateadas. En el gas enrarecido del interior, las moléculas cerca de los bordes de las paletas fluyen del lado frío al caliente y generan una fuerza de reacción que empuja las caras negras hacia atrás.",
+        "partes": "Ampolla de vidrio sellada con vacío parcial (unos pocos pascales de aire), aguja pivote de baja fricción y rotor de cuatro paletas ligeras pintadas de negro por una cara y plateadas por la otra.",
+        "formulas": "Fuerza de arrastre térmico proporcional al gradiente de temperatura ΔT y al perímetro de los bordes (F_term ∝ ΔT · L_borde). Requiere un régimen de gas enrarecido donde el recorrido libre medio sea comparable al tamaño de la paleta.",
+        "historia": "Inventado en 1873 por el físico y químico británico William Crookes; su explicación correcta dio origen a debates entre James Clerk Maxwell y Osborne Reynolds.",
+        "experimento": "Ilumina la ampolla con una linterna o acércala a la luz solar y observa cómo el rotor acelera empujando las caras negras hacia atrás. Si retiras la fuente de luz, la fricción lo frena progresivamente.",
+        "curiosidades": "Si el interior tuviera un vacío perfecto (sin nada de gas), el radiómetro dejaría de girar de esta forma y la presión de radiación real lo empujaría muy débilmente en sentido contrario.",
+        "preguntas_sugeridas": [
+          "¿Por qué gira cuando le da la luz?",
+          "¿Gira por la presión de la luz o por calor?",
+          "¿Qué pasaría si hubiera vacío perfecto?"
+        ]
+      }
+    },
+    {
+      "id": "transformador-electrico",
+      "codigo": "EXP. 07",
+      "nombre": "Transformador Eléctrico",
+      "sala": "Electromagnetismo",
+      "salaId": "electricidad",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "V₁ / V₂ = N₁ / N₂",
+      "firma": "Kevin Ayachi",
+      "descripcion": "Núcleo ferromagnético laminado con devanados primario y secundario que demuestra cómo elevar o reducir el voltaje alterno sin partes móviles.",
+      "contexto_ia": {
+        "resumen_sencillo": "Es un aparato que cambia el voltaje de la corriente alterna usando magnetismo, sin piezas que se muevan. Es el mismo principio que hace funcionar los postes eléctricos y el cargador de tu celular.",
+        "funcionamiento": "Cuando circula corriente alterna por la bobina primaria (N₁ espiras), genera un campo magnético variable que viaja a través del núcleo de hierro laminado. Por la ley de inducción de Faraday, ese flujo magnético cambiante induce un voltaje en la bobina secundaria (N₂ espiras) sin que exista contacto eléctrico directo entre ambos cables.",
+        "partes": "Núcleo ferromagnético laminado de acero al silicio (para reducir pérdidas por corrientes de Foucault), devanado primario (N₁), devanado secundario (N₂) y bornes de conexión e instrumentación.",
+        "formulas": "Relación de transformación ideal: V₁ / V₂ = N₁ / N₂ = I₂ / I₁. Conservación de potencia ideal: P₁ = V₁·I₁ ≈ P₂ = V₂·I₂. Si N₂ > N₁ es elevador; si N₂ < N₁ es reductor.",
+        "historia": "Basado en el descubrimiento de Michael Faraday (1831) y perfeccionado en la década de 1880 por ingenieros como Ottó Bláthy, Miksa Déri, Károly Zipernowsky y William Stanley, haciendo posible la transmisión eléctrica a larga distancia.",
+        "experimento": "Compara el voltaje de entrada y salida al variar la relación de espiras y comprueba que el transformador solo induce voltaje con corriente alterna (variable), no con corriente continua constante.",
+        "curiosidades": "Sin transformadores sería imposible traer electricidad desde centrales hidroeléctricas lejanas hasta Tarapoto sin perder casi toda la energía en calor en los cables.",
+        "preguntas_sugeridas": [
+          "¿Cómo cambia el voltaje sin tocar los cables?",
+          "¿Funciona con corriente continua (pilas)?",
+          "¿Qué relación tienen las espiras con el voltaje?"
+        ]
+      }
+    },
+    {
+      "id": "inductor-thomson",
+      "codigo": "EXP. 08",
+      "nombre": "Inductor de Thomson",
+      "sala": "Electromagnetismo",
+      "salaId": "electricidad",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "ε = −dΦ_B / dt  (Ley de Lenz)",
+      "firma": "Jorge Silvestre",
+      "descripcion": "Cañón electromagnético de núcleo de hierro y anillo conductor que levita o sale disparado por repulsión magnética inducida.",
+      "contexto_ia": {
+        "resumen_sencillo": "Al activar la bobina, un anillo metálico que ni siquiera es imán sale disparado hacia arriba o queda flotando en el aire gracias a una fuerza magnética invisible que se opone al cambio del campo.",
+        "funcionamiento": "La bobina alimentada con corriente alterna produce un campo magnético rápidamente variable a lo largo del núcleo de hierro. Ese cambio induce una intensa corriente eléctrica en el anillo metálico cerrado (ley de Faraday). Según la ley de Lenz, el campo magnético propio del anillo se opone al campo de la bobina, generando una fuerza de repulsión que lo hace saltar o levitar.",
+        "partes": "Base aislante con interruptor de pulso, bobina solenoide de cobre, núcleo vertical de hierro laminado y anillos de prueba (aluminio cerrado, cobre y anillo con ranura abierta).",
+        "formulas": "Ley de Faraday-Lenz: ε = −dΦ_B / dt. La fuerza de repulsión requiere que exista un desfase entre el campo inductor y la corriente inducida debido a la autoinductancia del anillo.",
+        "historia": "Demostrado públicamente en 1887 por Elihu Thomson (cofundador de General Electric), famoso como el experimento del anillo saltarín (jumping ring).",
+        "experimento": "Coloca primero el anillo metálico cerrado y activa la bobina para verlo saltar; luego coloca el anillo cortado con una ranura y comprobarás que no se mueve porque la corriente inducida no puede circular en circuito cerrado.",
+        "curiosidades": "Si enfrías el anillo de aluminio con nitrógeno líquido, su resistencia eléctrica cae drásticamente y el salto alcanza mucha mayor altura. Es un principio cercano al de las cocinas de inducción y frenos magnéticos.",
+        "preguntas_sugeridas": [
+          "¿Por qué salta el anillo si no es un imán?",
+          "¿Qué pasa si el anillo tiene un corte?",
+          "¿Qué explica la Ley de Lenz?"
+        ]
+      }
+    },
+    {
+      "id": "potencia-del-calor",
+      "codigo": "EXP. 09",
+      "nombre": "Potencia del Calor",
+      "sala": "Termodinámica",
+      "salaId": "termodinamica",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "F₁₂ = −F₂₁  ·  W = Q_in − Q_out",
+      "firma": "Desler",
+      "descripcion": "Demostrador de propulsión térmica basado en la tercera ley de Newton (acción y reacción): el chorro de vapor expulsado genera un par de reacción rotacional.",
+      "contexto_ia": {
+        "resumen_sencillo": "Muestra cómo el calor se convierte en fuerza y movimiento: al calentar agua se genera vapor a presión que sale disparado por boquillas, empujando el aparato en sentido contrario como un cohete.",
+        "funcionamiento": "El calor suministrado vaporiza el fluido contenido en el recipiente cerrado, aumentando su presión interna. Cuando el vapor escapa a gran velocidad por toberas orientadas tangencialmente, ejerce un empuje igual y opuesto sobre el cuerpo (tercera ley de Newton: acción y reacción), haciéndolo girar continuamente mientras exista generación de vapor.",
+        "partes": "Recipiente calderín metálico o esfera rotatoria, fuente térmica controlada, soportes con pivotes de baja fricción y toberas de escape opuestas.",
+        "formulas": "Tercera ley de Newton: F₁₂ = −F₂₁. Empuje por flujo másico: F = ṁ · v_escape. Trabajo neto de máquina térmica: W = Q_in − Q_out.",
+        "historia": "Inspirado en la eolípila de Herón de Alejandría (siglo I d. C.), considerada el primer motor de reacción a vapor documentado de la historia, precursor conceptual de las turbinas y cohetes modernos.",
+        "experimento": "Observa cómo al incrementarse la temperatura y aparecer los chorros de vapor en las boquillas, el eje comienza a acelerar en sentido contrario al escape del vapor.",
+        "curiosidades": "El mismo principio de acción y reacción permite que los cohetes espaciales avancen en el vacío del espacio, donde no hay aire contra el cual empujar.",
+        "preguntas_sugeridas": [
+          "¿Cómo aplica la ley de acción y reacción?",
+          "¿Qué relación tiene con la eolípila de Herón?",
+          "¿Cómo se transforma el calor en movimiento?"
+        ]
+      }
+    },
+    {
+      "id": "dilatacion-de-gases",
+      "codigo": "EXP. 10",
+      "nombre": "Dilatación de Gases",
+      "sala": "Termodinámica",
+      "salaId": "termodinamica",
+      "estado": "en-montaje",
+      "ruta_simulador": null,
+      "imagen": null,
+      "formula": "V₁ / T₁ = V₂ / T₂  (Charles)",
+      "firma": "Gesler",
+      "descripcion": "Aparato neumático-térmico que hace visible la expansión volumétrica del aire y otros gases al incrementar su temperatura a presión constante.",
+      "contexto_ia": {
+        "resumen_sencillo": "Demuestra que los gases no desaparecen ni se encogen al calentarse, sino que se expanden ocupando mucho más espacio porque sus moléculas se mueven más rápido.",
+        "funcionamiento": "Al calentar un gas confinado en un recipiente con émbolo móvil o membrana elástica, aumenta la energía cinética promedio de sus moléculas. Estas chocan con más fuerza y frecuencia contra las paredes; para mantener la presión constante, el volumen del gas aumenta de manera directamente proporcional a su temperatura absoluta en Kelvin.",
+        "partes": "Cámara de gas hermética, pistón móvil o membrana/globo indicador, escala graduada de volumen y fuente de variación térmica (aire caliente / agua fría).",
+        "formulas": "Ley de Charles (presión constante): V₁ / T₁ = V₂ / T₂ (con T en Kelvin). Ecuación general de los gases ideales: P · V = n · R · T.",
+        "historia": "Estudiada a finales del siglo XVIII por Jacques Charles y publicada por Joseph Louis Gay-Lussac en 1802; fue fundamental para el desarrollo de los globos aerostáticos y la escala absoluta de temperatura.",
+        "experimento": "Aplica calor moderado a la cámara y observa el desplazamiento del émbolo o expansión del indicador; luego enfría el recipiente y verifica cómo el gas se contrae volviendo a su volumen inicial.",
+        "curiosidades": "Gracias a la dilatación de los gases vuelan los globos aerostáticos: el aire caliente dentro del globo se expande, se vuelve menos denso que el aire frío exterior y genera empuje hacia arriba.",
+        "preguntas_sugeridas": [
+          "¿Por qué se expande un gas cuando se calienta?",
+          "¿Qué establece la Ley de Charles?",
+          "¿Cómo explica esto el vuelo de un globo aerostático?"
+        ]
+      }
+    }
+  ]
+}

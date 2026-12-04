@@ -29,17 +29,18 @@ jobs:
         with:
           node-version: 20
 
-      - name: Ensamblar Hall Principal y compilar maquetas Vite
+      - name: Ensamblar Hall Principal, vistas QR (/objeto/:id) y compilar maquetas Vite
         run: |
           mkdir -p _site
-          cp index.html maquetas.json _site/
+          cp index.html 404.html objetos.json _site/
           cp -r assets _site/assets
+          cp -r objeto _site/objeto
 
           # Recorre cada carpeta de maqueta en la raíz
           for dir in */; do
             name="${dir%/}"
             case "$name" in
-              assets|_site|.git|.github) continue ;;
+              assets|objeto|_site|.git|.github) continue ;;
             esac
             if [ -f "$name/package.json" ]; then
               echo ">>> Compilando maqueta Node/Vite: $name"
