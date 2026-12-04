@@ -4,10 +4,10 @@
  *
  * Soporta automáticamente cualquiera de estas dos variables en Netlify (Keys and Secrets):
  *  - GROQ_API_KEY   -> Llama 3.3 70B Versatile (gratuito, sin tarjeta, ultrarrápido)
- *  - GEMINI_API_KEY -> Google Gemini 2.5 Flash (gratuito, sin tarjeta)
+ *  - GEMINI_API_KEY -> Google Gemini (gratuito, sin tarjeta)
  *
- * Si aún no se configuró ninguna clave en Netlify, responde { fallback: true } para que
- * el frontend use automáticamente el motor RAG local sin errores ni interrupciones.
+ * Si aún no se configuró ninguna clave o falla el proveedor, responde { fallback: true }
+ * para que el frontend use automáticamente el motor RAG local sin errores.
  */
 
 const CORS_HEADERS = {
@@ -19,6 +19,10 @@ const CORS_HEADERS = {
 
 function jsonResp(status, data) {
   return new Response(JSON.stringify(data), { status, headers: CORS_HEADERS });
+}
+
+function sanitizeKey(raw) {
+  return String(raw || '').trim().replace(/^["']|["']$/g, '');
 }
 
 async function callGroq(apiKey, systemPrompt, messages) {
@@ -38,34 +42,82 @@ async function callGroq(apiKey, systemPrompt, messages) {
       ]
     })
   });
-  if (!res.ok) throw new Error(`Groq HTTP ${res.status}`);
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.json())?.error?.message || ''; } catch (_) {}
+    throw new Error(`Groq HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
+  }
   const data = await res.json();
   const reply = data?.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new Error('Groq empty reply');
-  return { reply, provider: 'Llama 3.3 70B (Groq)' };
+  return { reply, provider: 'Llama 3.3' };
+}
+
+function normalizeGeminiContents(messages) {
+  // Gemini requiere iniciar con role 'user' y alternar 'user'/'model'
+  const mapped = messages.slice(-8).map((m) => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    text: String(m.content || '').trim()
+  })).filter((m) => m.text);
+
+  while (mapped.length > 1 && mapped[0].role === 'model') {
+    mapped.shift();
+  }
+  if (!mapped.length || mapped[0].role === 'model') {
+    return [{ role: 'user', parts: [{ text: mapped[0]?.text || 'Hola' }] }];
+  }
+
+  const alternating = [];
+  for (const m of mapped) {
+    const prev = alternating[alternating.length - 1];
+    if (prev && prev.role === m.role) {
+      prev.parts[0].text += '\n' + m.text;
+    } else {
+      alternating.push({ role: m.role, parts: [{ text: m.text }] });
+    }
+  }
+  return alternating;
 }
 
 async function callGemini(apiKey, systemPrompt, messages) {
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const contents = messages.slice(-8).map((m) => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: String(m.content || '') }]
-  }));
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: systemPrompt }] },
-      contents,
-      generationConfig: { temperature: 0.45, maxOutputTokens: 450 }
-    })
-  });
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-  const data = await res.json();
-  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  if (!reply) throw new Error('Gemini empty reply');
-  return { reply, provider: 'Gemini 2.5 Flash' };
+  const candidates = [
+    process.env.GEMINI_MODEL,
+    'gemini-2.5-flash',
+    'gemini-2.0-flash',
+    'gemini-1.5-flash'
+  ].filter(Boolean);
+
+  const contents = normalizeGeminiContents(messages);
+  let lastErr = 'Gemini error';
+
+  for (const model of candidates) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: { temperature: 0.45, maxOutputTokens: 450 }
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (reply) return { reply, provider: 'Gemini' };
+      lastErr = `Gemini (${model}) empty reply`;
+      continue;
+    }
+
+    let detail = '';
+    try { detail = (await res.json())?.error?.message || ''; } catch (_) {}
+    lastErr = `Gemini (${model}) HTTP ${res.status}${detail ? ': ' + detail.slice(0, 140) : ''}`;
+    // Si la clave misma es inválida (400 API key not valid / 403), no seguir probando otros modelos
+    if (/API key|permission|unregistered/i.test(detail)) break;
+  }
+
+  throw new Error(lastErr);
 }
 
 export default async function handler(req) {
@@ -103,8 +155,8 @@ export default async function handler(req) {
 
   const fullSystem = `${systemPrompt}${levelInstruction}`;
 
-  const groqKey = process.env.GROQ_API_KEY;
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const groqKey = sanitizeKey(process.env.GROQ_API_KEY);
+  const geminiKey = sanitizeKey(process.env.GEMINI_API_KEY);
 
   if (!groqKey && !geminiKey) {
     return jsonResp(200, { fallback: true, reason: 'no_api_key_configured' });
@@ -118,7 +170,6 @@ export default async function handler(req) {
     const out = await callGemini(geminiKey, fullSystem, cleanMessages);
     return jsonResp(200, out);
   } catch (err) {
-    // Si falla el primer proveedor pero existe el segundo, intentar respaldo
     try {
       if (groqKey && geminiKey) {
         const out = await callGemini(geminiKey, fullSystem, cleanMessages);
