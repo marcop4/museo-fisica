@@ -25,7 +25,47 @@ function sanitizeKey(raw) {
   return String(raw || '').trim().replace(/^["']|["']$/g, '');
 }
 
+let cachedGroqModel = null;
+
+async function pickGroqModel(apiKey) {
+  if (process.env.GROQ_MODEL) return process.env.GROQ_MODEL;
+  if (cachedGroqModel) return cachedGroqModel;
+
+  const res = await fetch('https://api.groq.com/openai/v1/models', {
+    headers: { Authorization: `Bearer ${apiKey}` }
+  });
+  if (res.ok) {
+    const data = await res.json();
+    const ids = (data?.data || [])
+      .map((m) => m.id)
+      .filter((id) => id && !/whisper|tts|guard|embed|moderation|audio|prompt-guard|safeguard/i.test(id));
+
+    const preferred = [
+      'llama-3.3-70b-versatile',
+      'meta-llama/llama-4-maverick-17b-128e-instruct',
+      'meta-llama/llama-4-scout-17b-16e-instruct',
+      'llama-3.1-8b-instant',
+      'qwen/qwen3-32b',
+      'openai/gpt-oss-120b',
+      'openai/gpt-oss-20b'
+    ];
+    for (const p of preferred) {
+      if (ids.includes(p)) {
+        cachedGroqModel = p;
+        return p;
+      }
+    }
+    const anyChat = ids.find((id) => /llama|qwen|gemma|mixtral|gpt|deepseek|kimi/i.test(id)) || ids[0];
+    if (anyChat) {
+      cachedGroqModel = anyChat;
+      return anyChat;
+    }
+  }
+  return 'llama-3.1-8b-instant';
+}
+
 async function callGroq(apiKey, systemPrompt, messages) {
+  const model = await pickGroqModel(apiKey);
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -33,7 +73,7 @@ async function callGroq(apiKey, systemPrompt, messages) {
       Authorization: `Bearer ${apiKey}`
     },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+      model,
       temperature: 0.45,
       max_tokens: 450,
       messages: [
@@ -43,14 +83,15 @@ async function callGroq(apiKey, systemPrompt, messages) {
     })
   });
   if (!res.ok) {
+    cachedGroqModel = null;
     let detail = '';
     try { detail = (await res.json())?.error?.message || ''; } catch (_) {}
-    throw new Error(`Groq HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
+    throw new Error(`Groq (${model}) HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
   }
   const data = await res.json();
   const reply = data?.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new Error('Groq empty reply');
-  return { reply, provider: 'Llama 3.3' };
+  return { reply, provider: 'Curador IA' };
 }
 
 function normalizeGeminiContents(messages) {
