@@ -64,7 +64,7 @@ async function pickGroqModel(apiKey) {
   return 'llama-3.1-8b-instant';
 }
 
-async function callGroq(apiKey, systemPrompt, messages) {
+async function callGroq(apiKey, systemPrompt, messages, maxTokens = 210) {
   const model = await pickGroqModel(apiKey);
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -74,8 +74,8 @@ async function callGroq(apiKey, systemPrompt, messages) {
     },
     body: JSON.stringify({
       model,
-      temperature: 0.45,
-      max_tokens: 450,
+      temperature: 0.4,
+      max_tokens: maxTokens,
       messages: [
         { role: 'system', content: systemPrompt },
         ...messages.slice(-8)
@@ -187,13 +187,20 @@ export default async function handler(req) {
     return jsonResp(400, { error: 'Missing messages' });
   }
 
+  const formatGuard =
+    '\nREGLAS DE FORMATO OBLIGATORIAS (el visitante lee en celular de pie frente a la vitrina):' +
+    '\n- NUNCA uses LaTeX ni barras invertidas (PROHIBIDO \\[, \\], \\(, \\), \\frac, \\sin, \\cos, \\theta, \\mu, \\approx, $$).' +
+    '\n- Si escribes una fórmula, usa solo texto plano y símbolos Unicode simples: θ, μ, ≈, ×, ², m/s², F∥ = m·g·sen(θ).' +
+    '\n- Sé breve, directo y conversacional: nadie en un museo lee textos largos.';
+
   const levelInstruction =
     audienceLevel === 'simple'
-      ? '\nEstilo obligatorio: responde en español claro y amigable, ideal para escolares o público sin conocimientos previos, usando analogías cotidianas en máximo 2 párrafos cortos.'
+      ? `${formatGuard}\n- Nivel SIMPLE (niños y familias): responde en 2 o 3 oraciones muy cortas (máximo 55 palabras), sin fórmulas ni tecnicismos, usando ejemplos cotidianos.`
       : audienceLevel === 'tecnico'
-        ? '\nEstilo obligatorio: responde en español con rigor físico universitario, citando leyes, variables y ecuaciones clave en máximo 3 párrafos claros.'
-        : '\nEstilo obligatorio: responde en español claro, cercano y didáctico como curador de museo en máximo 2 o 3 párrafos concisos.';
+        ? `${formatGuard}\n- Nivel TÉCNICO (universitario): responde en máximo 2 párrafos cortos (máximo 110 palabras) con leyes y ecuaciones en texto plano limpio (sin LaTeX).`
+        : `${formatGuard}\n- Nivel GUÍA (público general): responde en 1 solo párrafo claro y ameno (máximo 75 palabras, lectura de 10 segundos).`;
 
+  const maxTokens = audienceLevel === 'simple' ? 150 : audienceLevel === 'tecnico' ? 280 : 210;
   const fullSystem = `${systemPrompt}${levelInstruction}`;
 
   const readEnv = (k) => {
@@ -215,7 +222,7 @@ export default async function handler(req) {
 
   try {
     if (groqKey) {
-      const out = await callGroq(groqKey, fullSystem, cleanMessages);
+      const out = await callGroq(groqKey, fullSystem, cleanMessages, maxTokens);
       return jsonResp(200, out);
     }
     const out = await callGemini(geminiKey, fullSystem, cleanMessages);

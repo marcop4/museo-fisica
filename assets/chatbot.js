@@ -57,8 +57,28 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function cleanLatexToReadable(str) {
+  return String(str || '')
+    .replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g, '')
+    .replace(/\\bigl|\\bigr|\\left|\\right|\\;|\\,|\\!/g, '')
+    .replace(/\{\\rm\s*([^}]+)\}/g, '$1')
+    .replace(/\\text\{([^}]+)\}/g, '$1')
+    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)')
+    .replace(/\\sin/g, 'sen')
+    .replace(/\\cos/g, 'cos')
+    .replace(/\\theta/g, 'θ')
+    .replace(/\\mu/g, 'μ')
+    .replace(/\\Delta/g, 'Δ')
+    .replace(/\\Phi/g, 'Φ')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\times|\\cdot/g, '·')
+    .replace(/\\propto/g, '∝')
+    .replace(/\^\{2\}|\^2/g, '²')
+    .replace(/_\{([^}]+)\}/g, '$1');
+}
+
 function formatMessageHtml(text) {
-  return escapeHtml(text)
+  return escapeHtml(cleanLatexToReadable(text))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\n/g, '<br />');
 }
