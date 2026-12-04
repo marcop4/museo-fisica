@@ -69,10 +69,14 @@ async function init() {
   }
 
   const visualEl = document.getElementById('qr-visual');
+  const thumbEl = document.getElementById('qr-mobile-thumb');
   const imgUrl = resolveAssetPath(obj.imagen);
   const signatureHtml = obj.firma
     ? `<span class="plate-signature" title="Encargado de maqueta">${obj.firma}</span>`
     : '';
+
+  document.getElementById('qr-mobile-kicker').textContent = `${obj.codigo || obj.id.toUpperCase()} · ${obj.sala.toUpperCase()}`;
+  document.getElementById('qr-mobile-title').textContent = obj.nombre;
 
   if (imgUrl) {
     visualEl.innerHTML = `
@@ -80,12 +84,14 @@ async function init() {
       <div class="showcase-vignette" aria-hidden="true"></div>
       ${signatureHtml}
     `;
+    if (thumbEl) thumbEl.innerHTML = `<img src="${imgUrl}" alt="${obj.nombre}" />`;
   } else {
     visualEl.innerHTML = `
       <div class="plate-grid-bg" aria-hidden="true"></div>
       ${getEngraving(obj.id)}
       ${signatureHtml}
     `;
+    if (thumbEl) thumbEl.innerHTML = getEngraving(obj.id);
   }
 
   if (obj.ruta_simulador) {

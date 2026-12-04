@@ -29,8 +29,18 @@
     <div class="qr-loading" id="qr-loading">Cargando ficha de la maqueta...</div>
 
     <div class="qr-layout" id="qr-content" hidden>
+      <!-- Resumen compacto solo móvil arriba del chat (para saber al instante qué maqueta escaneó) -->
+      <div class="qr-mobile-banner" id="qr-mobile-banner">
+        <div class="qr-mobile-thumb" id="qr-mobile-thumb"></div>
+        <div class="qr-mobile-meta">
+          <span class="qr-mobile-kicker" id="qr-mobile-kicker">EXP. 00 · SALA</span>
+          <strong class="qr-mobile-title" id="qr-mobile-title">Maqueta</strong>
+        </div>
+        <a href="#qr-object-card" class="qr-mobile-jump">Ver ficha ↓</a>
+      </div>
+
       <!-- Columna 1: Foto/Grabado + Información de la Maqueta -->
-      <section class="qr-object-card" aria-label="Información de la maqueta escaneada">
+      <section class="qr-object-card" id="qr-object-card" aria-label="Información de la maqueta escaneada">
         <div class="qr-visual" id="qr-visual"></div>
 
         <div class="qr-info">

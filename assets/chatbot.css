@@ -296,10 +296,11 @@
 }
 
 /* ---------------- BOTÓN Y DRAWER FLOTANTE EN HALL PRINCIPAL ---------------- */
+/* Ubicado en esquina inferior IZQUIERDA para evitar superposición con el badge de Netlify */
 .floating-chat-launcher {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  left: 20px;
+  bottom: 20px;
   z-index: 80;
   display: inline-flex;
   align-items: center;
@@ -323,8 +324,8 @@
 
 .floating-chat-drawer {
   position: fixed;
-  right: 22px;
-  bottom: 82px;
+  left: 20px;
+  bottom: 80px;
   z-index: 85;
   width: min(430px, calc(100vw - 24px));
 }
