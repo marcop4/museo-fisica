@@ -1288,15 +1288,18 @@ body {
     width: min(1240px, 100% - 28px);
   }
   .brand-title {
-    font-size: 0.96rem;
-    letter-spacing: 0.1em;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
     white-space: nowrap;
   }
   .nav-links {
-    gap: 16px;
+    gap: 14px;
   }
   .nav-links a {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+  }
+  .nav-links a:first-child {
+    display: none;
   }
   .hero-section {
     padding: 36px 0 32px;
