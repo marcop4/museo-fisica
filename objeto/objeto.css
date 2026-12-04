@@ -287,15 +287,15 @@ html, body {
     max-height: none;
   }
 
-  /* En vista "ficha": se oculta el chat y la ficha tiene scroll vertical natural */
+  /* En vista "ficha": mismo encuadre compacto y margen inferior despejando el badge de Netlify */
   body.qr-body[data-mobile-view="ficha"] {
-    min-height: 100dvh;
+    min-height: var(--vvh, 100dvh);
     overflow-y: auto;
   }
 
   body.qr-body[data-mobile-view="ficha"] .qr-main {
     width: calc(100% - 16px);
-    margin: 12px auto 32px;
+    margin: 8px auto 68px;
   }
 
   body.qr-body[data-mobile-view="ficha"] .qr-layout {
@@ -306,7 +306,21 @@ html, body {
     display: none;
   }
 
+  body.qr-body[data-mobile-view="ficha"] .qr-visual {
+    aspect-ratio: 16 / 9;
+  }
+
   body.qr-body[data-mobile-view="ficha"] .qr-info {
-    padding: 16px;
+    padding: 14px 16px 16px;
+  }
+
+  body.qr-body[data-mobile-view="ficha"] .qr-title {
+    font-size: 1.38rem;
+    margin-bottom: 8px;
+  }
+
+  body.qr-body[data-mobile-view="ficha"] .qr-desc {
+    font-size: 0.87rem;
+    margin-bottom: 12px;
   }
 }
