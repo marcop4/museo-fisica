@@ -48,11 +48,16 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
   background-color: var(--bg-deep);
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   color-scheme: dark;
+}
+
+section[id] {
+  scroll-margin-top: 88px;
 }
 
 body {
