@@ -215,14 +215,19 @@ html, body {
     margin: 8px auto 32px;
   }
   .qr-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
   /* En móvil el Curador IA va PRIMERO y ocupa exactamente el alto visible (100dvh) */
   .qr-chat-section {
     order: 1;
+    min-width: 0;
+    max-width: 100%;
   }
   .qr-chat-section .mchat-shell {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: calc(100dvh - 70px);
     min-height: 440px;
     max-height: 700px;
