@@ -109,13 +109,19 @@ async function init() {
     });
   });
 
-  // Mantener el chat anclado en 0 al abrir/cerrar teclado virtual en móvil
+  // Sincronizar alto exacto del viewport visible (Firefox/Chrome Android + teclado virtual)
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
+    const baseHeight = window.visualViewport.height;
+    const syncViewport = () => {
+      const h = window.visualViewport.height;
+      document.documentElement.style.setProperty('--vvh', `${Math.round(h)}px`);
+      document.body.classList.toggle('kb-open', h < baseHeight - 120);
       if (document.body.dataset.mobileView === 'chat') {
         window.scrollTo(0, 0);
       }
-    });
+    };
+    syncViewport();
+    window.visualViewport.addEventListener('resize', syncViewport);
   }
 
   new MuseumChatbot({
