@@ -155,8 +155,18 @@ export default async function handler(req) {
 
   const fullSystem = `${systemPrompt}${levelInstruction}`;
 
-  const groqKey = sanitizeKey(process.env.GROQ_API_KEY);
-  const geminiKey = sanitizeKey(process.env.GEMINI_API_KEY);
+  const readEnv = (k) => {
+    try {
+      if (typeof Netlify !== 'undefined' && Netlify.env && typeof Netlify.env.get === 'function') {
+        const v = Netlify.env.get(k);
+        if (v) return v;
+      }
+    } catch (_) {}
+    return process.env[k] || '';
+  };
+
+  const groqKey = sanitizeKey(readEnv('GROQ_API_KEY'));
+  const geminiKey = sanitizeKey(readEnv('GEMINI_API_KEY'));
 
   if (!groqKey && !geminiKey) {
     return jsonResp(200, { fallback: true, reason: 'no_api_key_configured' });
@@ -170,12 +180,6 @@ export default async function handler(req) {
     const out = await callGemini(geminiKey, fullSystem, cleanMessages);
     return jsonResp(200, out);
   } catch (err) {
-    try {
-      if (groqKey && geminiKey) {
-        const out = await callGemini(geminiKey, fullSystem, cleanMessages);
-        return jsonResp(200, out);
-      }
-    } catch (_) {}
-    return jsonResp(200, { fallback: true, reason: err.message });
+    return jsonResp(200, { fallback: true, reason: err.message, hasGroq: Boolean(groqKey) });
   }
 }
