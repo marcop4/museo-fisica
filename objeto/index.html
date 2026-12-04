@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d0b0a" />
-  <title>Ficha QR · Museo Itinerante de Física (CPU — UNSM)</title>
+  <title>Museo Itinerante · Física Experimental</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a34a' stroke-width='1.8'><path d='M3 20h18L3 4v16z'/><circle cx='16' cy='7' r='2.5'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,33 +14,23 @@
   <link rel="stylesheet" href="./objeto.css" />
 </head>
 <body>
-  <!-- Barra compacta pensada para celular al escanear el QR -->
+  <!-- Barra compacta única (sin repetir título ni código) -->
   <header class="qr-topbar">
     <div class="qr-topbar-inner">
       <a href="../" class="qr-back-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-        <span>Réplica del Museo</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <span>Museo</span>
       </a>
-      <span class="qr-badge" id="qr-code-badge">MUSEO ITINERANTE · CPU UNSM</span>
+      <a href="#qr-object-card" class="qr-ficha-btn">Ver ficha ↓</a>
     </div>
   </header>
 
   <main class="qr-main" id="qr-main">
-    <div class="qr-loading" id="qr-loading">Cargando ficha de la maqueta...</div>
+    <div class="qr-loading" id="qr-loading">Cargando maqueta...</div>
 
     <div class="qr-layout" id="qr-content" hidden>
-      <!-- Resumen compacto solo móvil arriba del chat (para saber al instante qué maqueta escaneó) -->
-      <div class="qr-mobile-banner" id="qr-mobile-banner">
-        <div class="qr-mobile-thumb" id="qr-mobile-thumb"></div>
-        <div class="qr-mobile-meta">
-          <span class="qr-mobile-kicker" id="qr-mobile-kicker">EXP. 00 · SALA</span>
-          <strong class="qr-mobile-title" id="qr-mobile-title">Maqueta</strong>
-        </div>
-        <a href="#qr-object-card" class="qr-mobile-jump">Ver ficha ↓</a>
-      </div>
-
-      <!-- Columna 1: Foto/Grabado + Información de la Maqueta -->
-      <section class="qr-object-card" id="qr-object-card" aria-label="Información de la maqueta escaneada">
+      <!-- Columna 1 (en escritorio) / Debajo del chat (en móvil): Ficha completa de la Maqueta -->
+      <section class="qr-object-card" id="qr-object-card" aria-label="Ficha de la maqueta">
         <div class="qr-visual" id="qr-visual"></div>
 
         <div class="qr-info">
@@ -53,7 +43,7 @@
           <p class="qr-desc" id="qr-descripcion"></p>
 
           <div class="qr-formula-row" id="qr-formula-wrap" hidden>
-            <span class="qr-formula-label">Expresión clave</span>
+            <span class="qr-formula-label">Fórmula</span>
             <code class="formula-chip" id="qr-formula"></code>
           </div>
 
@@ -63,24 +53,23 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
             </a>
             <a href="../" class="btn-ghost qr-museum-btn">
-              <span>Ir a la Réplica General del Museo</span>
+              <span>Ir a la Réplica del Museo</span>
             </a>
           </div>
         </div>
       </section>
 
-      <!-- Columna 2: Chatbot IA con Contexto Dinámico del Objeto -->
-      <section class="qr-chat-section" aria-label="Curador Virtual con IA">
+      <!-- Columna 2 (en escritorio) / Primer plano sin scroll (en móvil): Chatbot Curador IA -->
+      <section class="qr-chat-section" aria-label="Curador Virtual">
         <div id="qr-chatbot-mount"></div>
       </section>
     </div>
 
-    <!-- Estado de objeto no encontrado -->
     <section class="qr-not-found" id="qr-not-found" hidden>
       <h1>Maqueta no encontrada</h1>
-      <p>El identificador del código QR no corresponde a ninguna maqueta registrada en <code>objetos.json</code>.</p>
+      <p>El enlace escaneado no corresponde a ninguna maqueta registrada.</p>
       <div class="qr-not-found-links" id="qr-valid-links"></div>
-      <a href="../" class="btn-brass" style="margin-top:18px;">Volver al Museo Itinerante</a>
+      <a href="../" class="btn-brass" style="margin-top:18px;">Volver al Museo</a>
     </section>
   </main>
 

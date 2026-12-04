@@ -18,21 +18,23 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
-  background: rgba(13, 11, 10, 0.92);
+  gap: 8px;
+  padding: 11px 14px;
+  background: rgba(13, 11, 10, 0.94);
   border-bottom: 1px solid rgba(244, 237, 226, 0.09);
+  flex-shrink: 0;
 }
 
 .mchat-id {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .mchat-avatar {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   background: linear-gradient(145deg, #dfb15c, #a97b2c);
   color: #14100c;
@@ -43,6 +45,15 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid rgba(212, 163, 74, 0.45);
+}
+
+.mchat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .mchat-title {
@@ -96,11 +107,20 @@
 
 .mchat-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 7px;
-  padding: 10px 14px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-x;
   border-bottom: 1px solid rgba(244, 237, 226, 0.07);
-  background: rgba(11, 9, 8, 0.6);
+  background: rgba(11, 9, 8, 0.65);
+  flex-shrink: 0;
+}
+
+.mchat-chips::-webkit-scrollbar {
+  display: none;
 }
 
 .mchat-chip {
@@ -110,7 +130,11 @@
   border-radius: 999px;
   padding: 6px 11px;
   font-size: 0.76rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
@@ -220,19 +244,21 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  background: rgba(13, 11, 10, 0.94);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(13, 11, 10, 0.96);
   border-top: 1px solid rgba(244, 237, 226, 0.09);
+  flex-shrink: 0;
 }
 
 .mchat-input {
   flex: 1;
-  background: rgba(244, 237, 226, 0.05);
-  border: 1px solid rgba(244, 237, 226, 0.14);
+  min-width: 0;
+  background: rgba(244, 237, 226, 0.06);
+  border: 1px solid rgba(244, 237, 226, 0.16);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   color: #f4ede2;
-  font-size: 0.87rem;
+  font-size: 16px;
   outline: none;
 }
 

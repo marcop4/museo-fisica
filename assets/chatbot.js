@@ -322,13 +322,14 @@ export class MuseumChatbot {
    * @param {Object} opts.museo - Metadatos institucionales del museo
    * @param {boolean} opts.compact - Estilo compacto para drawer flotante
    */
-  constructor({ container, mode = 'general', object = null, allObjects = [], museo = {}, compact = false }) {
+  constructor({ container, mode = 'general', object = null, allObjects = [], museo = {}, compact = false, thumbUrl = null }) {
     this.container = container;
     this.mode = mode;
     this.object = object;
     this.allObjects = allObjects;
     this.museo = museo;
     this.compact = compact;
+    this.thumbUrl = thumbUrl;
     this.audienceLevel = 'estandar';
     this.messages = [];
     this.rag = new LocalRagEngine(allObjects);
@@ -381,8 +382,11 @@ export class MuseumChatbot {
       ? this.object.nombre
       : 'Guía del Museo';
     const subtitle = this.mode === 'object' && this.object
-      ? `Curador virtual · ${this.object.sala}`
-      : 'Curador virtual · Museo Itinerante';
+      ? `${this.object.codigo || ''} · ${this.object.sala}`.replace(/^ · /, '')
+      : 'Museo Itinerante · UNSM';
+    const avatarHtml = this.thumbUrl
+      ? `<img src="${escapeHtml(this.thumbUrl)}" alt="${escapeHtml(title)}" />`
+      : 'IA';
 
     const hasSpeech = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
 
@@ -390,7 +394,7 @@ export class MuseumChatbot {
       <div class="mchat-shell ${this.compact ? 'is-compact' : ''}">
         <div class="mchat-header">
           <div class="mchat-id">
-            <span class="mchat-avatar" aria-hidden="true">IA</span>
+            <span class="mchat-avatar" aria-hidden="true">${avatarHtml}</span>
             <div>
               <div class="mchat-title">${escapeHtml(title)}</div>
               <div class="mchat-sub"><span class="mchat-dot"></span>${escapeHtml(subtitle)}</div>
