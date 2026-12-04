@@ -1,29 +1,40 @@
-# Museo de Física — Maquetas Interactivas
+# Museo Itinerante de Ciencia y Tecnología · Sala de Física (CPU — UNSM)
 
-Repositorio colaborativo que reúne las maquetas interactivas y recursos digitales de la sala de física. Cada maqueta vive en su propia carpeta independiente para evitar conflictos entre integraciones.
+Portal web colaborativo del **Museo Itinerante de Ciencia y Tecnología**, ubicado en el **Centro Preuniversitario (CPU) de la Universidad Nacional de San Martín** (*Jr. Orellana N.° 575, Tarapoto*, convenio UNSM – CONCYTEC).
 
-## Maquetas incluidas
+El portal principal (`index.html`) presenta el museo y enlaza automáticamente cada maqueta desde [`maquetas.json`](./maquetas.json). Cada integrante desarrolla su maqueta dentro de su propia carpeta independiente sin generar conflictos con el resto del equipo.
 
-| Maqueta | Carpeta | Tecnología | Estado |
-| :--- | :--- | :--- | :--- |
-| **El Plano Inclinado** | [`plano-inclinado/`](./plano-inclinado/) | Vite + JavaScript + 3D/SVG | Disponible |
+## Catálogo de Maquetas
 
-## Ejecutar una maqueta localmente
+| Código | Maqueta | Sala | Carpeta | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `EXP. 01` | **El Plano Inclinado** | Mecánica Clásica | [`plano-inclinado/`](./plano-inclinado/) | Activa (3D/SVG) |
+| `EXP. 02` | **El Pájaro Bebedor** | Termodinámica | `pajaro-bebedor/` | En montaje |
+| `EXP. 03` | **Máquina Electrostática de Wimshurst** | Electrostática | `maquina-wimshurst/` | En montaje |
+| `EXP. 04` | **El Mundo de la Electricidad** | Electricidad | `mundo-electricidad/` | En montaje |
+| `EXP. 05` | **Movimiento de Cuerpos** | Mecánica Clásica | `movimiento-cuerpos/` | En montaje |
+| `EXP. 06` | **Radiómetro de Crookes** | Termodinámica | `radiometro-crookes/` | En montaje |
+| `EXP. 07` | **Transformador Eléctrico** | Electromagnetismo | `transformador-electrico/` | En montaje |
+| `EXP. 08` | **Inductor de Thomson** | Electromagnetismo | `inductor-thomson/` | En montaje |
+| `EXP. 09` | **Potencia del Calor** | Termodinámica | `potencia-del-calor/` | En montaje |
+| `EXP. 10` | **Dilatación de Gases** | Termodinámica | `dilatacion-de-gases/` | En montaje |
 
-Ejemplo con **El Plano Inclinado**:
+## Vista local del Portal y de El Plano Inclinado
 
 ```bash
+# 1. Ver el Hall Principal del museo (desde la raíz del repositorio):
+python3 -m http.server 8080
+# Abrir http://127.0.0.1:8080
+
+# 2. Ejecutar la maqueta interactiva de El Plano Inclinado en modo desarrollo:
 cd plano-inclinado
 npm install
 npm run dev
 ```
 
-## Cómo agregar una nueva maqueta (para integrantes del grupo)
+## Cómo integrar tu maqueta al portal (para integrantes del grupo)
 
-Cada integrante debe subir su maqueta dentro de **su propia carpeta** en la raíz del repositorio (por ejemplo `palanca/`, `poleas/`, `pendulo/`, etc.), sin modificar las carpetas de otras maquetas:
-
-1. Haz clic en **Fork** en la esquina superior derecha de este repositorio (o clona directamente si ya fuiste agregado como colaborador).
-2. Crea una carpeta nueva con el nombre de tu maqueta (minúsculas y guiones, sin espacios), por ejemplo: `mi-maqueta/`.
-3. Coloca dentro de tu carpeta el código fuente y un `README.md` con instrucciones de ejecución (**no subir `node_modules/` ni `dist/`**).
-4. Agrega una fila con tu maqueta en la tabla superior de este `README.md`.
-5. Envía un **Pull Request** hacia la rama `main` para integrarla al repositorio principal.
+1. Haz **Fork** de este repositorio (o clónalo si ya eres colaborador).
+2. Crea la carpeta asignada a tu maqueta en la raíz (por ejemplo `pajaro-bebedor/`) con tu `index.html` o proyecto Vite (**sin subir `node_modules/` ni `dist/`**).
+3. En [`maquetas.json`](./maquetas.json), actualiza el bloque de tu maqueta cambiando `"estado": "en-montaje"` por `"estado": "activa"` (y opcionalmente agrega `"imagen"` con una foto real de tu maqueta y tu nombre completo en `"firma"`).
+4. Envía un **Pull Request** hacia `main`. Al aprobarse, el workflow de GitHub Pages compila y publica automáticamente tu maqueta dentro del portal principal.

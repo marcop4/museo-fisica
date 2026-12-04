@@ -1,0 +1,70 @@
+name: Publicar Museo Itinerante en GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Ensamblar Hall Principal y compilar maquetas Vite
+        run: |
+          mkdir -p _site
+          cp index.html maquetas.json _site/
+          cp -r assets _site/assets
+
+          # Recorre cada carpeta de maqueta en la raíz
+          for dir in */; do
+            name="${dir%/}"
+            case "$name" in
+              assets|_site|.git|.github) continue ;;
+            esac
+            if [ -f "$name/package.json" ]; then
+              echo ">>> Compilando maqueta Node/Vite: $name"
+              (cd "$name" && npm ci && npm run build)
+              mkdir -p "_site/$name"
+              cp -r "$name/dist/." "_site/$name/"
+              if [ -d "$name/public" ]; then
+                mkdir -p "_site/$name/public"
+                cp -r "$name/public/." "_site/$name/public/"
+              fi
+            elif [ -f "$name/index.html" ]; then
+              echo ">>> Copiando maqueta estática HTML: $name"
+              mkdir -p "_site/$name"
+              cp -r "$name/." "_site/$name/"
+            fi
+          done
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto estático
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
