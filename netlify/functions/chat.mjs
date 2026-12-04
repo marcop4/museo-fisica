@@ -45,9 +45,9 @@ async function pickGroqModel(apiKey) {
       'meta-llama/llama-4-maverick-17b-128e-instruct',
       'meta-llama/llama-4-scout-17b-16e-instruct',
       'llama-3.1-8b-instant',
-      'qwen/qwen3-32b',
+      'openai/gpt-oss-20b',
       'openai/gpt-oss-120b',
-      'openai/gpt-oss-20b'
+      'qwen/qwen3-32b'
     ];
     for (const p of preferred) {
       if (ids.includes(p)) {
@@ -64,23 +64,30 @@ async function pickGroqModel(apiKey) {
   return 'llama-3.1-8b-instant';
 }
 
-async function callGroq(apiKey, systemPrompt, messages, maxTokens = 210) {
+async function callGroq(apiKey, systemPrompt, messages, maxTokens = 450) {
   const model = await pickGroqModel(apiKey);
+  const isReasoning = /gpt-oss|qwen3|deepseek|r1/i.test(model);
+  const payload = {
+    model,
+    temperature: 0.45,
+    // Los modelos de razonamiento consumen tokens pensando antes de responder;
+    // dar margen amplio para no cortar frases ni devolver respuesta vacía.
+    max_tokens: isReasoning ? Math.max(maxTokens, 900) : maxTokens,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      ...messages.slice(-8)
+    ]
+  };
+  if (/gpt-oss/i.test(model)) {
+    payload.reasoning_effort = 'low';
+  }
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.4,
-      max_tokens: maxTokens,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...messages.slice(-8)
-      ]
-    })
+    body: JSON.stringify(payload)
   });
   if (!res.ok) {
     cachedGroqModel = null;
@@ -89,8 +96,9 @@ async function callGroq(apiKey, systemPrompt, messages, maxTokens = 210) {
     throw new Error(`Groq (${model}) HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
   }
   const data = await res.json();
-  const reply = data?.choices?.[0]?.message?.content?.trim();
-  if (!reply) throw new Error('Groq empty reply');
+  const raw = data?.choices?.[0]?.message?.content || '';
+  const reply = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  if (!reply) throw new Error(`Groq (${model}) empty reply`);
   return { reply, provider: 'Curador IA' };
 }
 
@@ -200,7 +208,7 @@ export default async function handler(req) {
         ? `${formatGuard}\n- Nivel TÉCNICO (universitario): responde en máximo 2 párrafos cortos (máximo 110 palabras) con leyes y ecuaciones en texto plano limpio (sin LaTeX).`
         : `${formatGuard}\n- Nivel GUÍA (público general): responde en 1 solo párrafo claro y ameno (máximo 75 palabras, lectura de 10 segundos).`;
 
-  const maxTokens = audienceLevel === 'simple' ? 150 : audienceLevel === 'tecnico' ? 280 : 210;
+  const maxTokens = audienceLevel === 'simple' ? 280 : audienceLevel === 'tecnico' ? 420 : 340;
   const fullSystem = `${systemPrompt}${levelInstruction}`;
 
   const readEnv = (k) => {

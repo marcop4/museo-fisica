@@ -250,10 +250,10 @@ class LocalRagEngine {
     if (targetObj && targetObj.contexto_ia && typeof targetObj.contexto_ia === 'object') {
       const ctx = targetObj.contexto_ia;
 
-      if (audienceLevel === 'simple' || /sencill|facil|nino|simple|resum|en pocas palabras/.test(nq)) {
+      if (/sencill|facil|nino|simple|resum|en pocas palabras/.test(nq)) {
         return {
-          reply: `**${targetObj.nombre} (explicación sencilla):**\n${ctx.resumen_sencillo || targetObj.descripcion}`,
-          source: `${targetObj.nombre} · Resumen`
+          reply: `**${targetObj.nombre}:**\n${ctx.resumen_sencillo || targetObj.descripcion}`,
+          source: targetObj.nombre
         };
       }
       if (/formul|ecuacion|matem|calcul|ley|leyes|cuantos volt|velocidad|aceleracion/.test(nq) && ctx.formulas) {
@@ -460,12 +460,13 @@ export class MuseumChatbot {
     box.scrollTop = box.scrollHeight;
   }
 
-  async askRemoteEndpoint(userText) {
+  async askRemoteEndpoint() {
     if (!CHATBOT_CONFIG.endpoint) return null;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), CHATBOT_CONFIG.timeoutMs);
     try {
-      const history = this.messages.slice(-6).map((m) => ({
+      // this.messages ya incluye el último mensaje del usuario recién agregado
+      const history = this.messages.slice(-8).map((m) => ({
         role: m.role === 'assistant' ? 'assistant' : 'user',
         content: m.text
       }));
@@ -477,18 +478,14 @@ export class MuseumChatbot {
           objectId: this.object?.id || null,
           audienceLevel: this.audienceLevel,
           systemPrompt: this.systemPrompt,
-          messages: [
-            ...history,
-            { role: 'user', content: userText }
-          ]
+          messages: history
         })
       });
       if (!res.ok) return null;
       const data = await res.json();
       if (data.fallback) return null;
       const text = data.reply || data.choices?.[0]?.message?.content;
-      const prov = data.provider || 'LLM';
-      return text ? { reply: text.trim(), source: `${prov} · ${this.object?.nombre || 'Museo'}` } : null;
+      return text ? { reply: text.trim(), source: this.object?.nombre || 'Museo Itinerante' } : null;
     } catch (_) {
       return null;
     } finally {
@@ -511,7 +508,7 @@ export class MuseumChatbot {
     box.appendChild(typing);
     box.scrollTop = box.scrollHeight;
 
-    let result = await this.askRemoteEndpoint(text);
+    let result = await this.askRemoteEndpoint();
     if (!result) {
       await new Promise((r) => setTimeout(r, 260));
       result = this.rag.answer(text, {
