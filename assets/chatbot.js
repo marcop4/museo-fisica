@@ -294,7 +294,7 @@ class LocalRagEngine {
       }
       return {
         reply,
-        source: `${top.objectName} · RAG`
+        source: top.objectName
       };
     }
 
@@ -302,12 +302,12 @@ class LocalRagEngine {
     if (mode === 'object' && object) {
       return {
         reply: `Soy el Curador Virtual enfocado en **${object.nombre}** y las maquetas del Museo Itinerante (CPU — UNSM). Esa consulta parece estar fuera de mi guía, pero puedo explicarte cómo funciona **${object.nombre}**, sus piezas, su historia o sus fórmulas físicas.`,
-        source: `Guardrail · ${object.nombre}`
+        source: object.nombre
       };
     }
     return {
       reply: `Mi especialidad son las **${this.objects.length} maquetas del Museo Itinerante de Física (CPU — UNSM)**. Pregúntame por ejemplo sobre *El Plano Inclinado*, *El Pájaro Bebedor*, el *Inductor de Thomson* o el *Radiómetro de Crookes*.`,
-      source: 'Guardrail · Museo Itinerante'
+      source: 'Museo Itinerante'
     };
   }
 }
@@ -333,6 +333,7 @@ export class MuseumChatbot {
     this.messages = [];
     this.rag = new LocalRagEngine(allObjects);
     this.systemPrompt = buildSystemPrompt({ mode, object, allObjects, museo });
+    window.__museumChatbot = this;
 
     this.initWelcome();
     this.renderShell();
@@ -344,15 +345,15 @@ export class MuseumChatbot {
     if (this.mode === 'object' && this.object) {
       this.messages.push({
         role: 'assistant',
-        text: `¡Hola! Estás frente a **${this.object.nombre}** (${this.object.sala}). Pregúntame cómo funciona, qué fórmula la rige, su historia o qué debes observar en la vitrina.`,
-        source: `Contexto activo: ${this.object.nombre}`,
+        text: `¡Hola! Estás frente a **${this.object.nombre}**. Pregúntame cómo funciona, qué fórmula la rige, su historia o qué observar en la vitrina.`,
+        source: '',
         time: this.now()
       });
     } else {
       this.messages.push({
         role: 'assistant',
-        text: `¡Bienvenido al **Museo Itinerante de Física (CPU — UNSM)**! Soy tu guía virtual con conocimiento sobre las **${this.allObjects.length} maquetas** del museo. ¿Qué deseas explorar hoy?`,
-        source: 'Guía General del Museo',
+        text: `¡Bienvenido al **Museo Itinerante de Física**! Puedo responder dudas sobre cualquiera de las **${this.allObjects.length} maquetas** o sugerirte qué sala explorar.`,
+        source: '',
         time: this.now()
       });
     }
@@ -377,11 +378,11 @@ export class MuseumChatbot {
 
   renderShell() {
     const title = this.mode === 'object' && this.object
-      ? `Curador IA · ${this.object.nombre}`
-      : 'Guía IA · Museo Itinerante';
+      ? this.object.nombre
+      : 'Guía del Museo';
     const subtitle = this.mode === 'object' && this.object
-      ? `Contexto inyectado: ${this.object.codigo || this.object.id} · ${this.object.sala}`
-      : `Modo Guía General · ${this.allObjects.length} maquetas indexadas`;
+      ? `Curador virtual · ${this.object.sala}`
+      : 'Curador virtual · Museo Itinerante';
 
     const hasSpeech = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
 
@@ -409,7 +410,7 @@ export class MuseumChatbot {
         <div class="mchat-messages" id="mchat-messages" aria-live="polite"></div>
 
         <form class="mchat-form" id="mchat-form">
-          <input type="text" class="mchat-input" id="mchat-input" placeholder="Escribe tu pregunta sobre ${this.mode === 'object' && this.object ? escapeHtml(this.object.nombre) : 'el museo'}..." autocomplete="off" />
+          <input type="text" class="mchat-input" id="mchat-input" placeholder="Pregunta sobre ${this.mode === 'object' && this.object ? escapeHtml(this.object.nombre) : 'cualquier maqueta'}..." autocomplete="off" />
           ${hasSpeech ? `<button type="button" class="mchat-mic" id="mchat-mic" title="Preguntar por voz" aria-label="Preguntar por voz">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
           </button>` : ''}
@@ -417,11 +418,6 @@ export class MuseumChatbot {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
         </form>
-
-        <details class="mchat-prompt-inspector">
-          <summary>Ver prompt del sistema y contexto IA inyectado</summary>
-          <pre>${escapeHtml(this.systemPrompt)}</pre>
-        </details>
       </div>
     `;
   }

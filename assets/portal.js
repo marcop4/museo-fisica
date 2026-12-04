@@ -32,8 +32,8 @@ function escapeHtml(str) {
 function renderCard(obj) {
   const hasSim = Boolean(obj.ruta_simulador);
   const badgeHtml = hasSim
-    ? `<span class="state-badge active plate-badge-corner"><span class="live-dot" aria-hidden="true"></span>3D + IA</span>`
-    : `<span class="state-badge active plate-badge-corner">QR + IA</span>`;
+    ? `<span class="state-badge active plate-badge-corner"><span class="live-dot" aria-hidden="true"></span>Interactiva 3D</span>`
+    : '';
 
   const visualHtml = obj.imagen
     ? `<img src="${escapeHtml(obj.imagen)}" alt="Maqueta ${escapeHtml(obj.nombre)}" loading="lazy" />
@@ -42,16 +42,16 @@ function renderCard(obj) {
 
   const qrHref = `./objeto/?id=${encodeURIComponent(obj.id)}`;
   const simLinkHtml = hasSim
-    ? `<a href="${escapeHtml(obj.ruta_simulador)}" class="exhibit-cta" title="Abrir simulador 3D interactivo">3D <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>`
+    ? `<a href="${escapeHtml(obj.ruta_simulador)}" class="exhibit-cta" style="text-decoration:none;" title="Abrir simulador 3D">3D ↗</a>`
     : '';
 
   return `
     <article class="exhibit-card ${hasSim ? 'is-active' : ''}" data-qr-href="${qrHref}">
-      <a href="${qrHref}" class="exhibit-plate" aria-label="Abrir ficha QR y chat IA de ${escapeHtml(obj.nombre)}">
+      <a href="${qrHref}" class="exhibit-plate" aria-label="Explorar ${escapeHtml(obj.nombre)}">
         <span class="plate-code-corner">${escapeHtml(obj.codigo || obj.id.toUpperCase())}</span>
         ${badgeHtml}
         ${visualHtml}
-        ${obj.firma ? `<span class="plate-signature" title="Encargado de maqueta">${escapeHtml(obj.firma)}</span>` : ''}
+        ${obj.firma ? `<span class="plate-signature" title="Encargado">${escapeHtml(obj.firma)}</span>` : ''}
       </a>
       <div class="exhibit-body">
         <span class="exhibit-wing">${escapeHtml(obj.sala)}</span>
@@ -63,7 +63,7 @@ function renderCard(obj) {
           <code class="exhibit-formula">${escapeHtml(obj.formula || '')}</code>
           <div style="display:inline-flex;align-items:center;gap:12px;flex-shrink:0;">
             ${simLinkHtml}
-            <a href="${qrHref}" class="exhibit-cta" style="text-decoration:none;" title="Abrir vista QR y Curador IA">Chat IA →</a>
+            <a href="${qrHref}" class="exhibit-cta" style="text-decoration:none;">Consultar →</a>
           </div>
         </div>
       </div>
