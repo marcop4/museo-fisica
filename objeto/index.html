@@ -2,7 +2,7 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0d0b0a" />
   <title>Museo Itinerante · Física Experimental</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a34a' stroke-width='1.8'><path d='M3 20h18L3 4v16z'/><circle cx='16' cy='7' r='2.5'/></svg>" />
@@ -13,15 +13,19 @@
   <link rel="stylesheet" href="../assets/chatbot.css" />
   <link rel="stylesheet" href="./objeto.css" />
 </head>
-<body>
-  <!-- Barra compacta única (sin repetir título ni código) -->
+<body class="qr-body" data-mobile-view="chat">
+  <!-- Barra superior compacta: volver al museo + selector de vista en móvil (Curador / Ficha) -->
   <header class="qr-topbar">
     <div class="qr-topbar-inner">
       <a href="../" class="qr-back-btn">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         <span>Museo</span>
       </a>
-      <a href="#qr-object-card" class="qr-ficha-btn">Ver ficha ↓</a>
+
+      <div class="qr-view-switch" role="tablist" aria-label="Vista en móvil">
+        <button type="button" class="qr-vtab active" data-view="chat" role="tab" aria-selected="true">Curador</button>
+        <button type="button" class="qr-vtab" data-view="ficha" role="tab" aria-selected="false">Ficha</button>
+      </div>
     </div>
   </header>
 
@@ -29,7 +33,7 @@
     <div class="qr-loading" id="qr-loading">Cargando maqueta...</div>
 
     <div class="qr-layout" id="qr-content" hidden>
-      <!-- Columna 1 (en escritorio) / Debajo del chat (en móvil): Ficha completa de la Maqueta -->
+      <!-- Columna 1 (escritorio) / Pestaña "Ficha" (móvil) -->
       <section class="qr-object-card" id="qr-object-card" aria-label="Ficha de la maqueta">
         <div class="qr-visual" id="qr-visual"></div>
 
@@ -59,7 +63,7 @@
         </div>
       </section>
 
-      <!-- Columna 2 (en escritorio) / Primer plano sin scroll (en móvil): Chatbot Curador IA -->
+      <!-- Columna 2 (escritorio) / Pestaña "Curador" fija 100dvh (móvil) -->
       <section class="qr-chat-section" aria-label="Curador Virtual">
         <div id="qr-chatbot-mount"></div>
       </section>

@@ -1,7 +1,9 @@
 /**
  * objeto.css
- * Vista Mobile-First para /objeto/:id — en móvil el Curador IA (incluyendo su caja de texto)
- * ocupa el 100% de la pantalla visible sin scroll (usando 100dvh real).
+ * Vista Mobile-Native para /objeto/:id:
+ *  - En escritorio (>900px): Ficha a la izquierda + Curador IA a la derecha.
+ *  - En móvil (<=900px): App nativa con pestañas "Curador" (100dvh fijo sin scroll de página,
+ *    el teclado nunca desplaza ni deja ver otra tarjeta debajo) y "Ficha" (scroll propio).
  */
 
 html, body {
@@ -13,9 +15,10 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(13, 11, 10, 0.92);
+  background: rgba(13, 11, 10, 0.94);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .qr-topbar-inner {
@@ -28,8 +31,7 @@ html, body {
   gap: 12px;
 }
 
-.qr-back-btn,
-.qr-ficha-btn {
+.qr-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -39,23 +41,38 @@ html, body {
   font-weight: 600;
   padding: 6px 11px;
   border-radius: 8px;
+  color: var(--accent-glow);
+  border: 1px solid var(--border-gold);
+  background: var(--tint-gold);
   touch-action: manipulation;
   user-select: none;
 }
 
-.qr-back-btn {
-  color: var(--accent-glow);
-  border: 1px solid var(--border-gold);
-  background: var(--tint-gold);
+.qr-view-switch {
+  display: none;
+  background: rgba(244, 237, 226, 0.05);
+  border: 1px solid var(--border-card);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
 }
 
-.qr-ficha-btn {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--accent-verdigris-bright);
-  border: 1px solid var(--border-verdigris);
-  background: var(--tint-verdigris);
+.qr-vtab {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.qr-vtab.active {
+  background: rgba(212, 163, 74, 0.22);
+  color: var(--accent-glow);
 }
 
 .qr-main {
@@ -84,7 +101,6 @@ html, body {
   border-radius: 16px;
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  scroll-margin-top: 64px;
 }
 
 .qr-visual {
@@ -206,41 +222,89 @@ html, body {
   font-size: 0.8rem;
 }
 
+/* ---------------- MODO APP NATIVA EN MÓVIL (<=900px) ---------------- */
 @media (max-width: 900px) {
-  .qr-ficha-btn {
+  .qr-view-switch {
     display: inline-flex;
   }
-  .qr-main {
+
+  /* En vista "chat": contenedor bloqueado al alto real (100dvh), CERO scroll de página */
+  body.qr-body[data-mobile-view="chat"] {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.qr-body[data-mobile-view="chat"] .qr-main {
+    flex: 1;
+    min-height: 0;
     width: calc(100% - 16px);
-    margin: 8px auto 32px;
+    margin: 8px auto 8px;
+    display: flex;
+    flex-direction: column;
   }
-  .qr-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+
+  body.qr-body[data-mobile-view="chat"] .qr-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
-  /* En móvil el Curador IA va PRIMERO y ocupa exactamente el alto visible (100dvh) */
-  .qr-chat-section {
-    order: 1;
+
+  body.qr-body[data-mobile-view="chat"] .qr-object-card {
+    display: none;
+  }
+
+  body.qr-body[data-mobile-view="chat"] .qr-chat-section {
+    flex: 1;
+    min-height: 0;
     min-width: 0;
-    max-width: 100%;
+    display: flex;
+    flex-direction: column;
   }
-  .qr-chat-section .mchat-shell {
+
+  body.qr-body[data-mobile-view="chat"] #qr-chatbot-mount {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.qr-body[data-mobile-view="chat"] .mchat-shell {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
     width: 100%;
     max-width: 100%;
-    min-width: 0;
-    height: calc(100dvh - 70px);
-    min-height: 440px;
-    max-height: 700px;
   }
-  .qr-chat-section .mchat-messages {
+
+  body.qr-body[data-mobile-view="chat"] .mchat-messages {
     flex: 1;
     min-height: 0;
     max-height: none;
   }
-  .qr-object-card {
-    order: 2;
+
+  /* En vista "ficha": se oculta el chat y la ficha tiene scroll vertical natural */
+  body.qr-body[data-mobile-view="ficha"] {
+    min-height: 100dvh;
+    overflow-y: auto;
   }
-  .qr-info {
+
+  body.qr-body[data-mobile-view="ficha"] .qr-main {
+    width: calc(100% - 16px);
+    margin: 12px auto 32px;
+  }
+
+  body.qr-body[data-mobile-view="ficha"] .qr-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.qr-body[data-mobile-view="ficha"] .qr-chat-section {
+    display: none;
+  }
+
+  body.qr-body[data-mobile-view="ficha"] .qr-info {
     padding: 16px;
   }
 }

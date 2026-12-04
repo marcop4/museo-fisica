@@ -94,6 +94,30 @@ async function init() {
 
   contentEl.hidden = false;
 
+  // Selector nativo móvil (Curador / Ficha) sin mezclar ambas tarjetas en el mismo scroll
+  const vtabs = document.querySelectorAll('.qr-vtab');
+  vtabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.dataset.view;
+      document.body.dataset.mobileView = view;
+      vtabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+
+  // Mantener el chat anclado en 0 al abrir/cerrar teclado virtual en móvil
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (document.body.dataset.mobileView === 'chat') {
+        window.scrollTo(0, 0);
+      }
+    });
+  }
+
   new MuseumChatbot({
     container: document.getElementById('qr-chatbot-mount'),
     mode: 'object',
