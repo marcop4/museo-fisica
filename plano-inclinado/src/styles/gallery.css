@@ -1,6 +1,6 @@
 /**
  * gallery.css
- * Modal fotográfico interactivo de 5 vistas — Mobile-Native con scroll-lock y ficha dinámica por foto.
+ * Modal fotográfico de geometría estrictamente fija (0px layout shift al cambiar de foto).
  */
 
 html.modal-open {
@@ -30,7 +30,7 @@ body.modal-open {
   opacity: 0;
   pointer-events: none;
   overscroll-behavior: contain;
-  transition: opacity 0.22s var(--ease-out-expo);
+  transition: opacity 0.2s var(--ease-out-expo);
 }
 
 .gallery-modal-backdrop.active {
@@ -38,13 +38,14 @@ body.modal-open {
   pointer-events: auto;
 }
 
+/* Altura fija bloqueada: la ventana jamás se encoge ni se estira entre fotos */
 .gallery-modal-content {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: 18px;
   width: 100%;
-  max-width: 940px;
-  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-width: 920px;
+  height: min(620px, calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -57,13 +58,14 @@ body.modal-open {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-card-elevated);
 }
 
 .gallery-title-box {
   min-width: 0;
+  flex: 1;
 }
 
 .gallery-tag {
@@ -76,13 +78,17 @@ body.modal-open {
   letter-spacing: 0.08em;
 }
 
+/* Una sola línea fija: el header nunca cambia de altura ni empuja las pestañas */
 .gallery-title {
   font-family: var(--font-serif);
-  margin: 3px 0 0;
-  font-size: 18px;
+  margin: 2px 0 0;
+  font-size: 17.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gallery-close-btn {
@@ -111,7 +117,6 @@ body.modal-open {
   transform: scale(0.94);
 }
 
-/* Barra de 5 pestañas limpias y desplazables si la pantalla es muy angosta */
 .gallery-tabs {
   flex-shrink: 0;
   display: flex;
@@ -161,31 +166,32 @@ body.modal-open {
   border-color: var(--border-gold);
 }
 
-/* Contenido desplazable aislado del fondo */
+/* Cuerpo fijo: imagen con alto fijo arriba + ficha desplazable abajo */
 .gallery-viewer {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
+/* Marco de foto con alto estrictamente fijo: las flechas ‹ › nunca se mueven */
 .gallery-image-wrapper {
   position: relative;
+  flex-shrink: 0;
+  height: clamp(205px, 34dvh, 275px);
   background: var(--bg-stage);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 12px 48px;
 }
 
 .gallery-image {
   width: 100%;
-  max-height: 46dvh;
+  height: 100%;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 8px;
   display: block;
 }
 
@@ -193,11 +199,11 @@ body.modal-open {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid rgba(244, 237, 226, 0.22);
-  background: rgba(13, 11, 10, 0.72);
+  background: rgba(13, 11, 10, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--text-primary);
@@ -208,12 +214,12 @@ body.modal-open {
   transition: background 120ms ease-out, transform 120ms ease-out;
 }
 
-.gallery-nav-btn.prev { left: 10px; }
-.gallery-nav-btn.next { right: 10px; }
+.gallery-nav-btn.prev { left: 8px; }
+.gallery-nav-btn.next { right: 8px; }
 
 @media (hover: hover) and (pointer: fine) {
   .gallery-nav-btn:hover {
-    background: rgba(34, 28, 24, 0.92);
+    background: rgba(34, 28, 24, 0.94);
   }
 }
 
@@ -222,18 +228,23 @@ body.modal-open {
 }
 
 .gallery-info-sidebar {
-  padding: 16px 16px 20px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px 18px;
   background: var(--bg-card);
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .gallery-summary {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 13.8px;
+  line-height: 1.58;
   color: var(--text-secondary);
 }
 
@@ -241,13 +252,14 @@ body.modal-open {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  margin-top: auto;
 }
 
 .gallery-spec-card {
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -269,33 +281,33 @@ body.modal-open {
 }
 
 @media (min-width: 820px) {
+  .gallery-modal-content {
+    height: min(580px, 82dvh);
+  }
+
   .gallery-modal-header {
-    padding: 18px 24px;
+    padding: 16px 22px;
   }
 
   .gallery-tabs {
-    padding: 10px 24px;
+    padding: 10px 22px;
   }
 
   .gallery-viewer {
-    grid-template-columns: 1.35fr 1fr;
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
     overflow: hidden;
   }
 
   .gallery-image-wrapper {
-    padding: 20px;
-  }
-
-  .gallery-image {
-    max-height: 62vh;
+    height: 100%;
+    padding: 20px 56px;
   }
 
   .gallery-info-sidebar {
     padding: 22px;
     border-top: none;
     border-left: 1px solid var(--border-subtle);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   .gallery-specs-grid {
