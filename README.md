@@ -2,6 +2,8 @@
 
 Web colaborativa del **Museo Itinerante de Ciencia y Tecnología** (sede **CPU — Universidad Nacional de San Martín**, *Jr. Orellana N.° 575, Tarapoto*, convenio UNSM – CONCYTEC) con **vistas dinámicas por código QR (`/objeto/:id`)** y un **Chatbot Curador con IA de contexto dinámico**.
 
+[Abrir el museo en GitHub Pages](https://marcop4.github.io/museo-fisica/) · [Generar QR para las vitrinas](https://marcop4.github.io/museo-fisica/qr/)
+
 ## Arquitectura del Proyecto (Separación Datos vs. Código)
 
 ```text
@@ -57,11 +59,11 @@ Para agregar o mejorar tu maqueta **NO necesitas tocar el código HTML ni JavaSc
 
 3. **URL lista para generar tu código QR:**
    ```text
-   https://marcop4.github.io/museo-fisica/objeto/<id>
+   https://marcop4.github.io/museo-fisica/objeto/?id=<id>
    ```
    Ejemplos ya listos:
-   - `https://marcop4.github.io/museo-fisica/objeto/plano-inclinado`
-   - `https://marcop4.github.io/museo-fisica/objeto/pajaro-bebedor`
-   - `https://marcop4.github.io/museo-fisica/objeto/inductor-thomson`
+   - `https://marcop4.github.io/museo-fisica/objeto/?id=plano-inclinado`
+   - `https://marcop4.github.io/museo-fisica/objeto/?id=pajaro-bebedor`
+   - `https://marcop4.github.io/museo-fisica/objeto/?id=inductor-thomson`
 
 *(Valores válidos para `salaId`: `"mecanica"`, `"termodinamica"`, `"electricidad"`).*

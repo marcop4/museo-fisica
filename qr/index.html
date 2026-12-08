@@ -93,8 +93,9 @@
         <h1 class="section-title">Códigos QR de las Maquetas</h1>
       </div>
       <div class="qr-url-control">
-        <label for="base-url" style="font-size:0.8rem;color:var(--text-secondary);">Dominio público:</label>
-        <input id="base-url" type="url" value="https://museo-fisica.netlify.app" />
+        <label for="base-url" style="font-size:0.8rem;color:var(--text-secondary);">Dirección pública del museo</label>
+        <input id="base-url" type="url" value="https://marcop4.github.io/museo-fisica/" aria-describedby="base-url-error" />
+        <p id="base-url-error" role="status" hidden>Ingresa una dirección completa que empiece con https:// o http://.</p>
       </div>
     </div>
 
@@ -104,18 +105,37 @@
   <script type="module">
     const sheet = document.getElementById('qr-sheet');
     const baseInput = document.getElementById('base-url');
+    const baseError = document.getElementById('base-url-error');
 
-    if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
-      const originBase = window.location.href.replace(/\/qr\/?.*$/i, '');
-      baseInput.value = originBase;
+    const { hostname, origin, pathname } = window.location;
+    const publicPath = pathname.match(/^(.*\/)qr(?:\/index\.html)?\/?$/i);
+    if (publicPath && origin !== 'null' && !['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
+      baseInput.value = new URL(publicPath[1], origin).href;
     }
 
     let objects = [];
 
     function renderQRs() {
-      const base = baseInput.value.replace(/\/+$/, '');
+      let base;
+      try {
+        base = new URL(baseInput.value);
+      } catch {
+        base = null;
+      }
+      const valid = base && ['https:', 'http:'].includes(base.protocol);
+      baseError.hidden = Boolean(valid);
+      baseInput.setAttribute('aria-invalid', String(!valid));
+      if (!valid) {
+        sheet.innerHTML = '';
+        return;
+      }
+
+      base.pathname = base.pathname.replace(/\/*$/, '/');
+      const ficha = new URL('objeto/', base);
       sheet.innerHTML = objects.map((obj) => {
-        const targetUrl = `${base}/objeto/${encodeURIComponent(obj.id)}`;
+        ficha.searchParams.set('id', obj.id);
+        const targetUrl = ficha.href;
+        const displayUrl = targetUrl.replaceAll('&', '&amp;');
         const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(targetUrl)}`;
         return `
           <article class="qr-placard">
@@ -126,8 +146,8 @@
               <img src="${qrImg}" alt="Código QR de ${obj.nombre}" loading="lazy" />
             </div>
             <p class="qr-placard-hint">Escanea para consultar al Curador IA sobre esta maqueta</p>
-            <div class="qr-placard-url">${targetUrl}</div>
-            <a href="../objeto/?id=${encodeURIComponent(obj.id)}" class="qr-placard-open">Probar ficha QR →</a>
+            <div class="qr-placard-url">${displayUrl}</div>
+            <a href="${displayUrl}" class="qr-placard-open">Probar ficha QR →</a>
             ${obj.firma ? `<span class="qr-placard-sig">— ${obj.firma}</span>` : ''}
           </article>
         `;
