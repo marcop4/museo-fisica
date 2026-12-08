@@ -5,9 +5,6 @@ rm -rf _site
 mkdir -p _site
 
 cp index.html 404.html objetos.json _site/
-if [ -f _redirects ]; then
-  cp _redirects _site/
-fi
 cp -r assets _site/assets
 cp -r objeto _site/objeto
 if [ -d qr ]; then

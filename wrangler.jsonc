@@ -1,0 +1,13 @@
+{
+  "name": "museo-fisica",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "build": {
+    "command": "bash scripts/build-site.sh"
+  },
+  "assets": {
+    "directory": "./_site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/objeto/*"]
+  }
+}
