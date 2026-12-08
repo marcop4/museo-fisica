@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inductor de Thomson · Museo de Física</title>
+</head>
+<body>
+  <header>
+    <nav aria-label="Museo">
+      <a href="../">← Museo</a>
+      <a href="../objeto/?id=inductor-thomson">Ficha y chat del objeto</a>
+    </nav>
+    <p>EXP. 08 · Electromagnetismo</p>
+    <h1>Inductor de Thomson</h1>
+    <nav aria-label="Recorrido del Inductor de Thomson">
+      <a href="#principio">Cómo funciona</a>
+      <a href="#modelo">Modelo 3D</a>
+      <a href="#vitrina">Vitrina</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="principio" class="chapter" aria-labelledby="principio-title">
+      <h2 id="principio-title">Cómo funciona</h2>
+      <p>El físico Elihu Thomson presentó este fenómeno en 1887. Una bobina conectada a corriente alterna levanta un anillo que no es un imán y que no está conectado a ningún enchufe.</p>
+      <ol class="cycle">
+        <li><strong>Campo variable.</strong> La corriente alterna de la bobina crea un campo magnético que cambia continuamente y se concentra a lo largo del núcleo.</li>
+        <li><strong>Corriente inducida.</strong> Ese cambio induce una corriente en el anillo (ley de Faraday). La corriente enciende el foco unido al anillo y también lo calienta.</li>
+        <li><strong>Repulsión.</strong> La corriente del anillo se opone al cambio que la produjo (ley de Lenz) y aparece una fuerza que lo empuja hacia arriba.</li>
+      </ol>
+      <p class="formula">ε = −dΦ_B / dt</p>
+      <a href="#modelo">Probarlo en el modelo 3D</a>
+    </section>
+
+    <section id="modelo" class="model-exhibit" aria-labelledby="modelo-title">
+      <div class="model-stage">
+        <div class="model-heading">
+          <h2 id="modelo-title">Despiece y Levitación 3D</h2>
+          <p>El botón azul funciona como interruptor: un clic enciende y otro apaga. No hace falta mantenerlo presionado.</p>
+        </div>
+        <div class="scene-wrap">
+          <div id="scene" aria-label="Modelo 3D del Inductor de Thomson">
+            <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+          </div>
+          <button id="power-stage" class="stage-power" type="button" aria-pressed="false">Encender bobina</button>
+        </div>
+        <div class="controls model-view-controls" aria-label="Controles de cámara">
+          <button id="closer" type="button" aria-label="Acercar">+</button>
+          <button id="farther" type="button" aria-label="Alejar">−</button>
+          <button id="reset" type="button">Restablecer vista</button>
+        </div>
+      </div>
+
+      <aside class="model-panel" aria-label="Controles e inspector del despiece">
+        <div class="model-guide">
+          <p id="guide-step" class="model-kicker">Reto 1 de 4</p>
+          <p id="guide-text" aria-live="polite">Haz un clic en «Encender bobina» y mira el anillo y el foco.</p>
+          <button id="guide-next" type="button" hidden>Siguiente reto</button>
+        </div>
+
+        <div class="model-lab model-lab-top">
+          <div class="lab-buttons">
+            <button id="power" type="button" aria-pressed="false">Encender bobina</button>
+            <button id="toggle-ring" type="button" aria-pressed="true">Anillo: cerrado</button>
+            <button id="toggle-field" type="button" aria-pressed="true">Campo: visible</button>
+          </div>
+          <label for="intensity">Intensidad de la fuente <output id="intensity-value" for="intensity">100%</output></label>
+          <input id="intensity" type="range" min="40" max="120" step="5" value="100">
+
+          <div class="telemetry-row">
+            <span>Altura del anillo</span>
+            <output id="height-value">0%</output>
+          </div>
+          <progress id="height-bar" max="1" value="0"></progress>
+          <div class="telemetry-row">
+            <span>Brillo del foco</span>
+            <output id="light-value">0%</output>
+          </div>
+          <progress id="light-bar" max="1" value="0"></progress>
+          <div class="telemetry-row">
+            <span>Calentamiento del anillo</span>
+            <output id="heat-value">0%</output>
+          </div>
+          <progress id="heat-bar" max="1" value="0"></progress>
+          <p id="status" role="status">Sin corriente: el anillo descansa sobre el tablero.</p>
+          <p class="lab-note">Simulación ilustrativa con valores relativos. Cortar el anillo y variar la intensidad son pruebas virtuales.</p>
+        </div>
+
+        <div class="model-readout">
+          <label for="explode-range">Despiece</label>
+          <output id="explode-value" for="explode-range">0% (Armado)</output>
+        </div>
+        <input id="explode-range" type="range" min="0" max="100" value="0">
+        <div class="model-endpoints"><span>Armado</span><span>Despiezado</span></div>
+
+        <div class="model-actions">
+          <button id="assemble" type="button">Armar maqueta</button>
+          <button id="explode" type="button">Desarmar</button>
+        </div>
+
+        <div id="parts" class="model-parts" role="group" aria-label="Explora las piezas">
+          <button type="button" data-part="" aria-pressed="true">Vista general</button>
+          <button type="button" data-part="core" aria-pressed="false">Núcleo</button>
+          <button type="button" data-part="coil" aria-pressed="false">Bobina y soporte</button>
+          <button type="button" data-part="ring" aria-pressed="false">Anillo con foco</button>
+          <button type="button" data-part="board" aria-pressed="false">Tablero</button>
+          <button type="button" data-part="cabinet" aria-pressed="false">Mueble y botón</button>
+        </div>
+
+        <div class="model-inspector">
+          <p class="model-kicker">Inspector de piezas</p>
+          <h3 id="part-title">Ensamble completo</h3>
+          <p id="part-description" aria-live="polite">Elige una pieza para conocer su función en el experimento.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="vitrina" class="chapter" aria-labelledby="vitrina-title">
+      <h2 id="vitrina-title">La vitrina del museo</h2>
+      <div class="gallery gallery-pair">
+        <figure>
+          <a href="./images/maqueta.jpg" target="_blank" rel="noopener">
+            <img src="./images/maqueta.jpg" loading="lazy" alt="Maqueta real: mueble blanco con botón azul, tablero rojizo, bobina de cobre con núcleo cilíndrico negro y anillo de alambre con un foco pequeño">
+          </a>
+          <figcaption>Maqueta instalada en el CPU — UNSM (Tarapoto).</figcaption>
+        </figure>
+        <figure>
+          <a href="./images/cartel.jpg" target="_blank" rel="noopener">
+            <img src="./images/cartel.jpg" loading="lazy" alt="Cartel de la vitrina titulado Inductor de Thomson">
+          </a>
+          <figcaption>Cédula de la vitrina.</figcaption>
+        </figure>
+      </div>
+      <a href="../objeto/?id=inductor-thomson">Preguntar al curador sobre esta maqueta →</a>
+    </section>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

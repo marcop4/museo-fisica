@@ -15,7 +15,7 @@ fi
 for dir in */; do
   name="${dir%/}"
   case "$name" in
-    assets|objeto|qr|scripts|netlify|_site|.git|.github) continue ;;
+    assets|objeto|qr|scripts|netlify|functions|_site|.git|.github) continue ;;
   esac
 
   if [ -f "$name/package.json" ]; then

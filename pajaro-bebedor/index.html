@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Pájaro Bebedor · Museo de Física</title>
+</head>
+<body>
+  <header>
+    <nav aria-label="Museo">
+      <a href="../">← Museo</a>
+      <a href="../objeto/?id=pajaro-bebedor">Ficha y chat del objeto</a>
+    </nav>
+    <p>EXP. 02 · Termodinámica</p>
+    <h1>El Pájaro Bebedor</h1>
+    <nav aria-label="Recorrido del Pájaro Bebedor">
+      <a href="#principio">Cómo funciona</a>
+      <a href="#modelo">Modelo 3D</a>
+      <a href="#vitrina">Vitrina</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="principio" class="chapter" aria-labelledby="principio-title">
+      <h2 id="principio-title">Cómo funciona</h2>
+      <p>Patentado en 1945 por Miles V. Sullivan, el pájaro bebedor es una máquina térmica oscilante que convierte el gradiente de temperatura producido por la evaporación del agua en trabajo mecánico periódico.</p>
+      <ol class="cycle">
+        <li><strong>Evaporación y enfriamiento.</strong> El agua en el fieltro del pico se evapora, absorbe calor y enfría la cabeza superior, condensando parte del vapor interno y reduciendo su presión.</li>
+        <li><strong>Ascenso del fluido.</strong> La mayor presión en el bulbo inferior empuja el líquido volátil por el tubo capilar hacia la cabeza, elevando el centro de masa hasta inclinar el pájaro.</li>
+        <li><strong>Inmersión y retorno.</strong> Al mojar el pico en el vaso, las presiones se igualan por el capilar, el líquido desciende al bulbo inferior y el pájaro vuelve a erguirse oscilando.</li>
+      </ol>
+      <a href="#modelo">Ver el ciclo en el modelo 3D</a>
+    </section>
+
+    <section id="modelo" class="model-exhibit" aria-labelledby="modelo-title">
+      <div class="model-stage">
+        <div class="model-heading">
+          <h2 id="modelo-title">Despiece y Ciclo Térmico 3D</h2>
+          <p>Explora las piezas de la maqueta UNSM y simula su ciclo termodinámico en vivo.</p>
+        </div>
+        <div id="scene" aria-label="Modelo 3D del Pájaro Bebedor">
+          <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+        </div>
+        <div class="controls model-view-controls" aria-label="Controles de cámara">
+          <button id="closer" type="button" aria-label="Acercar">+</button>
+          <button id="farther" type="button" aria-label="Alejar">−</button>
+          <button id="reset" type="button">Restablecer vista</button>
+        </div>
+      </div>
+
+      <aside class="model-panel" aria-label="Controles e inspector del despiece">
+        <div class="model-readout">
+          <label for="explode-range">Despiece</label>
+          <output id="explode-value" for="explode-range">0% (Armado)</output>
+        </div>
+        <input id="explode-range" type="range" min="0" max="100" value="0">
+        <div class="model-endpoints"><span>Armado</span><span>Despiezado</span></div>
+
+        <div class="model-actions">
+          <button id="assemble" type="button">Armar maqueta</button>
+          <button id="explode" type="button">Desarmar</button>
+        </div>
+
+        <div id="parts" class="model-parts" role="group" aria-label="Explora las piezas">
+          <button type="button" data-part="" aria-pressed="true">Vista general</button>
+          <button type="button" data-part="bird" aria-pressed="false">Cuerpo de vidrio y pico</button>
+          <button type="button" data-part="fluid" aria-pressed="false">Líquido volátil</button>
+          <button type="button" data-part="stand" aria-pressed="false">Soporte y pivote</button>
+          <button type="button" data-part="cup" aria-pressed="false">Vaso y pedestal</button>
+          <button type="button" data-part="lamp" aria-pressed="false">Foco térmico e interruptor</button>
+        </div>
+
+        <div class="model-inspector">
+          <p class="model-kicker">Inspector de piezas</p>
+          <h3 id="part-title">Ensamble completo</h3>
+          <p id="part-description" aria-live="polite">Elige una pieza para conocer su función en el ciclo termodinámico.</p>
+        </div>
+
+        <div class="model-lab">
+          <div class="lab-buttons">
+            <button id="run" type="button" aria-pressed="true">Pausar ciclo</button>
+            <button id="toggle-lamp" type="button" aria-pressed="false">Foco térmico: OFF</button>
+            <button id="toggle-water" type="button" aria-pressed="true">Vaso con agua: SÍ</button>
+          </div>
+
+          <div class="telemetry-row">
+            <span>Diferencia de presión ΔP</span>
+            <output id="delta-p">0%</output>
+          </div>
+          <progress id="pressure-bar" max="1" value="0"></progress>
+          <p id="status" role="status">Evaporación en el pico húmedo: la presión superior desciende y el fluido comienza a subir.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="vitrina" class="chapter" aria-labelledby="vitrina-title">
+      <h2 id="vitrina-title">La vitrina del museo</h2>
+      <div class="gallery gallery-single">
+        <figure>
+          <a href="./images/maqueta.jpg" target="_blank" rel="noopener">
+            <img src="./images/maqueta.jpg" loading="lazy" alt="Maqueta real del Pájaro Bebedor en la vitrina de la UNSM, con vaso elevado sobre pedestal acrílico, cuerpo de vidrio con pico naranja y foco térmico conectado a caja con interruptor">
+          </a>
+          <figcaption>Maqueta real instalada en la vitrina del CPU — UNSM (Tarapoto). Haz clic en la fotografía para ampliarla.</figcaption>
+        </figure>
+      </div>
+      <a href="../objeto/?id=pajaro-bebedor">Preguntar al curador sobre esta maqueta →</a>
+    </section>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
