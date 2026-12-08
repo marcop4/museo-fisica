@@ -2,445 +2,332 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Laboratorio y Recorrido Scrollytelling 3D del Plano Inclinado del Museo de Física. Anatomía histórica, despiece 3D, física newtoniana y curador virtual." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="description" content="Simulador 3D interactivo, despiece anatómico y física newtoniana del Plano Inclinado del Museo de Física Experimental (UNSM)." />
   <meta name="theme-color" content="#0d0b0a" />
-  <title>El Plano Inclinado · Museo de Física (c. 1892)</title>
+  <meta name="color-scheme" content="dark" />
+  <title>El Plano Inclinado · Simulador 3D · Museo de Física</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23d4a34a'><path d='M3 20h18L3 4v16z'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
-<body class="scrolly-body">
-  <!-- Lienzo Three.js 3D Pinned de Fondo (Zero-teleport Damped Pose Engine) -->
-  <div id="three-stage-container" class="stage-canvas-bg" aria-hidden="true"></div>
-
-  <!-- Barra de Navegación Museográfica Superior Fija -->
-  <header class="museum-navbar" id="museum-navbar">
-    <a href="../" class="navbar-brand" style="text-decoration:none; color:inherit;" title="Volver al Hall Principal del Museo Itinerante">
-      <span class="status-pip"></span>
-      <div class="brand-text">
-        <span class="brand-title">← MUSEO ITINERANTE</span>
-        <span class="brand-catalog">CPU UNSM · PLANO INCLINADO</span>
+<body class="exhibit-body">
+  <!-- Barra superior fija compacta -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="../" class="topbar-link primary-back" title="Volver al Hall Principal del Museo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Museo</span>
+        </a>
+        <a href="../objeto/?id=plano-inclinado" class="topbar-link" title="Volver al Chat IA del Plano Inclinado">
+          <span>Chat IA</span>
+        </a>
       </div>
-    </a>
 
-    <!-- Indicador y Selector de Capítulos de Scrollytelling -->
-    <nav class="chapter-nav" aria-label="Navegación del recorrido">
-      <a href="#sec-hero" class="nav-dot active" data-chapter="hero" title="Prólogo: La Reliquia">
-        <span class="dot-num">00</span>
-        <span class="dot-name">Prólogo</span>
-      </a>
-      <a href="#sec-galileo" class="nav-dot" data-chapter="galileo" title="Capítulo 1: Dilatación del Tiempo">
-        <span class="dot-num">01</span>
-        <span class="dot-name">El Dilema</span>
-      </a>
-      <a href="#sec-mechanics" class="nav-dot" data-chapter="mechanics" title="Capítulo 2: Transmisión Mecánica">
-        <span class="dot-num">02</span>
-        <span class="dot-name">Mecanismo</span>
-      </a>
-      <a href="#sec-teardown" class="nav-dot" data-chapter="teardown" title="Capítulo 3: Despiece Anatómico">
-        <span class="dot-num">03</span>
-        <span class="dot-name">Despiece</span>
-      </a>
-      <a href="#sec-workbench" class="nav-dot" data-chapter="workbench" title="Capítulo 4: Laboratorio Interactivo">
-        <span class="dot-num">04</span>
-        <span class="dot-name">Laboratorio</span>
-      </a>
-      <a href="#sec-docent" class="nav-dot" data-chapter="docent" title="Capítulo 5: Curador IA y Vitrina">
-        <span class="dot-num">05</span>
-        <span class="dot-name">Curador IA</span>
-      </a>
-    </nav>
-
-    <!-- Acciones Rápidas -->
-    <div class="navbar-actions">
-      <button class="nav-btn highlight" id="btn-open-gallery" title="Comparar con fotografías reales de la vitrina">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-        <span>Vitrina Real</span>
-      </button>
-      <button class="nav-btn icon-only" id="btn-toggle-sound" title="Alternar audio ambiental">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-      </button>
+      <div class="topbar-actions">
+        <button type="button" class="icon-pill" id="btn-open-gallery" title="Ver fotografías reales de la vitrina">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span class="btn-label">Vitrina</span>
+        </button>
+        <button type="button" class="icon-pill icon-only" id="btn-toggle-sound" aria-label="Alternar audio ambiental" aria-pressed="true" title="Alternar sonido">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Flujo Principal de Scrollytelling Editorial -->
-  <main class="scrolly-flow" id="scrolly-flow">
-
-    <!-- SECCIÓN 0: HERO & MONOGRAFÍA DEL MUSEO -->
-    <section class="story-section sec-hero" id="sec-hero" data-chapter="hero">
-      <div class="hero-content">
-        <h1 class="hero-title">El Demostrador de<br><span class="hero-gradient-text">Plano Inclinado</span></h1>
-        <p class="hero-subtitle-meta">Patrimonio Científico · Sala de Instrumentos Históricos (c. 1892)</p>
-        <p class="hero-lead">
-          El ingenioso artefacto con el que la física moderna ralentizó la caída libre para desentrañar las leyes fundamentales de la gravedad y la aceleración.
-        </p>
-
-        <!-- Placa Museográfica Transcrita de la Vitrina Real -->
-        <div class="museum-plaque-card">
-          <div class="plaque-header">
-            <svg class="plaque-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-5 10 5H2z"/></svg>
-            <span class="plaque-label">CÉDULA INFORMATIVA DE SALA</span>
-          </div>
-          <blockquote class="plaque-body">
-            «Seguramente arrastrar o empujar una caja llena de libros cuesta arriba por una superficie lisa y empinada te parecerá más sencillo que cargarla. Esto se debe a que en un plano inclinado no existen fuerzas de rozamiento excesivas; por ello la fuerza empleada es menor que su peso... Cuanto más larga sea la longitud del plano, requerirá menos fuerza.»
-          </blockquote>
-          <div class="plaque-footer">
-            <span>Museo de Física · Manivela, vidrio pulido y pesas de latón</span>
-          </div>
-        </div>
-
-        <div class="scroll-invite">
-          <span class="invite-text">Desliza para explorar la anatomía y física</span>
-          <div class="invite-arrow">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-          </div>
-        </div>
-      </div>
+  <main class="page-shell" id="top">
+    <!-- Cabecera editorial limpia con jerarquía clara y aire -->
+    <section class="exhibit-hero" aria-labelledby="exhibit-title">
+      <p class="hero-eyebrow">EXP. 01 · MECÁNICA CLÁSICA · C. 1892</p>
+      <h1 class="exhibit-title" id="exhibit-title">El Plano Inclinado</h1>
+      <nav class="section-nav" aria-label="Secciones de esta exhibición">
+        <a href="#simulador" class="section-nav-link active">Simulador 3D</a>
+        <a href="#principio" class="section-nav-link">Cómo funciona</a>
+        <a href="#vitrina" class="section-nav-link">Vitrina real</a>
+      </nav>
     </section>
 
-    <!-- SECCIÓN 1: EL DILEMA DE GALILEO (LANE BUDGETING: IZQUIERDA) -->
-    <section class="story-section sec-split sec-galileo" id="sec-galileo" data-chapter="galileo">
-      <div class="lane-card lane-left">
-        <h2 class="card-title"><span class="chapter-index">01</span>Dilatar el tiempo:<br>la audaz trampa de Galileo</h2>
-        <p class="card-p">
-          En 1604, Galileo Galilei enfrentaba un obstáculo insuperable: <strong>la caída libre era demasiado veloz</strong> para medirla sin cronómetros electrónicos ni fotografía de alta velocidad.
-        </p>
-        <p class="card-p">
-          Su genialidad consistió en <em>«diluir la gravedad»</em>: al hacer rodar un cuerpo por una rampa lisa a un ángulo &theta;, la aceleración efectiva se reduce de <i>g</i> (9.8 m/s²) a:
-        </p>
-        <div class="formula-box">
-          <span class="formula-math">a = g · (sin &theta; - &mu;<sub>r</sub> · cos &theta;)</span>
-          <span class="formula-caption">Aceleración newtoniana a lo largo del plano inclinado</span>
-        </div>
-        <p class="card-p">
-          Con una rampa inclinada a <strong>24°</strong>, la caída se ralentiza un <strong>246%</strong>. Lo que antes tardaba un instante inmedible, ahora toma casi 2 segundos sobre la regla de 100 cm: suficiente para ser cronometrado con precisión mediante clepsidras (relojes de agua) y notas musicales.
-        </p>
-        <div class="spec-pill-row">
-          <div class="spec-pill">
-            <span class="spec-lbl">Rampa</span>
-            <span class="spec-val">Cristal 100 cm</span>
+    <!-- BLOQUE PRINCIPAL: VISOR 3D STICKY + CONTROLES SIEMPRE VISIBLES JUNTO AL 3D -->
+    <section class="workbench-grid" id="simulador" aria-label="Simulador 3D interactivo">
+      <!-- Visor 3D fijo mientras usas los controles; al bajar a Física/Vitrina se suelta -->
+      <div class="stage-card">
+        <div class="stage-viewport-wrap">
+          <div class="stage-viewport" id="three-stage-container" aria-label="Modelo 3D interactivo del Plano Inclinado">
+            <p class="webgl-fallback" id="webgl-fallback" hidden>
+              El modelo 3D requiere WebGL en este navegador. Puedes consultar la física y fotos reales más abajo.
+            </p>
           </div>
-          <div class="spec-pill">
-            <span class="spec-lbl">Rozamiento</span>
-            <span class="spec-val">&mu; &approx; 0.018</span>
-          </div>
-          <div class="spec-pill">
-            <span class="spec-lbl">Dilación</span>
-            <span class="spec-val">2.46&times;</span>
+
+          <!-- Controles de cámara flotantes sobre la esquina inferior del visor -->
+          <div class="stage-overlay">
+            <span class="stage-hint" id="stage-hint">Arrastra para girar</span>
+            <div class="cam-controls" role="group" aria-label="Controles de cámara">
+              <button type="button" class="cam-btn" id="btn-cam-in" aria-label="Acercar modelo">+</button>
+              <button type="button" class="cam-btn" id="btn-cam-out" aria-label="Alejar modelo">−</button>
+              <button type="button" class="cam-btn cam-reset" id="btn-cam-reset" aria-label="Restablecer vista">Centrar</button>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- SECCIÓN 2: CINEMÁTICA Y TRANSMISIÓN (LANE BUDGETING: DERECHA) -->
-    <section class="story-section sec-split sec-mechanics" id="sec-mechanics" data-chapter="mechanics">
-      <div class="lane-card lane-right">
-        <h2 class="card-title"><span class="chapter-index">02</span>Manivela, husillo y<br>polea de elevación</h2>
-        <p class="card-p">
-          Observa detalladamente la maqueta física del museo: <strong>la manivela frontal no arrastra el carrito</strong>. Es un mecanismo de elevación del plano inclinado:
-        </p>
-        <ul class="mechanism-steps">
-          <li>
-            <div class="step-num">A</div>
-            <div class="step-desc"><strong>Manivela frontal:</strong> Transmite torque a un eje de acero con cojinetes de bronce montado sobre la bancada de caoba.</div>
-          </li>
-          <li>
-            <div class="step-num">B</div>
-            <div class="step-desc"><strong>Tambor y Cuerda:</strong> Enrolla una cuerda de alta resistencia que asciende por la torreta vertical.</div>
-          </li>
-          <li>
-            <div class="step-num">C</div>
-            <div class="step-desc"><strong>Polea de Nylon:</strong> En la cima de la torreta, la polea amarilla de baja fricción desvía el cable hacia el soporte metálico superior de la rampa.</div>
-          </li>
-          <li>
-            <div class="step-num">D</div>
-            <div class="step-desc"><strong>Goniómetro:</strong> Un cuadrante metálico graduado de 0° a 90° permite registrar el ángulo exacto para los cálculos trigonométricos.</div>
-          </li>
-        </ul>
-        <div class="clarification-callout">
-          <span class="callout-badge">Aclaración Física</span>
-          <p>El carrito se desplaza <strong>libremente</strong> sobre el vidrio por gravedad. Al aumentar el ángulo &theta;, la componente paralela <i>F</i><sub>∥</sub> = <i>m</i> · <i>g</i> · sin &theta; supera la fricción y el carrito acelera <strong>cuesta abajo</strong> hacia el tope inferior.</p>
+        <!-- Barra de telemetría en vivo pegada al 3D (siempre visible sin robar pantalla) -->
+        <div class="telemetry-strip" aria-label="Lecturas físicas en tiempo real">
+          <div class="tele-mini">
+            <span class="tele-k">θ</span>
+            <span class="tele-v gold" id="lbl-deck-angle">24.0°</span>
+          </div>
+          <div class="tele-mini">
+            <span class="tele-k">F∥</span>
+            <span class="tele-v force" id="lbl-deck-fpar">1.99 N</span>
+          </div>
+          <div class="tele-mini">
+            <span class="tele-k">Normal</span>
+            <span class="tele-v" id="lbl-deck-fnorm">4.48 N</span>
+          </div>
+          <div class="tele-mini">
+            <span class="tele-k">V. Mec.</span>
+            <span class="tele-v verdigris" id="lbl-deck-vm">2.46×</span>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- SECCIÓN 3: DESPIECE ANATÓMICO 3D (VISTA DESPEJADA Y DOCK UNIFICADO) -->
-    <section class="story-section sec-teardown" id="sec-teardown" data-chapter="teardown">
-      <!-- Título de Sala en la esquina superior izquierda (Poco invasivo) -->
-      <div class="teardown-watermark">
-        <h2 class="watermark-title"><span class="chapter-index">03</span>Despiece Axonométrico 3D</h2>
-        <p class="watermark-desc">Desacople milimétrico de los 5 ensambles a lo largo de sus ejes funcionales.</p>
-      </div>
+      <!-- Panel compacto de controles justo debajo (móvil) o al costado (escritorio) -->
+      <aside class="controls-card" aria-label="Controles de la maqueta">
+        <div class="mode-tabs" role="tablist" aria-label="Modo del simulador">
+          <button type="button" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-lab" id="tab-lab" data-mode="lab">
+            Laboratorio
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-teardown" id="tab-teardown" data-mode="teardown">
+            Despiece 3D
+          </button>
+        </div>
 
-      <!-- Dock de Inspección Anatómica Vertical (Right Rail) -->
-      <div class="teardown-control-dock">
-        <!-- Control de Despiece Continuo -->
-        <div class="dock-scrub-row">
-          <div class="dock-scrub-header">
-            <span class="dock-scrub-label">DESPIECE:</span>
-            <span class="dock-scrub-pct" id="lbl-teardown-pct">100% (Despiezado)</span>
-          </div>
-          <input type="range" min="0" max="1" step="0.005" value="1" class="dock-slider" id="teardown-range" />
-          <div class="slider-boundary-row">
-            <span class="slider-boundary-lbl">0% (Armado)</span>
-            <span class="slider-boundary-lbl">100% (Despiezado)</span>
-          </div>
-          <div class="dock-quick-btns">
-            <button class="dock-btn highlight" id="btn-teardown-assemble">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Armar Maqueta</span>
+        <!-- PANEL 1: LABORATORIO INTERACTIVO -->
+        <div class="mode-panel" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
+          <!-- Acciones principales en una sola fila compacta -->
+          <div class="actions-bar">
+            <button type="button" class="act-btn primary act-main" id="deck-btn-release">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 18 12 6 20 6 4"/></svg>
+              <span>Soltar</span>
             </button>
-            <button class="dock-btn" id="btn-teardown-explode">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>
-              <span>Desarmar</span>
+            <button type="button" class="act-btn" id="deck-btn-reset" title="Subir el carrito a la cima">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Cima</span>
+            </button>
+            <button type="button" class="act-btn" id="deck-btn-vectors" aria-pressed="false" title="Mostrar vectores de fuerza en 3D">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <span>Vectores</span>
             </button>
           </div>
-        </div>
 
-        <!-- Selector Rápido de Componentes con Enfoque Cinemático -->
-        <div class="dock-parts-pills">
-          <button class="part-pill active full-span" data-part="all">
-            <span class="pill-dot"></span>
-            <span>Vista General (Todos)</span>
-          </button>
-          <button class="part-pill" data-part="cart-weights">
-            <span class="pill-dot"></span>
-            <span>Carrito & Pesas</span>
-          </button>
-          <button class="part-pill" data-part="goniometer">
-            <span class="pill-dot"></span>
-            <span>Goniómetro</span>
-          </button>
-          <button class="part-pill" data-part="glass-ramp">
-            <span class="pill-dot"></span>
-            <span>Rampa Cristal</span>
-          </button>
-          <button class="part-pill" data-part="pulley">
-            <span class="pill-dot"></span>
-            <span>Torre & Polea</span>
-          </button>
-          <button class="part-pill" data-part="crank">
-            <span class="pill-dot"></span>
-            <span>Manivela</span>
-          </button>
-          <button class="part-pill" data-part="base">
-            <span class="pill-dot"></span>
-            <span>Bancada</span>
-          </button>
-        </div>
-
-        <!-- Ficha Técnica y Pedagógica del Ensamble Activo -->
-        <div class="dock-inspector-card" id="teardown-inspector">
-          <div class="insp-header">
-            <span class="insp-tag" id="insp-tag">00 / ENSAMBLE COMPLETO</span>
-            <span class="insp-state-badge" id="insp-badge">VISTA GENERAL</span>
-          </div>
-          <h3 class="insp-title" id="insp-title">Plano Inclinado Demostrador (1892)</h3>
-          <p class="insp-desc" id="insp-desc">Aparato de física experimental para la verificación cinemática de las leyes de Galileo y la descomposición vectorial newtoniana.</p>
-          <div class="insp-specs-grid" id="insp-specs">
-            <div class="insp-spec">
-              <span class="insp-k" id="insp-lbl-1">Mecanismo</span>
-              <span class="insp-v" id="insp-val-1">5 Ensambles Coaxiales</span>
+          <!-- Control de inclinación -->
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label class="ctrl-label" for="deck-slider-angle">Ángulo de rampa</label>
+              <span class="ctrl-value" id="lbl-angle-current">24°</span>
             </div>
-            <div class="insp-spec">
-              <span class="insp-k" id="insp-lbl-2">Materiales</span>
-              <span class="insp-v" id="insp-val-2">Caoba, Cristal, Latón</span>
+            <div class="slider-row">
+              <button type="button" class="step-btn" id="deck-btn-angle-minus" aria-label="Disminuir ángulo">−</button>
+              <input type="range" min="10" max="80" step="0.5" value="24" class="range-input" id="deck-slider-angle" />
+              <button type="button" class="step-btn" id="deck-btn-angle-plus" aria-label="Aumentar ángulo">+</button>
+            </div>
+            <div class="preset-row angle-presets">
+              <button type="button" class="preset-btn angle-preset-btn" data-angle="15">15°</button>
+              <button type="button" class="preset-btn angle-preset-btn active" data-angle="24">24°</button>
+              <button type="button" class="preset-btn angle-preset-btn" data-angle="35">35°</button>
+              <button type="button" class="preset-btn angle-preset-btn" data-angle="50">50°</button>
+              <button type="button" class="preset-btn angle-preset-btn" data-angle="65">65°</button>
+            </div>
+          </div>
+
+          <!-- Control de pesas de latón -->
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <span class="ctrl-label">Carga (chasis + pesas)</span>
+              <span class="ctrl-value" id="lbl-deck-mass">500 g</span>
+            </div>
+            <div class="preset-row weight-presets">
+              <button type="button" class="preset-btn weight-preset-btn" data-weights="2">2p · 300g</button>
+              <button type="button" class="preset-btn weight-preset-btn active" data-weights="6">6p · 500g</button>
+              <button type="button" class="preset-btn weight-preset-btn" data-weights="10">10p · 700g</button>
             </div>
           </div>
         </div>
-      </div>
+
+        <!-- PANEL 2: DESPIECE ANATÓMICO 3D -->
+        <div class="mode-panel" id="panel-teardown" role="tabpanel" aria-labelledby="tab-teardown" hidden>
+          <div class="ctrl-group no-border">
+            <div class="ctrl-head">
+              <label class="ctrl-label" for="teardown-range">Despiece</label>
+              <span class="ctrl-value" id="lbl-teardown-pct">100%</span>
+            </div>
+            <div class="teardown-bar">
+              <button type="button" class="mini-act-btn" id="btn-teardown-assemble">Armar</button>
+              <input type="range" min="0" max="1" step="0.01" value="1" class="range-input" id="teardown-range" />
+              <button type="button" class="mini-act-btn primary" id="btn-teardown-explode">Desarmar</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="parts-grid">
+              <button type="button" class="part-pill active full-span" data-part="all">Vista general (todas)</button>
+              <button type="button" class="part-pill" data-part="cart-weights">Carrito y Pesas</button>
+              <button type="button" class="part-pill" data-part="goniometer">Goniómetro</button>
+              <button type="button" class="part-pill" data-part="glass-ramp">Rampa Cristal</button>
+              <button type="button" class="part-pill" data-part="pulley">Torre y Polea</button>
+              <button type="button" class="part-pill" data-part="crank">Manivela</button>
+              <button type="button" class="part-pill" data-part="base">Bancada</button>
+            </div>
+          </div>
+
+          <div class="inspector-box" id="teardown-inspector" aria-live="polite">
+            <div class="insp-meta">
+              <span class="insp-tag" id="insp-tag">00 / ENSAMBLE COMPLETO</span>
+              <span class="insp-badge" id="insp-badge">VISTA GENERAL</span>
+            </div>
+            <h2 class="insp-title" id="insp-title">Plano Inclinado Demostrador (1892)</h2>
+            <p class="insp-desc" id="insp-desc">Aparato de física experimental para la verificación cinemática de las leyes de Galileo y la descomposición vectorial newtoniana.</p>
+            <div class="insp-specs">
+              <div class="insp-spec">
+                <span class="insp-k" id="insp-lbl-1">Mecanismo</span>
+                <span class="insp-v" id="insp-val-1">5 Ensambles Coaxiales</span>
+              </div>
+              <div class="insp-spec">
+                <span class="insp-k" id="insp-lbl-2">Materiales</span>
+                <span class="insp-v" id="insp-val-2">Caoba, Cristal, Latón</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
     </section>
 
-    <!-- SECCIÓN 4: LABORATORIO TÁCTIL INTERACTIVO (WORKBENCH) -->
-    <section class="story-section sec-workbench" id="sec-workbench" data-chapter="workbench">
-      <!-- Título de Marca de Agua Top-Left Discreto (Sin tapar la maqueta) -->
-      <div class="workbench-watermark">
-        <h2 class="watermark-title"><span class="chapter-index">04</span>Laboratorio Táctil de Mecánica</h2>
-        <p class="watermark-desc">
-          Simulación newtoniana en tiempo real: arrastra el carrito sobre el vidrio, gira la manivela o ajusta la inclinación para experimentar las leyes de Galileo.
-        </p>
+    <!-- SECCIÓN 2: FÍSICA Y MECANISMO -->
+    <section class="content-section" id="principio" aria-labelledby="principio-title">
+      <div class="section-heading">
+        <span class="section-kicker">01 · Fundamento físico y mecanismo</span>
+        <h2 class="section-title" id="principio-title">Cómo funciona el Plano Inclinado</h2>
       </div>
 
-      <!-- Muelle Vertical de Control de Laboratorio (Dock Derecho) -->
-      <div class="workbench-vertical-dock">
-        <!-- 1. Ficha de Telemetría Dinámica en Tiempo Real -->
-        <div class="lab-telemetry-card">
-          <div class="dock-scrub-header">
-            <span class="dock-scrub-label">TELEMETRÍA EN VIVO</span>
-            <span class="insp-state-badge">60 FPS REALTIME</span>
-          </div>
-          <div class="lab-telemetry-grid">
-            <div class="tele-item highlight">
-              <span class="tele-k">Inclinación (θ)</span>
-              <span class="tele-v gold" id="lbl-deck-angle">24.0°</span>
-            </div>
-            <div class="tele-item">
-              <span class="tele-k">Ventaja Mec.</span>
-              <span class="tele-v" id="lbl-deck-vm">2.46×</span>
-            </div>
-            <div class="tele-item">
-              <span class="tele-k">Carga (Masa)</span>
-              <span class="tele-v" id="lbl-deck-mass">500 g</span>
-            </div>
-            <div class="tele-item">
-              <span class="tele-k">F. Paralela (F<sub>∥</sub>)</span>
-              <span class="tele-v warning" id="lbl-deck-fpar">1.99 N</span>
-            </div>
-            <div class="tele-item">
-              <span class="tele-k">F. Normal (N)</span>
-              <span class="tele-v silver" id="lbl-deck-fnorm">4.48 N</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Unidad de Control de Ángulo -->
-        <div class="lab-ctrl-card">
-          <div class="dock-scrub-header">
-            <span class="dock-scrub-label">ÁNGULO DE LA RAMPA</span>
-            <span class="dock-scrub-pct" id="lbl-angle-current">24°</span>
-          </div>
-          <div class="angle-presets-pills">
-            <button class="angle-preset-btn" data-angle="15">15°</button>
-            <button class="angle-preset-btn active" data-angle="24">24°</button>
-            <button class="angle-preset-btn" data-angle="35">35°</button>
-            <button class="angle-preset-btn" data-angle="50">50°</button>
-            <button class="angle-preset-btn" data-angle="65">65°</button>
-          </div>
-          <div class="angle-slider-wrap">
-            <button class="fine-btn" id="deck-btn-angle-minus" title="Disminuir ángulo">-</button>
-            <input type="range" min="10" max="80" step="0.5" value="24" class="dock-slider" id="deck-slider-angle" />
-            <button class="fine-btn" id="deck-btn-angle-plus" title="Aumentar ángulo">+</button>
-          </div>
-        </div>
-
-        <!-- 3. Unidad de Masa / Pesas de Latón -->
-        <div class="lab-ctrl-card">
-          <div class="dock-scrub-header">
-            <span class="dock-scrub-label">PESAS DE LATÓN EN CARRITO</span>
-          </div>
-          <div class="weights-presets-pills">
-            <button class="weight-preset-btn" data-weights="2">100 g (2p)</button>
-            <button class="weight-preset-btn" data-weights="5">250 g (5p)</button>
-            <button class="weight-preset-btn active" data-weights="10">500 g (10p)</button>
-          </div>
-        </div>
-
-        <!-- 4. Acciones Físicas de Alto Impacto -->
-        <div class="lab-actions-card">
-          <button class="lab-act-btn primary" id="deck-btn-release" title="Soltar el carrito para que ruede cuesta abajo por gravedad">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 18 12 6 20 6 4"/></svg>
-            <span>Soltar Carrito</span>
-          </button>
-          <div class="lab-subactions-grid">
-            <button class="lab-act-btn" id="deck-btn-reset" title="Subir el carrito a la cima de la rampa">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              <span>Subir a Cima</span>
-            </button>
-            <button class="lab-act-btn" id="deck-btn-vectors" title="Alternar vectores de fuerza newtonianos en 3D">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              <span>Vectores 3D</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 5: CURADOR VIRTUAL IA & VITRINA REAL -->
-    <section class="story-section sec-docent" id="sec-docent" data-chapter="docent">
-      <div class="docent-container">
-        <div class="docent-header">
-          <h2 class="card-title centered"><span class="chapter-index">05</span>Curador Virtual IA &amp; La Vitrina Real</h2>
-          <p class="card-lead centered">
-            Formula preguntas en lenguaje natural sobre la máquina o compara el modelo digital 3D directamente con los detalles de alta resolución capturados en la vitrina del museo.
+      <div class="info-grid">
+        <article class="surface-card">
+          <h3 class="card-h3">Dilatar el tiempo: el método de Galileo</h3>
+          <p class="card-text">
+            En 1604, la caída libre era demasiado rápida para medirla sin cronómetros electrónicos. Galileo «diluyó» la gravedad haciendo rodar cuerpos por una rampa lisa: al inclinar el cristal un ángulo θ, la aceleración se reduce de <em>g</em> (9.8 m/s²) a:
           </p>
-        </div>
-
-        <!-- Selector de pestañas para móvil (Evita scroll vertical interminable) -->
-        <div class="docent-mobile-tabs" id="docent-mobile-tabs">
-          <button class="docent-tab-pill active" data-tab="chat">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>Curador Virtual IA</span>
-          </button>
-          <button class="docent-tab-pill" data-tab="showcase">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-            <span>Vitrina Real</span>
-          </button>
-        </div>
-
-        <div class="docent-dual-grid">
-          <!-- Columna 1: Mini Chat Inteligente del Curador -->
-          <div class="docent-chat-column" id="chat-container"></div>
-
-          <!-- Columna 2: Comparativa Fotográfica Forense de la Vitrina -->
-          <div class="docent-showcase-column">
-            <div class="showcase-card">
-              <div class="showcase-head">
-                <span class="showcase-title">Registro Fotográfico del Museo</span>
-                <span class="showcase-badge">Resolución Original</span>
-              </div>
-              <div class="showcase-body">
-                <div class="showcase-img-box" id="showcase-img-box">
-                  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Detalle del carrito y la rampa de cristal en la vitrina del museo" class="showcase-img" id="showcase-current-img" />
-                  <div class="showcase-img-caption" id="showcase-img-caption">
-                    Detalle forense: Carrito de latón con 10 pesas sobre la rampa de cristal en la vitrina del museo.
-                  </div>
-                </div>
-                <div class="showcase-thumbs">
-                  <button class="thumb-btn active" data-img-key="cartRamp" data-caption="Detalle forense: Carrito de latón con 10 pesas cilíndricas sobre la rampa de cristal en la vitrina.">Carrito y Rampa</button>
-                  <button class="thumb-btn" data-img-key="goniometer" data-caption="Goniómetro cuadrante esmaltado con marcas de 0° a 90° para medición angular.">Goniómetro</button>
-                  <button class="thumb-btn" data-img-key="placard" data-caption="Placa informativa original de la vitrina con la explicación física de la ventaja mecánica.">Placa de Sala</button>
-                  <button class="thumb-btn" data-img-key="winch" data-caption="Mecanismo de manivela frontal y tambor de caoba para regular la elevación del plano.">Manivela y Husillo</button>
-                </div>
-                <div class="showcase-action">
-                  <button class="showcase-expand-btn" id="btn-expand-gallery">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-                    <span>Abrir Visor Fotográfico de Sala Completa</span>
-                  </button>
-                </div>
-              </div>
+          <div class="formula-block">
+            <code class="formula-main">a = g · (sen θ − μ · cos θ)</code>
+            <span class="formula-note">Ventaja mecánica ideal: VM = 1 / sen θ = Longitud / Altura</span>
+          </div>
+          <p class="card-text">
+            A <strong>24°</strong>, el descenso se ralentiza <strong>2.46×</strong> y la aceleración depende del ángulo, <strong>no de la masa</strong> instalada en el carrito.
+          </p>
+          <div class="spec-strip">
+            <div class="spec-chip">
+              <span class="spec-k">Rampa</span>
+              <span class="spec-v">Cristal 100 cm</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-k">Fricción</span>
+              <span class="spec-v">μ ≈ 0.018</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-k">Dilación 24°</span>
+              <span class="spec-v">2.46×</span>
             </div>
           </div>
-        </div>
+        </article>
+
+        <article class="surface-card">
+          <h3 class="card-h3">Transmisión mecánica de elevación</h3>
+          <p class="card-text">
+            En la maqueta real, <strong>la manivela frontal no arrastra el carrito</strong>: sirve para elevar o descender la rampa de cristal con precisión.
+          </p>
+          <ol class="mech-list">
+            <li>
+              <span class="mech-letter">A</span>
+              <div><strong>Manivela frontal:</strong> gira un eje de acero sobre cojinetes de madera en la bancada de caoba.</div>
+            </li>
+            <li>
+              <span class="mech-letter">B</span>
+              <div><strong>Tambor y cuerda:</strong> enrolla el cable tensor que sube por la torreta vertical.</div>
+            </li>
+            <li>
+              <span class="mech-letter">C</span>
+              <div><strong>Polea de nylon:</strong> desvía la tracción hacia el soporte superior de la rampa con mínima pérdida.</div>
+            </li>
+            <li>
+              <span class="mech-letter">D</span>
+              <div><strong>Goniómetro (0°–90°):</strong> permite leer el ángulo θ exacto para calcular fuerzas y ventaja mecánica.</div>
+            </li>
+          </ol>
+          <div class="callout-box">
+            <strong>Clave física:</strong> el carrito desciende libremente por la componente paralela del peso (<em>F</em><sub>∥</sub> = <em>m·g·sen θ</em>).
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- FOOTER MUSEOGRÁFICO DE CIERRE -->
-    <footer class="museum-footer">
-      <div class="footer-content">
-        <div class="footer-col brand-col">
-          <div class="footer-brand">MUSEO DE FÍSICA EXPERIMENTAL</div>
-          <p class="footer-text">Demostrador de Plano Inclinado c. 1892. Digitalización fotorrealista 3D y plataforma educativa interactiva.</p>
-        </div>
-        <div class="footer-col links-col">
-          <div class="footer-title">Capítulos del Recorrido</div>
-          <ul class="footer-links">
-            <li><a href="#sec-hero">00 Prólogo: La Reliquia</a></li>
-            <li><a href="#sec-galileo">01 El Dilema de Galileo</a></li>
-            <li><a href="#sec-mechanics">02 Transmisión y Polea</a></li>
-            <li><a href="#sec-teardown">03 Despiece Anatómico 3D</a></li>
-            <li><a href="#sec-workbench">04 Laboratorio Táctil</a></li>
-            <li><a href="#sec-docent">05 Curador Virtual IA</a></li>
-          </ul>
-        </div>
-        <div class="footer-col tech-col">
-          <div class="footer-title">Ingeniería WebGL</div>
-          <p class="footer-text">Three.js PBR · Scrollytelling Damped Pose Engine · Simulación Cinemática Newtoniana a 60 FPS.</p>
-        </div>
+    <!-- SECCIÓN 3: LA VITRINA REAL Y CÉDULA DE SALA -->
+    <section class="content-section" id="vitrina" aria-labelledby="vitrina-title">
+      <div class="section-heading">
+        <span class="section-kicker">02 · Registro fotográfico de sala</span>
+        <h2 class="section-title" id="vitrina-title">La Vitrina Real del Museo</h2>
       </div>
-      <div class="footer-bottom">
-        <span>Patrimonio Científico Universitario · Sala de Física Clásica</span>
-        <button class="back-to-top" id="btn-back-to-top" title="Volver al inicio del recorrido">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
-          <span>Inicio</span>
-        </button>
+
+      <div class="vitrina-grid">
+        <div class="surface-card photo-card">
+          <div class="photo-frame">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Detalle del carrito y la rampa de cristal en la vitrina del museo" id="showcase-current-img" />
+          </div>
+          <p class="photo-caption" id="showcase-img-caption">
+            Detalle forense: Carrito de latón con 10 pesas cilíndricas sobre la rampa de cristal en la vitrina.
+          </p>
+          <div class="thumb-row" role="group" aria-label="Seleccionar fotografía de la maqueta">
+            <button type="button" class="thumb-btn active" data-img-key="cartRamp" data-caption="Detalle forense: Carrito de latón con 10 pesas cilíndricas sobre la rampa de cristal en la vitrina.">Carrito y Rampa</button>
+            <button type="button" class="thumb-btn" data-img-key="goniometer" data-caption="Goniómetro cuadrante esmaltado con marcas de 0° a 90° para medición angular.">Goniómetro</button>
+            <button type="button" class="thumb-btn" data-img-key="placard" data-caption="Placa informativa original de la vitrina con la explicación física de la ventaja mecánica.">Placa de Sala</button>
+            <button type="button" class="thumb-btn" data-img-key="winch" data-caption="Mecanismo de manivela frontal y tambor de caoba para regular la elevación del plano.">Manivela</button>
+          </div>
+          <button type="button" class="act-btn expand-btn" id="btn-expand-gallery">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>Abrir visor fotográfico completo</span>
+          </button>
+        </div>
+
+        <aside class="surface-card plaque-card">
+          <span class="plaque-tag">Cédula informativa de sala</span>
+          <blockquote class="plaque-quote">
+            «Seguramente arrastrar o empujar una caja llena de libros cuesta arriba por una superficie lisa y empinada te parecerá más sencillo que cargarla. Esto se debe a que en un plano inclinado no existen fuerzas de rozamiento excesivas; por ello la fuerza empleada es menor que su peso… Cuanto más larga sea la longitud del plano, requerirá menos fuerza.»
+          </blockquote>
+          <p class="plaque-foot">Museo de Física Experimental · CPU UNSM · Manivela, vidrio pulido y pesas de latón.</p>
+          <a href="../objeto/?id=plano-inclinado" class="act-btn primary plaque-cta">
+            <span>Preguntar al Curador IA</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="exhibit-footer">
+      <div class="footer-meta">
+        <strong>Museo Itinerante de Física · CPU UNSM</strong>
+        <span>EXP. 01 · Plano Inclinado (Three.js PBR + Física Newtoniana)</span>
+      </div>
+      <div class="footer-links">
+        <a href="../">← Museo</a>
+        <a href="../objeto/?id=plano-inclinado">Chat IA</a>
+        <a href="#top" id="btn-back-to-top">Subir ↑</a>
       </div>
     </footer>
   </main>
 
-  <!-- Modal de Galería de Fotos Reales de la Vitrina -->
+  <!-- Modal de Galería Fotográfica -->
   <div id="gallery-modal-container"></div>
 
-  <!-- Script Principal de Orquestación -->
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

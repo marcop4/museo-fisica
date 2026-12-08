@@ -62,14 +62,13 @@ export class Anatomy3D {
     this.cameraAnimAlpha = 0;
     this.cameraDuration = 1.0;
 
-    // Motor de Pose Amortiguada para Scrollytelling (Immersive Web Law #2)
+    // Motor de Pose Amortiguada y Encuadre Adaptativo (Mobile-First + Desktop)
     this.isFreeOrbit = false;
     this.focusedPart = null;
     this.isUserInteracting = false;
-    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-    this.targetCamPos = isMobile ? new THREE.Vector3(28, 20, 68) : new THREE.Vector3(25, 19.5, 53);
-    this.targetLookPos = isMobile ? new THREE.Vector3(1.5, 7.0, 0) : new THREE.Vector3(-6.5, 8.0, 0);
-    this.currentChapter = 'hero';
+    this.targetCamPos = new THREE.Vector3(22, 18, 52);
+    this.targetLookPos = new THREE.Vector3(0.5, 8.2, 0);
+    this.currentChapter = 'lab';
 
     this.showVectors = false; // Desactivado por defecto para una apariencia museográfica limpia y fidedigna
 
@@ -78,6 +77,10 @@ export class Anatomy3D {
     this.buildMaterials();
     this.buildMaquetaModel();
     this.setupInteractions();
+
+    // Encuadre inicial exacto adaptado al tamaño real del contenedor
+    this.applyKinematics(this.lastPhysics, 0);
+    this.resetView(true);
   }
 
   initScene() {
@@ -96,6 +99,10 @@ export class Anatomy3D {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
+    this.renderer.domElement.style.display = 'block';
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.renderer.domElement.style.touchAction = 'none';
 
     this.container.appendChild(this.renderer.domElement);
 
@@ -846,14 +853,20 @@ export class Anatomy3D {
     this.vectorsGroup.add(this.tensionArrow);
   }
 
-  // Interacción directa con el puntero: Raycasting y Arrastre 3D de la Manivela
+  // Interacción directa con el puntero: Raycasting, Arrastre 3D y Tap limpio en móvil
   setupInteractions() {
     const canvas = this.renderer.domElement;
+    let pointerDownX = 0;
+    let pointerDownY = 0;
+    let pendingPartKey = null;
 
     const getPointerCoords = (e) => {
       const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const touch = e.touches && e.touches.length > 0
+        ? e.touches[0]
+        : (e.changedTouches && e.changedTouches.length > 0 ? e.changedTouches[0] : null);
+      const clientX = touch ? touch.clientX : e.clientX;
+      const clientY = touch ? touch.clientY : e.clientY;
       return {
         x: ((clientX - rect.left) / rect.width) * 2 - 1,
         y: -((clientY - rect.top) / rect.height) * 2 + 1,
@@ -863,23 +876,36 @@ export class Anatomy3D {
     };
 
     const onPointerDown = (e) => {
+      // Si es gesto multi-dedo (pinch zoom / pan), ceder por completo a OrbitControls
+      if (e.touches && e.touches.length > 1) {
+        this.isDraggingCrank = false;
+        this.isDraggingCart = false;
+        pendingPartKey = null;
+        this.controls.enabled = true;
+        return;
+      }
+
       const coords = getPointerCoords(e);
+      pointerDownX = coords.screenX;
+      pointerDownY = coords.screenY;
+      pendingPartKey = null;
+
       this.mouse.set(coords.x, coords.y);
       this.raycaster.setFromCamera(this.mouse, this.camera);
 
-      // 1. Verificar si se hizo clic directamente en la manivela
-      if (this.crankHandleMesh) {
+      // 1. Verificar si se agarró directamente la manivela (solo ensamblado)
+      if (this.crankHandleMesh && this.explodeProgress < 0.2) {
         const intersects = this.raycaster.intersectObject(this.crankArmGroup, true);
         if (intersects.length > 0) {
           this.isDraggingCrank = true;
-          this.controls.enabled = false; // Deshabilitar órbita mientras se gira la manivela
+          this.controls.enabled = false;
           this.lastDragY = coords.screenY;
           canvas.style.cursor = 'grabbing';
           return;
         }
       }
 
-      // 2. Verificar si se hizo clic directamente en el carrito para arrastrarlo por el cristal
+      // 2. Verificar si se agarró directamente el carrito para arrastrarlo por el cristal
       if (this.cartGroup && this.explodeProgress < 0.2) {
         const cartIntersects = this.raycaster.intersectObject(this.cartGroup, true);
         if (cartIntersects.length > 0) {
@@ -892,31 +918,34 @@ export class Anatomy3D {
         }
       }
 
-      // 3. Verificar si se hizo clic en alguna pieza durante el modo despiece
-      if (this.currentChapter === 'teardown' || this.explodeProgress > 0.3) {
+      // 3. Registrar posible tap sobre pieza en modo despiece (se confirma al soltar sin arrastrar)
+      if (this.currentChapter === 'teardown' || this.explodeProgress > 0.25) {
         const allIntersects = this.raycaster.intersectObjects(this.rootModel.children, true);
         if (allIntersects.length > 0) {
           let obj = allIntersects[0].object;
-          let foundKey = null;
           while (obj && obj !== this.rootModel) {
             if (obj.userData && obj.userData.partKey) {
-              foundKey = obj.userData.partKey;
+              pendingPartKey = obj.userData.partKey;
               break;
             }
             obj = obj.parent;
-          }
-          if (foundKey && this.onPartSelect) {
-            this.onPartSelect(foundKey);
           }
         }
       }
     };
 
     const onPointerMove = (e) => {
+      if (e.touches && e.touches.length > 1) return;
       const coords = getPointerCoords(e);
 
+      if (pendingPartKey) {
+        const moved = Math.hypot(coords.screenX - pointerDownX, coords.screenY - pointerDownY);
+        if (moved > 8) {
+          pendingPartKey = null;
+        }
+      }
+
       if (this.isDraggingCrank) {
-        // Arrastrar arriba/abajo rota la manivela y cambia el ángulo
         const dy = this.lastDragY - coords.screenY;
         this.lastDragY = coords.screenY;
 
@@ -932,7 +961,6 @@ export class Anatomy3D {
         this.lastCartDragX = coords.screenX;
         this.lastCartDragY = coords.screenY;
 
-        // Desplazamiento a lo largo del plano inclinado (arriba/derecha incrementa posición)
         const delta = (dx - dy * 0.6) * 0.9;
         if (this.onCartDrag) {
           this.onCartDrag(delta);
@@ -940,12 +968,14 @@ export class Anatomy3D {
         return;
       }
 
-      // Feedback visual de cursor hover sobre la manivela, el carrito o piezas en despiece
+      // Feedback visual de cursor hover solo para mouse
+      if (e.touches) return;
+
       this.mouse.set(coords.x, coords.y);
       this.raycaster.setFromCamera(this.mouse, this.camera);
 
       let isHover = false;
-      if (this.crankArmGroup) {
+      if (this.crankArmGroup && this.explodeProgress < 0.2) {
         const intersects = this.raycaster.intersectObject(this.crankArmGroup, true);
         if (intersects.length > 0) {
           canvas.style.cursor = 'grab';
@@ -961,7 +991,7 @@ export class Anatomy3D {
         }
       }
 
-      if (!isHover && (this.currentChapter === 'teardown' || this.explodeProgress > 0.3)) {
+      if (!isHover && (this.currentChapter === 'teardown' || this.explodeProgress > 0.25)) {
         const allIntersects = this.raycaster.intersectObjects(this.rootModel.children, true);
         if (allIntersects.length > 0) {
           let obj = allIntersects[0].object;
@@ -981,7 +1011,7 @@ export class Anatomy3D {
       }
 
       if (!isHover) {
-        canvas.style.cursor = 'default';
+        canvas.style.cursor = 'grab';
       }
     };
 
@@ -989,16 +1019,22 @@ export class Anatomy3D {
       if (this.isDraggingCrank) {
         this.isDraggingCrank = false;
         this.controls.enabled = true;
-        canvas.style.cursor = 'default';
+        canvas.style.cursor = 'grab';
       }
 
       if (this.isDraggingCart) {
         this.isDraggingCart = false;
         this.controls.enabled = true;
-        canvas.style.cursor = 'default';
+        canvas.style.cursor = 'grab';
         if (this.onCartDragEnd) {
           this.onCartDragEnd();
         }
+      }
+
+      if (pendingPartKey && this.onPartSelect) {
+        const key = pendingPartKey;
+        pendingPartKey = null;
+        this.onPartSelect(key);
       }
     };
 
@@ -1010,13 +1046,32 @@ export class Anatomy3D {
     window.addEventListener('touchmove', onPointerMove, { passive: true });
     window.addEventListener('touchend', onPointerUp);
 
-    window.addEventListener('resize', () => {
-      this.width = this.container.clientWidth;
-      this.height = this.container.clientHeight;
+    const handleResize = () => {
+      const nextW = this.container.clientWidth;
+      const nextH = this.container.clientHeight;
+      if (!nextW || !nextH) return;
+      if (nextW === this.width && nextH === this.height) return;
+      this.width = nextW;
+      this.height = nextH;
       this.camera.aspect = this.width / this.height;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(this.width, this.height);
-    });
+      if (!this.isFreeOrbit && !this.isUserInteracting) {
+        const framing = this.focusedPart
+          ? this.computePartFraming(this.focusedPart)
+          : this.computeOverviewFraming(this.currentChapter === 'teardown');
+        if (framing) {
+          this.targetCamPos.copy(framing.targetPos);
+          this.targetLookPos.copy(framing.targetLook);
+        }
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(handleResize);
+      this.resizeObserver.observe(this.container);
+    }
   }
 
   // Aplicar cinemática demostrativa exacta a todas las partes en tiempo real
@@ -1183,8 +1238,8 @@ export class Anatomy3D {
     // 7. Cables dinámicos
     this.updateCables(physics);
 
-    // 8. Vectores de fuerza en 3D (estrictamente activos solo en el laboratorio interactivo)
-    if (this.showVectors && this.currentChapter === 'workbench' && this.explodeProgress < 0.25) {
+    // 8. Vectores de fuerza en 3D (visibles en modo laboratorio cuando el modelo está armado)
+    if (this.showVectors && this.explodeProgress < 0.25) {
       this.vectorsGroup.visible = true;
       this.updateVectors(physics);
     } else {
@@ -1301,110 +1356,96 @@ export class Anatomy3D {
     this.tensionArrow.visible = physics.mode === 'tethered';
   }
 
-  // Control de capítulos de Scrollytelling (Lane Budgeting y Zero Collision)
+  // Encuadre adaptativo por aspecto real del canvas (garantiza maqueta 100% completa en móvil y escritorio)
+  computeOverviewFraming(isExploded = false) {
+    const aspect = Math.max(0.65, (this.width || 360) / Math.max(1, this.height || 300));
+    const vFov = THREE.MathUtils.degToRad(this.camera ? this.camera.fov : 34);
+    const tanHalfV = Math.tan(vFov / 2);
+    const tanHalfH = tanHalfV * aspect;
+
+    // Dimensiones reales de la maqueta armada vs despiezada
+    const center = isExploded
+      ? new THREE.Vector3(-0.6, 8.8, 0.2)
+      : new THREE.Vector3(0.4, 8.2, 0.4);
+    const halfW = isExploded ? 16.2 : 14.4;
+    const halfH = isExploded ? 13.8 : 11.4;
+    const pad = 1.15;
+
+    const distV = (halfH * pad) / tanHalfV;
+    const distH = (halfW * pad) / tanHalfH;
+    const dist = Math.max(distV, distH);
+
+    // Dirección 3/4 editorial que exhibe manivela, goniómetro, rampa de cristal, carrito y polea
+    const dir = new THREE.Vector3(0.36, 0.27, 0.89).normalize();
+    const targetPos = center.clone().addScaledVector(dir, dist);
+    return { targetPos, targetLook: center };
+  }
+
+  // Cambiar modo interactivo principal ('lab' | 'teardown')
+  setMode(mode, explodeVal = null, immediate = false) {
+    const isTeardown = mode === 'teardown';
+    this.currentChapter = isTeardown ? 'teardown' : 'lab';
+    this.focusedPart = null;
+    this.isFreeOrbit = false;
+
+    const targetExp = explodeVal !== null ? Math.max(0, Math.min(1, explodeVal)) : (isTeardown ? 1.0 : 0.0);
+    this.targetExplodeProgress = targetExp;
+    this.isExploded = targetExp > 0.05;
+
+    if (immediate) {
+      this.explodeProgress = targetExp;
+      this.applyKinematics(this.lastPhysics, this.explodeProgress);
+    }
+
+    const { targetPos, targetLook } = this.computeOverviewFraming(isTeardown);
+    this.targetCamPos.copy(targetPos);
+    this.targetLookPos.copy(targetLook);
+
+    if (immediate) {
+      this.camera.position.copy(targetPos);
+      this.controls.target.copy(targetLook);
+      this.cameraAnimating = false;
+      this.controls.update();
+    } else {
+      this.flyToCamera(targetPos, targetLook, 0.75);
+    }
+  }
+
+  // Compatibilidad con llamadas previas
   setChapter(chapterId, progress = 0, immediate = false) {
-    const chapterChanged = this.currentChapter !== chapterId;
-    if (chapterChanged) {
-      this.focusedPart = null;
-      this.isFreeOrbit = false;
-    }
-    this.currentChapter = chapterId;
-    const isMobile = window.innerWidth <= 768;
+    this.setMode(chapterId === 'teardown' ? 'teardown' : 'lab', chapterId === 'teardown' ? progress : 0, immediate);
+  }
 
-    switch (chapterId) {
-      case 'hero':
-        // Vista equilibrada: en escritorio deja amplio aire entre la cédula izquierda y la manivela
-        if (isMobile) {
-          this.targetCamPos.set(28, 20, 68);
-          this.targetLookPos.set(1.5, 7.0, 0);
-        } else {
-          this.targetCamPos.set(25, 19.5, 53);
-          this.targetLookPos.set(-6.5, 8.0, 0);
-        }
-        this.targetExplodeProgress = 0.0;
-        this.isFreeOrbit = false;
-        break;
-      case 'galileo':
-        // Enfoque a la rampa de cristal y el carrito con aire generoso respecto a la tarjeta izquierda
-        if (isMobile) {
-          this.targetCamPos.set(22, 17, 62);
-          this.targetLookPos.set(0.5, 3.2, 0);
-        } else {
-          this.targetCamPos.set(25, 19, 53);
-          this.targetLookPos.set(-5.2, 7.5, 0);
-        }
-        this.targetExplodeProgress = 0.0;
-        this.isFreeOrbit = false;
-        break;
-      case 'mechanics':
-        // Enfoque al mecanismo con encuadre superior en móvil para no ser tapado por la tarjeta inferior
-        if (isMobile) {
-          this.targetCamPos.set(-14, 16, 56);
-          this.targetLookPos.set(2.0, 3.2, 0);
-        } else {
-          this.targetCamPos.set(-8, 17.5, 50);
-          this.targetLookPos.set(11.0, 7.5, 0);
-        }
-        this.targetExplodeProgress = 0.0;
-        this.isFreeOrbit = false;
-        break;
-      case 'teardown':
-        // Despiece 3D: en móvil se encuadra en el tercio superior para dejar espacio al dock de controles
-        if (!this.focusedPart || this.focusedPart === 'all') {
-          if (isMobile) {
-            this.targetCamPos.set(22, 22, 62);
-            this.targetLookPos.set(1.5, 4.0, 0);
-          } else {
-            this.targetCamPos.set(23, 25, 62);
-            this.targetLookPos.set(7.0, 11.5, 0);
-          }
-        }
-        this.targetExplodeProgress = Math.max(0, Math.min(1, progress));
-        if (immediate || (progress > 0 && Math.abs(this.explodeProgress - progress) > 0.4)) {
-          this.explodeProgress = this.targetExplodeProgress;
-          this.applyKinematics(this.lastPhysics, this.explodeProgress);
-        }
-        this.isExploded = this.targetExplodeProgress > 0.05;
-        this.isFreeOrbit = false;
-        break;
-      case 'workbench':
-        // Modo laboratorio interactivo con encuadre superior en móvil
-        if (isMobile) {
-          this.targetCamPos.set(22, 18, 62);
-          this.targetLookPos.set(1.5, 3.5, 0);
-        } else {
-          this.targetCamPos.set(25, 23, 62);
-          this.targetLookPos.set(5.5, 7.5, 0);
-        }
-        this.targetExplodeProgress = 0.0;
-        this.isExploded = false;
-        this.isFreeOrbit = false;
-        break;
-      case 'docent':
-        // Modo curador y vitrina real en móvil
-        if (isMobile) {
-          this.targetCamPos.set(24, 18, 58);
-          this.targetLookPos.set(0.5, 3.5, 0);
-        } else {
-          this.targetCamPos.set(26, 18, 50);
-          this.targetLookPos.set(0.5, 7.5, 0);
-        }
-        this.targetExplodeProgress = 0.0;
-        this.isFreeOrbit = false;
-        break;
-      default:
-        break;
+  // Restablecer vista completa centrada para el estado actual
+  resetView(immediate = false) {
+    this.focusedPart = null;
+    this.isFreeOrbit = false;
+    const { targetPos, targetLook } = this.computeOverviewFraming(this.targetExplodeProgress > 0.25);
+    this.targetCamPos.copy(targetPos);
+    this.targetLookPos.copy(targetLook);
+    if (immediate) {
+      this.camera.position.copy(targetPos);
+      this.controls.target.copy(targetLook);
+      this.cameraAnimating = false;
+      this.controls.update();
+    } else {
+      this.flyToCamera(targetPos, targetLook, 0.65);
     }
+  }
 
-    if (chapterChanged) {
-      if (immediate) {
-        this.camera.position.copy(this.targetCamPos);
-        this.controls.target.copy(this.targetLookPos);
-        this.cameraAnimating = false;
-      } else {
-        this.flyToCamera(this.targetCamPos, this.targetLookPos, 1.05);
-      }
-    }
+  // Acercar o alejar cámara con botones táctiles (+ / -)
+  zoomBy(scaleFactor) {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const currentDist = offset.length();
+    const nextDist = THREE.MathUtils.clamp(currentDist * scaleFactor, 12, 105);
+    offset.setLength(nextDist);
+    const nextPos = this.controls.target.clone().add(offset);
+    this.isFreeOrbit = true;
+    this.cameraAnimating = false;
+    this.camera.position.copy(nextPos);
+    this.targetCamPos.copy(nextPos);
+    this.targetLookPos.copy(this.controls.target);
+    this.controls.update();
   }
 
   // Activar o desactivar el modo "Desarmar"
@@ -1420,7 +1461,7 @@ export class Anatomy3D {
   }
 
   // Vuelo cinemático de cámara
-  flyToCamera(pos, target, duration = 1.0) {
+  flyToCamera(pos, target, duration = 0.75) {
     this.cameraStartPos.copy(this.camera.position);
     this.cameraEndPos.copy(pos);
     this.cameraStartTarget.copy(this.controls.target);
@@ -1432,44 +1473,34 @@ export class Anatomy3D {
   }
 
   computePartFraming(partName) {
-    const isMobile = window.innerWidth <= 768;
-
     if (!partName || partName === 'all') {
-      const targetPos = isMobile ? new THREE.Vector3(22, 22, 62) : new THREE.Vector3(23, 25, 62);
-      const targetLook = isMobile ? new THREE.Vector3(1.5, 4.0, 0) : new THREE.Vector3(7.0, 11.5, 0);
-      return { targetPos, targetLook };
+      return this.computeOverviewFraming(this.targetExplodeProgress > 0.25);
     }
 
     if (!this.rootModel) return null;
     this.rootModel.updateMatrixWorld(true);
 
     const bbox = new THREE.Box3();
-    let camOffset = new THREE.Vector3(10, 8, 16);
-    let lookOffset = new THREE.Vector3(1.2, 0.2, 0);
+    let dir = new THREE.Vector3(0.42, 0.30, 0.86).normalize();
+    let pad = 1.55;
 
     switch (partName) {
       case 'cart-weights':
-        if (this.cartGroup) {
-          bbox.setFromObject(this.cartGroup);
-        }
-        camOffset = isMobile ? new THREE.Vector3(8, 7, 16) : new THREE.Vector3(8.5, 6.5, 15.5);
-        lookOffset.set(1.2, 0.2, 0);
+        if (this.cartGroup) bbox.setFromObject(this.cartGroup);
+        dir.set(0.45, 0.38, 0.81).normalize();
+        pad = 1.6;
         break;
 
       case 'goniometer':
-        if (this.gonioGroup) {
-          bbox.setFromObject(this.gonioGroup);
-        }
-        camOffset = isMobile ? new THREE.Vector3(2, 4, 16) : new THREE.Vector3(3.5, 2.5, 16.5);
-        lookOffset.set(2.2, 0.2, 0);
+        if (this.gonioGroup) bbox.setFromObject(this.gonioGroup);
+        dir.set(0.18, 0.16, 0.97).normalize();
+        pad = 1.45;
         break;
 
       case 'glass-ramp':
-        if (this.rampAssemblyGroup) {
-          bbox.setFromObject(this.rampAssemblyGroup);
-        }
-        camOffset = isMobile ? new THREE.Vector3(14, 12, 26) : new THREE.Vector3(15, 12, 24);
-        lookOffset.set(2.0, 0, 0);
+        if (this.rampAssemblyGroup) bbox.setFromObject(this.rampAssemblyGroup);
+        dir.set(0.40, 0.34, 0.85).normalize();
+        pad = 1.32;
         break;
 
       case 'pulley':
@@ -1479,16 +1510,14 @@ export class Anatomy3D {
         } else if (this.pulleyGroup) {
           bbox.setFromObject(this.pulleyGroup);
         }
-        camOffset = isMobile ? new THREE.Vector3(10, 4, 20) : new THREE.Vector3(14, 5, 24);
-        lookOffset.set(3.6, 2.5, 0);
+        dir.set(0.44, 0.18, 0.88).normalize();
+        pad = 1.38;
         break;
 
       case 'crank':
-        if (this.winchGroup) {
-          bbox.setFromObject(this.winchGroup);
-        }
-        camOffset = isMobile ? new THREE.Vector3(6, 5, 16) : new THREE.Vector3(7, 5, 14);
-        lookOffset.set(1.0, 0, 0);
+        if (this.winchGroup) bbox.setFromObject(this.winchGroup);
+        dir.set(0.36, 0.28, 0.89).normalize();
+        pad = 1.65;
         break;
 
       case 'base':
@@ -1496,24 +1525,34 @@ export class Anatomy3D {
           bbox.setFromObject(this.baseGroup);
           if (this.feetGroup) bbox.expandByObject(this.feetGroup);
         }
-        camOffset = isMobile ? new THREE.Vector3(12, 14, 32) : new THREE.Vector3(12, 13, 28);
-        lookOffset.set(2.0, 0, 0);
+        dir.set(0.36, 0.40, 0.84).normalize();
+        pad = 1.32;
         break;
 
       default:
-        return {
-          targetPos: isMobile ? new THREE.Vector3(22, 22, 62) : new THREE.Vector3(23, 25, 62),
-          targetLook: isMobile ? new THREE.Vector3(1.5, 4.0, 0) : new THREE.Vector3(7.0, 11.5, 0)
-        };
+        return this.computeOverviewFraming(this.targetExplodeProgress > 0.25);
     }
 
-    const actualCenter = new THREE.Vector3();
-    bbox.getCenter(actualCenter);
+    if (bbox.isEmpty()) {
+      return this.computeOverviewFraming(this.targetExplodeProgress > 0.25);
+    }
 
-    const targetLook = actualCenter.clone().add(lookOffset);
-    const targetPos = actualCenter.clone().add(camOffset);
+    const center = new THREE.Vector3();
+    const size = new THREE.Vector3();
+    bbox.getCenter(center);
+    bbox.getSize(size);
 
-    return { targetPos, targetLook };
+    const aspect = Math.max(0.65, (this.width || 360) / Math.max(1, this.height || 300));
+    const vFov = THREE.MathUtils.degToRad(this.camera ? this.camera.fov : 34);
+    const tanHalfV = Math.tan(vFov / 2);
+    const tanHalfH = tanHalfV * aspect;
+
+    const halfW = Math.max(size.x * 0.52 + size.z * 0.28, 2.2);
+    const halfH = Math.max(size.y * 0.55 + size.z * 0.18, 2.2);
+    const dist = Math.max((halfH * pad) / tanHalfV, (halfW * pad) / tanHalfH, 13);
+
+    const targetPos = center.clone().addScaledVector(dir, dist);
+    return { targetPos, targetLook: center };
   }
 
   focusPart(partName, immediate = false) {
