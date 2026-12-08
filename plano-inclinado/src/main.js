@@ -470,7 +470,9 @@ class App {
 
     if (btnExpand && this.gallery) {
       btnExpand.addEventListener('click', () => {
-        this.gallery.open('detalle');
+        const activeThumb = document.querySelector('.thumb-btn.active');
+        const activeKey = activeThumb ? activeThumb.getAttribute('data-img-key') : 'cartRamp';
+        this.gallery.open(activeKey);
         this.sound.playMuseumChime();
       });
     }
