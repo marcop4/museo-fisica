@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Máquina Electrostática de Wimshurst · Museo de Física</title>
+</head>
+<body>
+  <header>
+    <nav aria-label="Museo"><a href="../">← Museo</a><a href="../objeto/?id=maquina-wimshurst">Ficha y chat del objeto</a></nav>
+    <p>EXP. 03 · Electrostática</p>
+    <h1>Máquina Electrostática de Wimshurst</h1>
+    <nav aria-label="Recorrido de Wimshurst">
+      <a href="#principio">Cómo funciona</a>
+      <a href="#modelo">Modelo 3D</a>
+      <a href="#vitrina">Vitrina</a>
+    </nav>
+  </header>
+  <main>
+    <section id="principio" class="chapter" aria-labelledby="principio-title">
+      <h2 id="principio-title">Cómo funciona</h2>
+      <p>James Wimshurst desarrolló este generador electrostático en la década de 1880. La máquina transforma el movimiento de la manivela en una separación de cargas eléctricas.</p>
+      <ol class="cycle">
+        <li><strong>Giro e inducción.</strong> Los discos giran en sentidos opuestos. Las cargas presentes en un disco redistribuyen las cargas en el otro.</li>
+        <li><strong>Acumulación.</strong> Los peines recogen las cargas separadas y las conducen a las botellas de Leyden, que funcionan como condensadores.</li>
+        <li><strong>Descarga.</strong> Si el campo eléctrico es suficientemente intenso, el aire conduce por un instante y aparece una chispa entre las esferas.</li>
+      </ol>
+      <a href="#modelo">Ver el ciclo en el modelo 3D</a>
+    </section>
+    <section id="modelo" aria-labelledby="modelo-title">
+      <h2 id="modelo-title">Modelo 3D interactivo</h2>
+      <div id="scene" aria-label="Modelo 3D de la máquina de Wimshurst">
+        <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+      </div>
+      <p class="hint">Arrastra para girar el modelo. Usa la rueda o los botones para acercarte.</p>
+      <div class="controls">
+        <button id="run" type="button" aria-pressed="false">Girar discos</button>
+        <button id="closer" type="button" aria-label="Acercar">+</button>
+        <button id="farther" type="button" aria-label="Alejar">−</button>
+        <button id="reset" type="button">Restablecer vista</button>
+      </div>
+      <label for="charge">Carga simulada</label>
+      <progress id="charge" max="1" value="0"></progress>
+      <p id="status" role="status">Simulación en pausa.</p>
+    </section>
+    <aside>
+      <h2>Explora las piezas</h2>
+      <label for="parts">Pieza del modelo</label>
+      <select id="parts">
+        <option value="">Vista general</option>
+        <option value="discs">Discos y sectores metálicos</option>
+        <option value="neutralizers">Barras neutralizadoras</option>
+        <option value="collectors">Peines colectores</option>
+        <option value="jars">Botellas de Leyden</option>
+        <option value="electrodes">Electrodos</option>
+        <option value="drive">Manivela y transmisión</option>
+      </select>
+      <p id="part-description" aria-live="polite">Elige una pieza para resaltarla en el modelo.</p>
+      <p class="hint">Modelo didáctico. El indicador representa el ciclo de carga y descarga de forma cualitativa.</p>
+    </aside>
+    <section id="vitrina" class="chapter" aria-labelledby="vitrina-title">
+      <h2 id="vitrina-title">La vitrina del museo</h2>
+      <div class="gallery">
+        <figure>
+          <a href="./images/maqueta.png"><img src="/images/maqueta.png" width="863" height="647" loading="lazy" alt="Máquina de Wimshurst en vitrina, con discos transparentes, un bastidor de madera y manivela frontal"></a>
+          <figcaption>Maqueta de la UNSM. Abre la foto para ver los detalles.</figcaption>
+        </figure>
+        <figure>
+          <a href="./images/cartel.png"><img src="/images/cartel.png" width="488" height="573" loading="lazy" alt="Cartel de la vitrina dedicado a la máquina electrostática de Wimshurst"></a>
+          <figcaption>Cartel de la exhibición. Abre la imagen para leerlo.</figcaption>
+        </figure>
+      </div>
+      <a href="../objeto/?id=maquina-wimshurst">Preguntar al curador sobre esta maqueta</a>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

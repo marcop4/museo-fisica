@@ -70,10 +70,10 @@
       "sala": "Electrostática",
       "salaId": "electricidad",
       "estado": "en-montaje",
-      "ruta_simulador": null,
-      "imagen": null,
+      "ruta_simulador": "./maquina-wimshurst/",
+      "imagen": "./maquina-wimshurst/public/images/maqueta.png",
       "formula": "V = Q / C  ·  E ≈ 30 kV/cm",
-      "firma": "Por asignar",
+      "firma": "Ares López",
       "descripcion": "Generador electrostático de influencia con dos discos contrarrotantes de sectores metálicos capaz de producir arcos eléctricos de decenas de kilovoltios.",
       "contexto_ia": {
         "resumen_sencillo": "Al girar una manivela, dos discos giran en sentidos opuestos y separan cargas eléctricas hasta acumular suficiente voltaje para crear un pequeño rayo brillante en el aire.",
@@ -81,7 +81,7 @@
         "partes": "Dos discos aislantes contrarrotantes con sectores metálicos, manivela y correas, barras neutralizadoras con escobillas, peines colectores, dos botellas de Leyden y explosor de esferas ajustables.",
         "formulas": "Potencial eléctrico: V = Q / C. Ruptura dieléctrica del aire seco: E ≈ 30 kV/cm (una chispa de 3 cm requiere cerca de 90,000 voltios, pero con corriente muy baja).",
         "historia": "Inventada entre 1880 y 1883 por el ingeniero británico James Wimshurst; fue usada en los primeros laboratorios de física y para alimentar los primeros tubos de rayos X.",
-        "experimento": "Acerca y separa lentamente las esferas metálicas superiores mientras giras la manivela para ver cómo aumenta la longitud y sonido de la descarga eléctrica.",
+        "experimento": "En el simulador 3D, inicia el giro y observa cómo dos discos giran en sentidos opuestos. Sigue el indicador de carga hasta que aparezca la chispa simulada entre las esferas.",
         "curiosidades": "Aunque alcanza decenas de miles de voltios, la cantidad de carga acumulada en las botellas de Leyden es pequeña; aun así debe manipularse solo desde los mangos aislantes.",
         "preguntas_sugeridas": [
           "¿Cómo genera chispas sin enchufarse?",
