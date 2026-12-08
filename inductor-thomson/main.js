@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { equilibriumHeight, lampBrightness, stepRing } from './physics.js';
+import { equilibriumHeight, lampBrightness, stepHeat, stepRing } from './physics.js';
+import { GUIDE_STEPS } from './guide.js';
 import './style.css';
 
 const descriptions = {
@@ -189,6 +190,12 @@ function mountModel(renderer) {
   lampLight.position.set(bulbPos[0], 0.2, bulbPos[2]);
   ring.add(lampLight);
 
+  // Corriente inducida: puntos que van y vienen por el anillo (corriente alterna)
+  const chargeMat = new THREE.MeshBasicMaterial({ color: 0xffe08a });
+  const charges = Array.from({ length: 14 }, () => addMesh(ring, new THREE.SphereGeometry(0.045, 10, 8), chargeMat));
+  copperRing.emissive.setHex(0xff3b12);
+  copperRing.emissiveIntensity = 0;
+
   // Líneas de campo: lazos que salen por arriba del núcleo y regresan por fuera
   const field = new THREE.Group();
   scene.add(field);
@@ -207,7 +214,8 @@ function mountModel(renderer) {
 
   const ui = Object.fromEntries(
     ['power', 'toggle-ring', 'toggle-field', 'intensity', 'intensity-value', 'height-value', 'height-bar',
-      'light-value', 'light-bar', 'status', 'explode-range', 'explode-value']
+      'light-value', 'light-bar', 'heat-value', 'heat-bar', 'status', 'explode-range', 'explode-value',
+      'power-stage', 'guide-step', 'guide-text', 'guide-next']
       .map((id) => [id, document.getElementById(id)])
   );
 
@@ -217,6 +225,9 @@ function mountModel(renderer) {
   let explodeTarget = 0;
   let explodeAmount = 0;
   let previousTime = null;
+  let heat = 0;
+  let guideIndex = 0;
+  let guideSolved = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const explodeOffsets = {
@@ -234,9 +245,22 @@ function mountModel(renderer) {
     return 'La repulsión supera el peso: el anillo salta y flota. Al alejarse de la bobina, el foco se atenúa.';
   }
 
+  function showGuide() {
+    const step = GUIDE_STEPS[guideIndex];
+    const last = guideIndex === GUIDE_STEPS.length - 1;
+    ui['guide-step'].textContent = guideSolved
+      ? `✓ Reto ${guideIndex + 1} de ${GUIDE_STEPS.length} logrado`
+      : `Reto ${guideIndex + 1} de ${GUIDE_STEPS.length}`;
+    ui['guide-text'].textContent = guideSolved ? step.learned : step.task;
+    ui['guide-next'].hidden = !guideSolved;
+    ui['guide-next'].textContent = last ? 'Repetir retos' : 'Siguiente reto';
+  }
+
   function updateControlsUI() {
     ui.power.textContent = state.power ? 'Soltar botón azul' : 'Presionar botón azul';
     ui.power.setAttribute('aria-pressed', String(state.power));
+    ui['power-stage'].textContent = ui.power.textContent;
+    ui['power-stage'].setAttribute('aria-pressed', String(state.power));
     ui['toggle-ring'].textContent = state.closed ? 'Anillo: cerrado' : 'Anillo: cortado';
     ui['toggle-ring'].setAttribute('aria-pressed', String(state.closed));
     ui['toggle-field'].textContent = showField ? 'Campo: visible' : 'Campo: oculto';
@@ -265,6 +289,12 @@ function mountModel(renderer) {
   }
 
   ui.power.addEventListener('click', togglePower);
+  ui['power-stage'].addEventListener('click', togglePower);
+  ui['guide-next'].addEventListener('click', () => {
+    guideIndex = (guideIndex + 1) % GUIDE_STEPS.length;
+    guideSolved = false;
+    showGuide();
+  });
   ui['toggle-ring'].addEventListener('click', () => {
     state.closed = !state.closed;
     updateControlsUI();
@@ -342,6 +372,22 @@ function mountModel(renderer) {
     lampLight.intensity = light * 6;
     pushButton.position.z = state.power ? 3.1 : 3.14;
 
+    heat = stepHeat(heat, light, elapsed);
+    copperRing.emissiveIntensity = heat * 0.55;
+
+    const swing = reducedMotion.matches ? 0 : Math.sin(time * 0.006) * 0.22;
+    charges.forEach((charge, index) => {
+      const angle = (index / charges.length) * Math.PI * 2 + swing;
+      charge.visible = light > 0 && explodeAmount === 0;
+      charge.position.set(Math.cos(angle) * RING_RADIUS, 0.09, Math.sin(angle) * RING_RADIUS);
+      charge.scale.setScalar(0.5 + light * 0.7);
+    });
+
+    if (!guideSolved && GUIDE_STEPS[guideIndex].done(state, motion.height)) {
+      guideSolved = true;
+      showGuide();
+    }
+
     // El campo alterno "late"; se exagera la lentitud para que sea visible
     field.visible = showField && state.power && explodeAmount === 0;
     const pulse = reducedMotion.matches ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(time * 0.006));
@@ -351,6 +397,8 @@ function mountModel(renderer) {
     ui['height-bar'].value = motion.height;
     ui['light-value'].textContent = `${Math.round(light * 100)}%`;
     ui['light-bar'].value = light;
+    ui['heat-value'].textContent = `${Math.round(heat * 100)}%`;
+    ui['heat-bar'].value = heat;
 
     orbit.update();
     renderer.render(scene, camera);
@@ -362,7 +410,7 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true });
 } catch {
   document.querySelector('#fallback').hidden = false;
-  document.querySelectorAll('.model-exhibit input, .controls button, .lab-buttons button, .model-actions button')
+  document.querySelectorAll('.model-exhibit input, .controls button, .lab-buttons button, .model-actions button, .stage-power')
     .forEach((control) => { control.disabled = true; });
   document.querySelector('#status').textContent = 'Modelo 3D no disponible en este navegador.';
 }

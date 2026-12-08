@@ -42,3 +42,8 @@ export function stepRing({ height, velocity }, target, powered, dt) {
   }
   return { height: nextHeight, velocity: nextVelocity };
 }
+
+/** Calentamiento relativo del anillo: sube y baja lentamente hacia `induced` (0 a 1). */
+export function stepHeat(heat, induced, dt) {
+  return heat + (induced - heat) * (1 - Math.exp(-dt / 8));
+}

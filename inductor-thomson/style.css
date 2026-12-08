@@ -165,3 +165,24 @@ p { line-height: 1.55; }
 @media (max-width: 860px) { .gallery-pair { grid-template-columns: 1fr; } }
 .model-lab.model-lab-top { border-top: 0; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid rgba(244, 237, 226, 0.1); }
 .model-exhibit { align-items: start; }
+.scene-wrap { position: relative; }
+.model-exhibit .stage-power {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #1673c4;
+  border-color: #6fb4ec;
+  color: #fff;
+  font-weight: 600;
+}
+.model-exhibit .stage-power:hover:not(:disabled) { background: #1d84dc; }
+.model-exhibit .stage-power[aria-pressed="true"] { background: #0e4e86; border-color: #9bd0ff; color: #fff; }
+.model-guide {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid rgba(98, 176, 162, 0.45);
+  border-radius: 10px;
+  background: rgba(98, 176, 162, 0.08);
+}
+.model-guide p { margin: 0 0 6px; font-size: .84rem; }
+.model-guide button { width: 100%; }

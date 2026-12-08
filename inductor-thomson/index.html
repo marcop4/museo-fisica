@@ -39,8 +39,11 @@
           <h2 id="modelo-title">Despiece y Levitación 3D</h2>
           <p>Pulsa el botón azul del mueble o el del panel para energizar la bobina.</p>
         </div>
-        <div id="scene" aria-label="Modelo 3D del Inductor de Thomson">
-          <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+        <div class="scene-wrap">
+          <div id="scene" aria-label="Modelo 3D del Inductor de Thomson">
+            <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+          </div>
+          <button id="power-stage" class="stage-power" type="button" aria-pressed="false">Presionar botón azul</button>
         </div>
         <div class="controls model-view-controls" aria-label="Controles de cámara">
           <button id="closer" type="button" aria-label="Acercar">+</button>
@@ -69,8 +72,19 @@
             <output id="light-value">0%</output>
           </div>
           <progress id="light-bar" max="1" value="0"></progress>
+          <div class="telemetry-row">
+            <span>Calentamiento del anillo</span>
+            <output id="heat-value">0%</output>
+          </div>
+          <progress id="heat-bar" max="1" value="0"></progress>
           <p id="status" role="status">Sin corriente: el anillo descansa sobre el tablero.</p>
           <p class="lab-note">Simulación ilustrativa con valores relativos. Cortar el anillo y variar la intensidad son pruebas virtuales.</p>
+        </div>
+
+        <div class="model-guide">
+          <p id="guide-step" class="model-kicker">Reto 1 de 4</p>
+          <p id="guide-text" aria-live="polite">Presiona el botón azul y observa el anillo y el foco.</p>
+          <button id="guide-next" type="button" hidden>Siguiente reto</button>
         </div>
 
         <div class="model-readout">
