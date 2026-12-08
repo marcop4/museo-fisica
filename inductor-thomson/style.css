@@ -186,3 +186,6 @@ p { line-height: 1.55; }
 }
 .model-guide p { margin: 0 0 6px; font-size: .84rem; }
 .model-guide button { width: 100%; }
+.model-exhibit .guide-target { outline: 3px solid #7ff0d8; outline-offset: 3px; animation: guide-pulse 1.2s ease-in-out infinite; }
+@keyframes guide-pulse { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .model-exhibit .guide-target { animation: none; } }

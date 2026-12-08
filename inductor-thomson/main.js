@@ -239,7 +239,7 @@ function mountModel(renderer) {
   };
 
   function statusText() {
-    if (!state.power) return 'Sin corriente: el anillo descansa sobre el tablero.';
+    if (!state.power) return 'Bobina apagada: el anillo descansa sobre el tablero.';
     if (!state.closed) return 'Anillo cortado: no circula corriente inducida, así que no hay fuerza ni luz.';
     if (equilibriumHeight(state) === 0) return 'Hay corriente inducida y el foco brilla, pero la fuerza no supera el peso del anillo.';
     return 'La repulsión supera el peso: el anillo salta y flota. Al alejarse de la bobina, el foco se atenúa.';
@@ -251,13 +251,20 @@ function mountModel(renderer) {
     ui['guide-step'].textContent = guideSolved
       ? `✓ Reto ${guideIndex + 1} de ${GUIDE_STEPS.length} logrado`
       : `Reto ${guideIndex + 1} de ${GUIDE_STEPS.length}`;
-    ui['guide-text'].textContent = guideSolved ? step.learned : step.task;
+    const needsPower = !guideSolved && guideIndex > 0 && !state.power;
+    ui['guide-text'].textContent = guideSolved
+      ? step.learned
+      : `${needsPower ? 'Primero enciende la bobina. ' : ''}${step.task}`;
+    for (const id of ['power', 'power-stage', 'intensity', 'toggle-ring']) {
+      ui[id].classList.toggle('guide-target', !guideSolved && (needsPower ? id.startsWith('power') : step.targets.includes(id)));
+    }
+    ui['guide-next'].classList.toggle('guide-target', guideSolved);
     ui['guide-next'].hidden = !guideSolved;
     ui['guide-next'].textContent = last ? 'Repetir retos' : 'Siguiente reto';
   }
 
   function updateControlsUI() {
-    ui.power.textContent = state.power ? 'Soltar botón azul' : 'Presionar botón azul';
+    ui.power.textContent = state.power ? 'Apagar bobina' : 'Encender bobina';
     ui.power.setAttribute('aria-pressed', String(state.power));
     ui['power-stage'].textContent = ui.power.textContent;
     ui['power-stage'].setAttribute('aria-pressed', String(state.power));
@@ -269,6 +276,7 @@ function mountModel(renderer) {
     ui.status.textContent = statusText();
     closedRing.visible = state.closed;
     cutRing.visible = !state.closed;
+    showGuide();
   }
 
   function setExploded(percent) {
@@ -293,7 +301,11 @@ function mountModel(renderer) {
   ui['guide-next'].addEventListener('click', () => {
     guideIndex = (guideIndex + 1) % GUIDE_STEPS.length;
     guideSolved = false;
-    showGuide();
+    if (guideIndex === 0) {
+      Object.assign(state, { power: false, closed: true, intensity: 1 });
+      ui.intensity.value = 100;
+    }
+    updateControlsUI();
   });
   ui['toggle-ring'].addEventListener('click', () => {
     state.closed = !state.closed;

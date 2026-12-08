@@ -37,13 +37,13 @@
       <div class="model-stage">
         <div class="model-heading">
           <h2 id="modelo-title">Despiece y Levitación 3D</h2>
-          <p>Pulsa el botón azul del mueble o el del panel para energizar la bobina.</p>
+          <p>El botón azul funciona como interruptor: un clic enciende y otro apaga. No hace falta mantenerlo presionado.</p>
         </div>
         <div class="scene-wrap">
           <div id="scene" aria-label="Modelo 3D del Inductor de Thomson">
             <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
           </div>
-          <button id="power-stage" class="stage-power" type="button" aria-pressed="false">Presionar botón azul</button>
+          <button id="power-stage" class="stage-power" type="button" aria-pressed="false">Encender bobina</button>
         </div>
         <div class="controls model-view-controls" aria-label="Controles de cámara">
           <button id="closer" type="button" aria-label="Acercar">+</button>
@@ -53,9 +53,15 @@
       </div>
 
       <aside class="model-panel" aria-label="Controles e inspector del despiece">
+        <div class="model-guide">
+          <p id="guide-step" class="model-kicker">Reto 1 de 4</p>
+          <p id="guide-text" aria-live="polite">Haz un clic en «Encender bobina» y mira el anillo y el foco.</p>
+          <button id="guide-next" type="button" hidden>Siguiente reto</button>
+        </div>
+
         <div class="model-lab model-lab-top">
           <div class="lab-buttons">
-            <button id="power" type="button" aria-pressed="false">Presionar botón azul</button>
+            <button id="power" type="button" aria-pressed="false">Encender bobina</button>
             <button id="toggle-ring" type="button" aria-pressed="true">Anillo: cerrado</button>
             <button id="toggle-field" type="button" aria-pressed="true">Campo: visible</button>
           </div>
@@ -79,12 +85,6 @@
           <progress id="heat-bar" max="1" value="0"></progress>
           <p id="status" role="status">Sin corriente: el anillo descansa sobre el tablero.</p>
           <p class="lab-note">Simulación ilustrativa con valores relativos. Cortar el anillo y variar la intensidad son pruebas virtuales.</p>
-        </div>
-
-        <div class="model-guide">
-          <p id="guide-step" class="model-kicker">Reto 1 de 4</p>
-          <p id="guide-text" aria-live="polite">Presiona el botón azul y observa el anillo y el foco.</p>
-          <button id="guide-next" type="button" hidden>Siguiente reto</button>
         </div>
 
         <div class="model-readout">
