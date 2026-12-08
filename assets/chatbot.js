@@ -29,8 +29,18 @@ const SECTION_LABELS = {
   formulas: 'Fórmulas y leyes',
   historia: 'Historia científica',
   experimento: 'Qué observar / Experimento',
-  curiosidades: 'Dato curioso'
+  curiosidades: 'Dato curioso',
+  invertir_corriente: 'Inversión de la corriente',
+  distancia_alambre: 'Efecto de la distancia',
+  apagar_corriente: 'Circuito abierto',
+  regla_mano_derecha: 'Regla de la mano derecha'
 };
+
+const CIRCUIT_QUESTIONS = [
+  ['invertir_corriente', /\b(?:inviert\w*|invert\w*|sentido contrario|cambi\w* (?:el sentido|la direccion))\b/],
+  ['distancia_alambre', /\b(?:acerc\w*|alej\w*|distancia|mas (?:cerca|lejos))\b/],
+  ['apagar_corriente', /\b(?:apag\w*|desconect\w*|sin corriente|circuito abierto|abr\w* el circuito)\b/]
+];
 
 function normalizeText(str) {
   return String(str || '')
@@ -110,7 +120,8 @@ export function buildSystemPrompt({ mode, object, allObjects, museo }) {
       `1. Responde enfocado en "${object.nombre}" usando prioritariamente el contexto oficial.`,
       `2. Adapta el nivel de lenguaje si el visitante pide una explicación sencilla o técnica.`,
       `3. Si el visitante pregunta por otra maqueta del museo o pide comparaciones, puedes cruzar información del catálogo general.`,
-      `4. Si pregunta temas ajenos al museo o la física, redirige cordialmente hacia la exhibición.`
+      `4. Interpreta «este proyecto» o «esta maqueta» como la exhibición actual y responde con una explicación breve. En las preguntas de seguimiento, usa el contexto de la conversación.`,
+      `5. Si pregunta temas ajenos al museo o la física, redirige cordialmente hacia la exhibición.`
     ].filter(Boolean).join('\n');
   }
 
@@ -239,7 +250,9 @@ class LocalRagEngine {
       };
     }
 
-    if (nq.includes('donde queda') || nq.includes('ubicacion') || nq.includes('direccion') || nq.includes('cpu') || nq.includes('unsm')) {
+    const asksLocation = /\b(?:donde queda|(?:ubicacion|direccion) (?:del museo|de la sede)|cpu|unsm)\b/.test(nq)
+      || /^(?:cual es la )?(?:ubicacion|direccion)$/.test(nq);
+    if (asksLocation) {
       return {
         reply: `El **Museo Itinerante de Ciencia y Tecnología** (convenio **UNSM – CONCYTEC**) se encuentra en el **Complejo Universitario CPU de la Universidad Nacional de San Martín**, en **Jr. Orellana N.° 575, Tarapoto, San Martín**.`,
         source: 'Información de Sede CPU — UNSM'
@@ -249,6 +262,53 @@ class LocalRagEngine {
     // 4. Intenciones directas sobre un objeto específico (sencillo, fórmula, historia, piezas, experimento, curiosidad)
     if (targetObj && targetObj.contexto_ia && typeof targetObj.contexto_ia === 'object') {
       const ctx = targetObj.contexto_ia;
+      const question = nq.replace(/^por favor | por favor$/g, '');
+      const inCurrentExhibit = mode === 'object' && targetObj.id === object?.id;
+
+      if (inCurrentExhibit) {
+        const asksOverview = /^(?:(?:dime|cuentame|explicame|me puedes (?:decir|contar|explicar)) )?de que (?:se )?trata(?: (?:este proyecto|esta maqueta|este experimento))?$/.test(question)
+          || /^(?:dime|cuentame|hablame|explicame)(?: (?:todo|algo))? (?:sobre |de |acerca de )?(?:este (?:proyecto|experimento|montaje)|esta (?:maqueta|experiencia)|esto|eso)$/.test(question)
+          || /^(?:cuentame|explicamelo)$/.test(question);
+
+        if (asksOverview) {
+          const paragraphs = [ctx.resumen_sencillo || targetObj.descripcion];
+          if (audienceLevel !== 'simple') paragraphs.push(ctx.historia, ctx.experimento);
+          if (audienceLevel === 'tecnico') paragraphs.push(ctx.formulas);
+          return {
+            reply: paragraphs.filter(Boolean).join('\n\n'),
+            source: targetObj.nombre
+          };
+        }
+
+        if (/^(?:dime|cuentame|hablame) mas(?: (?:sobre|de) (?:este proyecto|esta maqueta|este experimento|esto))?$/.test(question)) {
+          return {
+            reply: audienceLevel === 'simple'
+              ? ctx.curiosidades || ctx.resumen_sencillo || targetObj.descripcion
+              : [ctx.funcionamiento || targetObj.descripcion, ctx.curiosidades].filter(Boolean).join('\n\n'),
+            source: targetObj.nombre
+          };
+        }
+
+        if (targetObj.ruta_simulador && /\b(?:simulador|simulacion|3d)\b/.test(question)
+            && (/\b(?:abrir|abro|entrar|ver|veo|encuentro|acceder|accedo|quiero ir|donde esta)\b/.test(question)
+              || /^(?:simulador|simulacion|3d)$/.test(question))) {
+          return {
+            reply: ['Pulsa **Abrir Simulador 3D** en la ficha.', ctx.experimento].filter(Boolean).join(' '),
+            source: targetObj.nombre
+          };
+        }
+
+        if (ctx.regla_mano_derecha && /\bmano derecha\b/.test(question)) {
+          return { reply: ctx.regla_mano_derecha, source: targetObj.nombre };
+        }
+
+        const hasCircuitTopic = /\b(?:corriente|alambre|conductor|circuito|brujula|aguja)\b/.test(question);
+        const isShortFollowUp = /^(?:(?:y )?si|que (?:pasa|ocurre|cambia) si) (?:(?:lo|la|le) )?(?:invierto|acerco|alejo|apago|desconecto)$/.test(question);
+        if (hasCircuitTopic || isShortFollowUp) {
+          const match = CIRCUIT_QUESTIONS.find(([field, pattern]) => ctx[field] && pattern.test(question));
+          if (match) return { reply: ctx[match[0]], source: targetObj.nombre };
+        }
+      }
 
       if (/sencill|facil|nino|simple|resum|en pocas palabras/.test(nq)) {
         return {
@@ -262,7 +322,7 @@ class LocalRagEngine {
           source: `${targetObj.nombre} · Fórmulas`
         };
       }
-      if (/histori|invent|quien|ano|origen|galileo|newton|crookes|faraday|thomson|wimshurst|heron/.test(nq) && ctx.historia) {
+      if (/histori|invent|\bano\b|origen|quien (?:lo |la )?(?:descub|cre|constru|disen)|galileo|newton|crookes|faraday|thomson|wimshurst|heron/.test(nq) && ctx.historia) {
         return {
           reply: `**Historia de ${targetObj.nombre}:**\n${ctx.historia}`,
           source: `${targetObj.nombre} · Historia`
@@ -274,7 +334,7 @@ class LocalRagEngine {
           source: `${targetObj.nombre} · Componentes`
         };
       }
-      if (/experim|probar|observar|hacer|tocar|girar|mover/.test(nq) && ctx.experimento) {
+      if (/experim|probar|observar|hacer (?:la prueba|la demostracion)|tocar|girar|mover/.test(nq) && ctx.experimento) {
         return {
           reply: `**Qué observar en ${targetObj.nombre}:**\n${ctx.experimento}`,
           source: `${targetObj.nombre} · Experimento`
@@ -287,9 +347,12 @@ class LocalRagEngine {
         };
       }
       if (/como funciona|funciona|por que|explica|sirve|que es|que demuestra/.test(nq) && ctx.funcionamiento) {
-        const prefix = audienceLevel === 'tecnico' && ctx.formulas
-          ? `${ctx.funcionamiento}\n\n**Base matemática:** ${ctx.formulas}`
+        const explanation = audienceLevel === 'simple' && ctx.resumen_sencillo
+          ? ctx.resumen_sencillo
           : ctx.funcionamiento;
+        const prefix = audienceLevel === 'tecnico' && ctx.formulas
+          ? `${explanation}\n\n**Base matemática:** ${ctx.formulas}`
+          : explanation;
         return {
           reply: `**${targetObj.nombre}:**\n${prefix}`,
           source: `${targetObj.nombre} · Funcionamiento`

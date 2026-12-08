@@ -296,8 +296,12 @@
         "partes": "En la maqueta se distinguen una base de madera, tres brújulas, conductores, bornes de conexión y una lámpara. La fuente de alimentación y el recorrido completo del circuito requieren verificación en el museo.",
         "formulas": "Para un conductor recto muy largo, el módulo del campo es B = μ₀·|I|/(2πr), donde μ₀ es la permeabilidad magnética del vacío, I es la corriente y r es la distancia perpendicular al alambre. Si el campo del alambre y la componente horizontal del campo terrestre son perpendiculares en la brújula, tan(|θ|) = B/B_T,h. Son expresiones del modelo idealizado.",
         "historia": "En 1820, Hans Christian Ørsted (Oersted) publicó que una corriente en un conductor cercano podía desviar una aguja imantada. La demostración evidenció la relación entre electricidad y magnetismo e impulsó el estudio del electromagnetismo.",
-        "experimento": "En el simulador, deja el circuito abierto y observa la orientación de las agujas. Cierra el circuito, invierte la dirección de la corriente y compara la desviación. Luego aumenta la distancia al conductor y observa cómo disminuye el efecto.",
+        "experimento": "En el simulador, deja el circuito abierto y observa hacia dónde apunta la aguja. Enciende la corriente, invierte su dirección y compara la desviación. Después, aleja el alambre para ver cómo disminuye el efecto.",
         "curiosidades": "El campo magnético que produce una corriente es un principio que se aprovecha en electroimanes y motores eléctricos. Una brújula cercana permite detectar su efecto sin entrar en contacto con el conductor.",
+        "invertir_corriente": "Si inviertes la corriente, el campo magnético del alambre cambia de sentido. En el laboratorio, con el alambre en la misma posición, la aguja se desvía hacia el lado contrario. Pruébalo con los botones Norte y Sur.",
+        "distancia_alambre": "Acercar el alambre con corriente hace que la aguja se desvíe más. Al alejarlo, el efecto disminuye. En el modelo del simulador, duplicar la distancia reduce a la mitad el campo del alambre.",
+        "apagar_corriente": "Al apagar la corriente, desaparece el campo magnético del alambre. La aguja vuelve a orientarse con el campo terrestre, hacia el norte magnético.",
+        "regla_mano_derecha": "Con la mano derecha, apunta el pulgar en el sentido de la corriente convencional. Los otros dedos se curvan en el sentido del campo magnético alrededor del alambre. Al invertir la corriente, se invierte ese sentido.",
         "preguntas_sugeridas": [
           "¿Por qué se desvía la brújula al pasar corriente?",
           "¿Qué pasa si invierto la corriente?",
