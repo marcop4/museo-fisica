@@ -1,0 +1,3 @@
+# Rutas limpias para códigos QR en Cloudflare Pages y Netlify
+/objeto/:id /objeto/index.html 200
+/objeto/:id/ /objeto/index.html 200

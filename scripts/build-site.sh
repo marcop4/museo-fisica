@@ -5,6 +5,9 @@ rm -rf _site
 mkdir -p _site
 
 cp index.html 404.html objetos.json _site/
+if [ -f _redirects ]; then
+  cp _redirects _site/
+fi
 cp -r assets _site/assets
 cp -r objeto _site/objeto
 if [ -d qr ]; then
@@ -15,7 +18,7 @@ fi
 for dir in */; do
   name="${dir%/}"
   case "$name" in
-    assets|objeto|qr|scripts|netlify|_site|.git|.github) continue ;;
+    assets|objeto|qr|scripts|netlify|functions|_site|.git|.github) continue ;;
   esac
 
   if [ -f "$name/package.json" ]; then
