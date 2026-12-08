@@ -278,6 +278,33 @@
           "¿Cómo explica esto el vuelo de un globo aerostático?"
         ]
       }
+    },
+    {
+      "id": "experiencia-oersted",
+      "codigo": "EXP. 11",
+      "nombre": "Experiencia de Oersted",
+      "sala": "Electromagnetismo",
+      "salaId": "electricidad",
+      "estado": "activa",
+      "ruta_simulador": "./experiencia-oersted/",
+      "imagen": "./experiencia-oersted/public/images/maqueta.jpg",
+      "formula": "B = μ₀I / (2πr)",
+      "descripcion": "Tres brújulas junto a un conductor muestran cómo una corriente eléctrica genera un campo magnético capaz de desviar sus agujas.",
+      "contexto_ia": {
+        "resumen_sencillo": "Una brújula suele apuntar hacia el norte magnético. Si circula corriente por un alambre cercano, aparece otro campo magnético y la aguja cambia de dirección.",
+        "funcionamiento": "Al circular corriente, el campo magnético rodea al alambre en círculos. La aguja gira hasta alinearse con la suma de la componente horizontal del campo terrestre y la del campo generado por el conductor. Si se invierte la corriente, se invierte el sentido del campo del alambre. El pulgar de la mano derecha señala la corriente convencional y los dedos curvados indican el sentido del campo.",
+        "partes": "En la maqueta se distinguen una base de madera, tres brújulas, conductores, bornes de conexión y una lámpara. La fuente de alimentación y el recorrido completo del circuito requieren verificación en el museo.",
+        "formulas": "Para un conductor recto muy largo, el módulo del campo es B = μ₀·|I|/(2πr), donde μ₀ es la permeabilidad magnética del vacío, I es la corriente y r es la distancia perpendicular al alambre. Si el campo del alambre y la componente horizontal del campo terrestre son perpendiculares en la brújula, tan(|θ|) = B/B_T,h. Son expresiones del modelo idealizado.",
+        "historia": "En 1820, Hans Christian Ørsted (Oersted) publicó que una corriente en un conductor cercano podía desviar una aguja imantada. La demostración evidenció la relación entre electricidad y magnetismo e impulsó el estudio del electromagnetismo.",
+        "experimento": "En el simulador, deja el circuito abierto y observa la orientación de las agujas. Cierra el circuito, invierte la dirección de la corriente y compara la desviación. Luego aumenta la distancia al conductor y observa cómo disminuye el efecto.",
+        "curiosidades": "El campo magnético que produce una corriente es un principio que se aprovecha en electroimanes y motores eléctricos. Una brújula cercana permite detectar su efecto sin entrar en contacto con el conductor.",
+        "preguntas_sugeridas": [
+          "¿Por qué se desvía la brújula al pasar corriente?",
+          "¿Qué pasa si invierto la corriente?",
+          "¿Qué cambia si acerco el alambre a la brújula?",
+          "¿Cómo se usa la regla de la mano derecha?"
+        ]
+      }
     }
   ]
 }
