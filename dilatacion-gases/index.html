@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulador 3D de la Ley de Charles: observa cómo cambia el volumen de un gas al variar su temperatura a presión constante.">
+  <meta name="theme-color" content="#0d0b0a">
+  <title>Dilatación de Gases · Museo de Física</title>
+</head>
+<body>
+  <header class="museum-header">
+    <nav class="museum-nav" aria-label="Museo">
+      <a href="../">← Museo</a>
+      <a href="../objeto/?id=dilatacion-de-gases">Ficha y chat del objeto</a>
+    </nav>
+    <div class="hero-copy">
+      <p class="eyebrow">EXP. 10 · Termodinámica</p>
+      <h1>Dilatación de Gases</h1>
+      <p class="hero-lead">Calienta el aire, sigue sus moléculas y observa cómo el émbolo convierte un cambio invisible de temperatura en un cambio visible de volumen.</p>
+    </div>
+    <nav class="chapter-nav" aria-label="Recorrido de Dilatación de Gases">
+      <a href="#principio">Cómo funciona</a>
+      <a href="#modelo">Laboratorio 3D</a>
+      <a href="#aplicaciones">Aplicaciones</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="principio" class="chapter" aria-labelledby="principio-title">
+      <div class="chapter-heading">
+        <p class="section-kicker">Ley de Charles · 1787</p>
+        <h2 id="principio-title">Más temperatura, más volumen</h2>
+      </div>
+      <p class="chapter-intro">A presión constante, el volumen de una cantidad fija de gas es directamente proporcional a su temperatura absoluta. Al calentarse, sus moléculas se mueven más rápido y empujan el émbolo hasta recuperar el equilibrio con la presión exterior.</p>
+      <ol class="cycle">
+        <li><span>01</span><div><strong>Aportamos calor.</strong> La temperatura y la energía cinética promedio de las moléculas aumentan.</div></li>
+        <li><span>02</span><div><strong>Aumentan los choques.</strong> Las moléculas golpean el émbolo con mayor frecuencia e intensidad.</div></li>
+        <li><span>03</span><div><strong>El gas se expande.</strong> El émbolo sube hasta que la presión interior vuelve a igualar la presión exterior.</div></li>
+      </ol>
+      <div class="law-card">
+        <div><span>Presión constante</span><strong>V₁ / T₁ = V₂ / T₂</strong></div>
+        <p>La temperatura siempre se calcula en kelvin. El cero de esta escala corresponde a −273,15 °C.</p>
+      </div>
+    </section>
+
+    <section id="modelo" class="model-exhibit" aria-labelledby="modelo-title">
+      <div class="model-stage">
+        <div class="model-heading">
+          <div>
+            <p class="section-kicker">Experimento interactivo</p>
+            <h2 id="modelo-title">Cámara de gas con émbolo móvil</h2>
+          </div>
+          <p>Arrastra para rotar, usa la rueda para acercarte y cambia la temperatura desde el panel.</p>
+        </div>
+
+        <div id="scene" aria-label="Modelo 3D interactivo de una cámara de gas con émbolo móvil">
+          <p id="fallback" hidden>El modelo 3D requiere WebGL. La relación entre temperatura y volumen puede consultarse en la explicación de esta página.</p>
+          <div class="scene-badge" aria-hidden="true"><span></span> Presión exterior constante</div>
+        </div>
+
+        <div class="controls model-view-controls" aria-label="Controles de cámara">
+          <button id="closer" type="button" aria-label="Acercar">+</button>
+          <button id="farther" type="button" aria-label="Alejar">−</button>
+          <button id="reset" type="button">Restablecer vista</button>
+        </div>
+      </div>
+
+      <aside class="model-panel" aria-label="Controles e inspector del experimento">
+        <div class="control-section temperature-control">
+          <div class="control-label-row">
+            <label for="temperature">Temperatura del gas</label>
+            <output id="temperature-value" for="temperature">20 °C</output>
+          </div>
+          <input id="temperature" type="range" min="0" max="100" value="20" step="1">
+          <div class="range-labels"><span>0 °C</span><span>100 °C</span></div>
+          <div class="preset-buttons" role="group" aria-label="Temperaturas predefinidas">
+            <button type="button" data-temperature="5">Enfriar</button>
+            <button type="button" data-temperature="20" class="active">Ambiente</button>
+            <button type="button" data-temperature="80">Calentar</button>
+          </div>
+        </div>
+
+        <div class="telemetry" aria-live="polite">
+          <div class="telemetry-main">
+            <span>Volumen relativo</span>
+            <strong id="volume-ratio">1,000×</strong>
+            <small>referencia a 20 °C</small>
+          </div>
+          <div class="telemetry-grid">
+            <div><span>Temperatura</span><strong id="kelvin-value">293,15 K</strong></div>
+            <div><span>Variación</span><strong id="volume-change">0,0 %</strong></div>
+            <div><span>Presión</span><strong>1,00 atm</strong></div>
+            <div><span>Moléculas</span><strong>Constante</strong></div>
+          </div>
+        </div>
+
+        <div class="formula-check">
+          <span>Comprobación de la Ley de Charles</span>
+          <code id="formula-readout">V₂ = V₁ × 293,15 / 293,15</code>
+        </div>
+
+        <div class="control-section">
+          <div class="control-label-row">
+            <label for="explode-range">Despiece</label>
+            <output id="explode-value" for="explode-range">0% · Armado</output>
+          </div>
+          <input id="explode-range" type="range" min="0" max="100" value="0">
+          <div class="model-actions">
+            <button id="assemble" type="button">Armar</button>
+            <button id="explode" type="button">Desarmar</button>
+          </div>
+        </div>
+
+        <div id="parts" class="model-parts" role="group" aria-label="Explora las piezas">
+          <button type="button" data-part="" aria-pressed="true">Vista general</button>
+          <button type="button" data-part="chamber" aria-pressed="false">Cámara hermética</button>
+          <button type="button" data-part="gas" aria-pressed="false">Gas y moléculas</button>
+          <button type="button" data-part="piston" aria-pressed="false">Émbolo y escala</button>
+          <button type="button" data-part="thermal" aria-pressed="false">Baño térmico</button>
+        </div>
+
+        <div class="model-inspector">
+          <p class="model-kicker">Inspector de piezas</p>
+          <h3 id="part-title">Ensamble completo</h3>
+          <p id="part-description">Selecciona una pieza para conocer su función en el experimento.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="aplicaciones" class="chapter applications" aria-labelledby="applications-title">
+      <div class="chapter-heading">
+        <p class="section-kicker">Del laboratorio al mundo real</p>
+        <h2 id="applications-title">El mismo principio, a gran escala</h2>
+      </div>
+      <div class="application-grid">
+        <article><span aria-hidden="true">◯</span><h3>Globo aerostático</h3><p>Al calentarse, el aire se expande y disminuye su densidad. El aire exterior, más denso, produce el empuje que eleva el globo.</p></article>
+        <article><span aria-hidden="true">↕</span><h3>Termómetro de gas</h3><p>La variación de volumen permite medir temperatura con gran precisión y ayudó a establecer la escala absoluta.</p></article>
+        <article><span aria-hidden="true">△</span><h3>Atmósfera</h3><p>El aire caliente asciende y el frío desciende; esas corrientes intervienen en el viento, las nubes y la convección.</p></article>
+      </div>
+      <a class="curator-link" href="../objeto/?id=dilatacion-de-gases">Preguntar al curador sobre esta maqueta →</a>
+    </section>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
