@@ -314,19 +314,34 @@ function mountModel(renderer) {
   document.querySelector('#farther').addEventListener('click', () => orbit.dollyOut(0.82));
   document.querySelector('#reset').addEventListener('click', () => orbit.reset());
 
-  // Tocar el botón azul del modelo también energiza la bobina
+  // Tocar el botón azul del modelo también energiza la bobina. La zona sensible es
+  // más amplia que el botón dibujado para que se pueda acertar con el dedo.
+  const hitArea = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), new THREE.MeshBasicMaterial());
+  hitArea.visible = false;
+  pushButton.add(hitArea);
+
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let pointerStart = null;
-  renderer.domElement.addEventListener('pointerdown', (event) => {
-    pointerStart = [event.clientX, event.clientY];
-  });
-  renderer.domElement.addEventListener('pointerup', (event) => {
-    if (!pointerStart || Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]) > 6) return;
+  let lastPress = -Infinity;
+  const overButton = (event) => {
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((event.clientY - rect.top) / rect.height) * 2);
     ray.setFromCamera(pointer, camera);
-    if (ray.intersectObject(pushButton).length) togglePower();
+    return ray.intersectObject(hitArea).length > 0;
+  };
+  renderer.domElement.addEventListener('pointerdown', (event) => {
+    pointerStart = [event.clientX, event.clientY];
+  });
+  renderer.domElement.addEventListener('pointermove', (event) => {
+    renderer.domElement.style.cursor = overButton(event) ? 'pointer' : '';
+  });
+  renderer.domElement.addEventListener('pointerup', (event) => {
+    if (!pointerStart || Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]) > 12) return;
+    // Un doble clic cuenta como una sola pulsación; si no, enciende y apaga al instante.
+    if (!overButton(event) || event.timeStamp - lastPress < 500) return;
+    lastPress = event.timeStamp;
+    togglePower();
   });
 
   parts.addEventListener('click', () => {
