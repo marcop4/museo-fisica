@@ -27,37 +27,54 @@
       </ol>
       <a href="#modelo">Ver el ciclo en el modelo 3D</a>
     </section>
-    <section id="modelo" aria-labelledby="modelo-title">
-      <h2 id="modelo-title">Modelo 3D interactivo</h2>
-      <div id="scene" aria-label="Modelo 3D de la máquina de Wimshurst">
-        <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+    <section id="modelo" class="model-exhibit" aria-labelledby="modelo-title">
+      <div class="model-stage">
+        <div class="model-heading">
+          <h2 id="modelo-title">Despiece Axonométrico 3D</h2>
+          <p>Separa los conjuntos para explorar la máquina de Wimshurst.</p>
+        </div>
+        <div id="scene" aria-label="Modelo 3D de la máquina de Wimshurst">
+          <p id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la explicación de las piezas en esta página.</p>
+        </div>
+        <div class="controls model-view-controls" aria-label="Controles de cámara">
+          <button id="closer" type="button" aria-label="Acercar">+</button>
+          <button id="farther" type="button" aria-label="Alejar">−</button>
+          <button id="reset" type="button">Restablecer vista</button>
+        </div>
       </div>
-      <p class="hint">Arrastra para girar el modelo. Usa la rueda o los botones para acercarte.</p>
-      <div class="controls">
-        <button id="run" type="button" aria-pressed="false">Girar discos</button>
-        <button id="closer" type="button" aria-label="Acercar">+</button>
-        <button id="farther" type="button" aria-label="Alejar">−</button>
-        <button id="reset" type="button">Restablecer vista</button>
-      </div>
-      <label for="charge">Carga simulada</label>
-      <progress id="charge" max="1" value="0"></progress>
-      <p id="status" role="status">Simulación en pausa.</p>
+      <aside class="model-panel" aria-label="Controles e inspector del despiece">
+        <div class="model-readout">
+          <label for="explode-range">Despiece</label>
+          <output id="explode-value" for="explode-range">0% (Armado)</output>
+        </div>
+        <input id="explode-range" type="range" min="0" max="100" value="0">
+        <div class="model-endpoints"><span>Armado</span><span>Despiezado</span></div>
+        <div class="model-actions">
+          <button id="assemble" type="button">Armar maqueta</button>
+          <button id="explode" type="button">Desarmar</button>
+        </div>
+        <div id="parts" class="model-parts" role="group" aria-label="Explora las piezas">
+          <button type="button" data-part="" aria-pressed="true">Vista general</button>
+          <button type="button" data-part="discs" aria-pressed="false">Discos</button>
+          <button type="button" data-part="neutralizers" aria-pressed="false">Barras neutralizadoras</button>
+          <button type="button" data-part="collectors" aria-pressed="false">Peines colectores</button>
+          <button type="button" data-part="jars" aria-pressed="false">Botellas de Leyden</button>
+          <button type="button" data-part="electrodes" aria-pressed="false">Electrodos</button>
+          <button type="button" data-part="drive" aria-pressed="false">Manivela y transmisión</button>
+        </div>
+        <div class="model-inspector">
+          <p class="model-kicker">Inspector de piezas</p>
+          <h3 id="part-title">Ensamble completo</h3>
+          <p id="part-description" aria-live="polite">Elige una pieza para conocer su función en el ciclo de carga y descarga.</p>
+        </div>
+        <div class="model-lab">
+          <button id="run" type="button" aria-pressed="false">Girar discos</button>
+          <label for="charge">Carga simulada</label>
+          <progress id="charge" max="1" value="0"></progress>
+          <p id="status" role="status">Simulación en pausa.</p>
+        </div>
+      </aside>
     </section>
-    <aside>
-      <h2>Explora las piezas</h2>
-      <label for="parts">Pieza del modelo</label>
-      <select id="parts">
-        <option value="">Vista general</option>
-        <option value="discs">Discos y sectores metálicos</option>
-        <option value="neutralizers">Barras neutralizadoras</option>
-        <option value="collectors">Peines colectores</option>
-        <option value="jars">Botellas de Leyden</option>
-        <option value="electrodes">Electrodos</option>
-        <option value="drive">Manivela y transmisión</option>
-      </select>
-      <p id="part-description" aria-live="polite">Elige una pieza para resaltarla en el modelo.</p>
-      <p class="hint">Modelo didáctico. El indicador representa el ciclo de carga y descarga de forma cualitativa.</p>
-    </aside>
     <section id="vitrina" class="chapter" aria-labelledby="vitrina-title">
       <h2 id="vitrina-title">La vitrina del museo</h2>
       <div class="gallery">

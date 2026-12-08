@@ -12,9 +12,18 @@ const descriptions = {
 };
 
 const parts = document.querySelector('#parts');
+const partTitle = document.querySelector('#part-title');
 const description = document.querySelector('#part-description');
-parts.addEventListener('change', () => {
-  description.textContent = descriptions[parts.value] ?? 'Elige una pieza para resaltarla en el modelo.';
+let selectedPart = '';
+parts.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-part]');
+  if (!button) return;
+  selectedPart = button.dataset.part;
+  for (const option of parts.querySelectorAll('button')) {
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  partTitle.textContent = selectedPart ? button.textContent : 'Ensamble completo';
+  description.textContent = descriptions[selectedPart] ?? 'Elige una pieza para conocer su función en el ciclo de carga y descarga.';
 });
 
 function mountModel(renderer) {
@@ -22,9 +31,10 @@ function mountModel(renderer) {
   viewport.append(renderer.domElement);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x100e0d);
+  scene.background = new THREE.Color(0x0e0c0b);
+  scene.fog = new THREE.Fog(0x0e0c0b, 13, 23);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
-  camera.position.set(4.8, 3.15, 7);
+  camera.position.set(4.5, 3.6, 8.2);
   const orbit = new OrbitControls(camera, renderer.domElement);
   orbit.target.set(0, 1.47, 0);
   orbit.enablePan = false;
@@ -41,6 +51,14 @@ function mountModel(renderer) {
   const fill = new THREE.DirectionalLight(0xaad7ff, 1.8);
   fill.position.set(-4, 3, -5);
   scene.add(fill);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 18),
+    new THREE.MeshStandardMaterial({ color: 0x5b5148, roughness: 1 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.15;
+  scene.add(floor);
 
   const brass = new THREE.MeshStandardMaterial({ color: 0xb88838, metalness: 0.55, roughness: 0.27 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xc2d4e1, metalness: 0.52, roughness: 0.25 });
@@ -151,24 +169,50 @@ function mountModel(renderer) {
   const run = document.querySelector('#run');
   const progress = document.querySelector('#charge');
   const status = document.querySelector('#status');
+  const range = document.querySelector('#explode-range');
+  const explodeValue = document.querySelector('#explode-value');
+  const explodeOffsets = {
+    discs: [[0, 0.2, -0.78], [0, 0.42, 0.76]],
+    neutralizers: [-0.35, 0.72, 0.92],
+    collectors: [0, 0.35, -1.16],
+    jars: [1.05, -0.08, 0.62],
+    electrodes: [0.46, 0.66, -0.46],
+    drive: [-0.94, 0.02, 0.8]
+  };
+  const discPositions = discs.map((disc) => disc.position.clone());
+  let explodeTarget = 0;
+  let explodeAmount = 0;
   let running = false;
   let charge = 0;
   let flash = 0;
   let previousTime = null;
-  run.addEventListener('click', () => {
-    running = !running;
+  function setRunning(value) {
+    running = value;
     run.textContent = running ? 'Pausar discos' : 'Girar discos';
     run.setAttribute('aria-pressed', String(running));
     flash = 0;
     status.textContent = running ? 'Acumulando carga simulada.' : 'Simulación en pausa.';
+  }
+  function setExploded(percent) {
+    range.value = percent;
+    explodeTarget = percent / 100;
+    explodeValue.textContent = percent === 0 ? '0% (Armado)' : percent === 100 ? '100% (Despiezado)' : percent + '%';
+    if (percent > 0 && running) setRunning(false);
+  }
+  range.addEventListener('input', () => setExploded(Number(range.value)));
+  document.querySelector('#assemble').addEventListener('click', () => setExploded(0));
+  document.querySelector('#explode').addEventListener('click', () => setExploded(100));
+  run.addEventListener('click', () => {
+    if (!running) setExploded(0);
+    setRunning(!running);
   });
   document.querySelector('#closer').addEventListener('click', () => orbit.dollyIn(0.82));
   document.querySelector('#farther').addEventListener('click', () => orbit.dollyOut(0.82));
   document.querySelector('#reset').addEventListener('click', () => orbit.reset());
-  parts.addEventListener('change', () => {
+  parts.addEventListener('click', () => {
     for (const [name, group] of Object.entries(assemblies)) {
       group.traverse((piece) => {
-        if (piece.isMesh) piece.material = name === parts.value ? highlight : piece.userData.material;
+        if (piece.isMesh) piece.material = name === selectedPart ? highlight : piece.userData.material;
       });
     }
   });
@@ -184,7 +228,18 @@ function mountModel(renderer) {
   renderer.setAnimationLoop((time) => {
     const elapsed = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
-    if (running) {
+    if (explodeAmount !== explodeTarget) {
+      explodeAmount = THREE.MathUtils.damp(explodeAmount, explodeTarget, 8, elapsed);
+      if (Math.abs(explodeAmount - explodeTarget) < 0.001) explodeAmount = explodeTarget;
+      for (const [name, group] of Object.entries(assemblies)) {
+        if (name === 'discs') continue;
+        group.position.set(...explodeOffsets[name]).multiplyScalar(explodeAmount);
+      }
+      discs.forEach((disc, index) => {
+        disc.position.set(...explodeOffsets.discs[index]).multiplyScalar(explodeAmount).add(discPositions[index]);
+      });
+    }
+    if (running && explodeAmount === 0) {
       discs[0].rotation.z += elapsed * 2.7;
       discs[1].rotation.z -= elapsed * 2.7;
       crank.rotation.z -= elapsed * 2;
@@ -211,7 +266,8 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true });
 } catch {
   document.querySelector('#fallback').hidden = false;
-  document.querySelectorAll('.controls button').forEach((button) => { button.disabled = true; });
+  document.querySelectorAll('.controls button, #run, #explode-range, #assemble, #explode')
+    .forEach((control) => { control.disabled = true; });
   document.querySelector('#status').textContent = 'Modelo 3D no disponible en este navegador.';
 }
 if (renderer) mountModel(renderer);
