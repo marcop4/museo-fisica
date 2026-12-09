@@ -2,6 +2,8 @@
 
 Web colaborativa del **Museo Itinerante de Ciencia y Tecnología** (sede **CPU — Universidad Nacional de San Martín**, *Jr. Orellana N.° 575, Tarapoto*, convenio UNSM – CONCYTEC) con **vistas móviles por código QR (`/objeto/:id`)**, **galería fotográfica con visor ampliado**, **simuladores 3D interactivos** y un **Chatbot Curador con IA (Groq + respaldo RAG local)**.
 
+[Abrir el museo en GitHub Pages](https://marcop4.github.io/museo-fisica/) · [Generar QR para las vitrinas](https://marcop4.github.io/museo-fisica/qr/)
+
 ## Arquitectura del Proyecto (Separación Datos vs. Código)
 
 ```text
@@ -76,6 +78,12 @@ museo-fisica/
   }
 }
 ```
+
+3. **URL lista para generar tu código QR:**
+   ```text
+   https://museo-fisica.mapachecoa.workers.dev/objeto/<id>
+   ```
+   *(En GitHub Pages también funciona con `/objeto/?id=<id>`).*
 
 *(Valores válidos para `salaId`: `"mecanica"`, `"termodinamica"`, `"electricidad"`).*
 
