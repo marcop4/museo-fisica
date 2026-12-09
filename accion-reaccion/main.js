@@ -168,6 +168,7 @@ if (renderer) {
 
   function setCharge(next) {
     charge = Math.min(100, next); chargeBar.value = charge; chargeOut.textContent = `${charge}%`;
+    document.querySelector('#charge-mini').textContent = `${charge}%`;
     fireButton.disabled = charge < 100 || firing; crankButton.disabled = charge >= 100 || firing;
     if (charge === 100) status.textContent = 'Mecanismo listo. Suelta la esfera para observar el par acción–reacción.';
     else if (charge > 0) status.textContent = `Resorte cargado al ${charge}%. Continúa girando la manivela.`;
@@ -184,9 +185,25 @@ if (renderer) {
     trigger.rotation.z = -0.10; status.textContent = 'La esfera sale a la derecha y el carrito recibe al mismo tiempo la reacción hacia la izquierda.';
   });
   resetButton.addEventListener('click', resetSimulation);
-  document.querySelector('#force').addEventListener('input', event => { force = +event.target.value; document.querySelector('#force-out').textContent = `${force} N`; document.querySelector('#pair-force').textContent = `± ${force} N`; });
-  document.querySelector('#mass').addEventListener('input', event => { mass = +event.target.value / 1000; document.querySelector('#mass-out').textContent = `${event.target.value} g`; });
-  document.querySelector('#vectors').addEventListener('change', event => { vectors.visible = event.target.checked; });
+  const forceInput = document.querySelector('#force');
+  const massInput = document.querySelector('#mass');
+  function updateForce(value) {
+    force = +value; forceInput.value = value; document.querySelector('#force-out').textContent = `${force} N`; document.querySelector('#pair-force').textContent = `± ${force} N`;
+    document.querySelectorAll('.force-preset').forEach(button => button.classList.toggle('active', +button.dataset.value === force));
+  }
+  function updateMass(value) {
+    mass = +value / 1000; massInput.value = value; document.querySelector('#mass-out').textContent = `${value} g`;
+    document.querySelectorAll('.mass-preset').forEach(button => button.classList.toggle('active', +button.dataset.value === +value));
+  }
+  forceInput.addEventListener('input', event => updateForce(event.target.value));
+  massInput.addEventListener('input', event => updateMass(event.target.value));
+  document.querySelectorAll('.force-preset').forEach(button => button.addEventListener('click', () => updateForce(button.dataset.value)));
+  document.querySelectorAll('.mass-preset').forEach(button => button.addEventListener('click', () => updateMass(button.dataset.value)));
+  const vectorButton = document.querySelector('#vectors');
+  vectorButton.addEventListener('click', () => {
+    vectors.visible = !vectors.visible; vectorButton.setAttribute('aria-pressed', String(vectors.visible));
+    vectorButton.textContent = vectors.visible ? '→ Vectores activados' : '→ Mostrar vectores';
+  });
   document.querySelector('#zoom-in').addEventListener('click', () => camera.position.multiplyScalar(0.86));
   document.querySelector('#zoom-out').addEventListener('click', () => camera.position.multiplyScalar(1.14));
   document.querySelector('#reset-view').addEventListener('click', () => controls.reset());
@@ -197,6 +214,11 @@ if (renderer) {
     const [name, copy] = descriptions[button.dataset.part]; document.querySelector('#part-name').textContent = name; document.querySelector('#part-description').textContent = copy;
     Object.entries(assemblies).forEach(([id, group]) => group.scale.setScalar(id === button.dataset.part ? 1.025 : 1));
   });
+
+  document.querySelectorAll('.mode-tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach(item => { item.classList.toggle('active', item === tab); item.setAttribute('aria-selected', String(item === tab)); });
+    document.querySelectorAll('.mode-panel').forEach(panel => { panel.hidden = panel.id !== tab.dataset.panel; });
+  }));
 
   const clock = new THREE.Clock();
   function resize() { const width = viewport.clientWidth, height = viewport.clientHeight; renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); }

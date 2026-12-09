@@ -1,105 +1,151 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Simulador 3D de la tercera ley de Newton: acción y reacción.">
-  <title>Acción y reacción · Museo de Física</title>
+  <meta name="theme-color" content="#0d0b0a">
+  <title>Acción y reacción · Simulador 3D · Museo de Física</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="exhibit-body">
   <header class="topbar">
-    <a class="back" href="../">← Museo</a>
-    <span class="code">EXP. 09 · MECÁNICA</span>
-    <a class="chat-link" href="../objeto/?id=accion-reaccion">Preguntar al curador ↗</a>
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="../" class="topbar-link primary-back">← Museo</a>
+        <a href="../objeto/?id=accion-reaccion" class="topbar-link">Chat IA</a>
+      </div>
+      <a href="#vitrina" class="topbar-link">Vitrina</a>
+    </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div>
-        <p class="eyebrow">TERCERA LEY DE NEWTON</p>
-        <h1>Acción y<br><em>reacción</em></h1>
-        <p class="lead">Cuando el carrito impulsa la esfera hacia la derecha, la esfera impulsa el carrito con la misma fuerza hacia la izquierda.</p>
-        <div class="formula"><span>F⃗<sub>carrito→esfera</sub></span><b>=</b><span>−F⃗<sub>esfera→carrito</sub></span></div>
-        <a class="primary" href="#laboratorio">Experimentar en 3D ↓</a>
-      </div>
-      <div class="law-card">
-        <span>III</span>
-        <p>Las fuerzas aparecen en pares, tienen igual magnitud y sentidos opuestos, y actúan sobre cuerpos distintos.</p>
-      </div>
+  <main class="page-shell" id="top">
+    <section class="exhibit-hero">
+      <p class="hero-eyebrow">EXP. 09 · MECÁNICA CLÁSICA · TERCERA LEY</p>
+      <h1 class="exhibit-title">Ley de Acción y Reacción de Newton</h1>
+      <nav class="section-nav" aria-label="Secciones de la exhibición">
+        <a href="#simulador" class="section-nav-link active">Simulador 3D</a>
+        <a href="#principio" class="section-nav-link">Cómo funciona</a>
+        <a href="#vitrina" class="section-nav-link">Vitrina real</a>
+      </nav>
     </section>
 
-    <section id="laboratorio" class="lab">
-      <div class="stage-wrap">
-        <div class="stage-title">
-          <p>RÉPLICA DIGITAL INTERACTIVA</p>
-          <h2>Carrito de acción y reacción</h2>
+    <section class="workbench-grid" id="simulador" aria-label="Simulador 3D interactivo">
+      <div class="stage-card">
+        <div class="stage-viewport-wrap">
+          <div class="stage-viewport" id="scene" aria-label="Modelo 3D interactivo del aparato de acción y reacción">
+            <p class="webgl-fallback" id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la física más abajo.</p>
+          </div>
+          <div class="stage-overlay">
+            <span class="stage-hint">Arrastra para girar</span>
+            <div class="cam-controls" aria-label="Controles de cámara">
+              <button class="cam-btn" id="zoom-in" aria-label="Acercar">+</button>
+              <button class="cam-btn" id="zoom-out" aria-label="Alejar">−</button>
+              <button class="cam-btn cam-reset" id="reset-view">Centrar</button>
+            </div>
+          </div>
         </div>
-        <div id="scene" aria-label="Modelo 3D interactivo del aparato de acción y reacción">
-          <p id="fallback" hidden>Tu navegador necesita WebGL para mostrar el modelo 3D.</p>
-        </div>
-        <div class="camera-controls">
-          <button id="zoom-in" aria-label="Acercar">＋</button>
-          <button id="zoom-out" aria-label="Alejar">−</button>
-          <button id="reset-view">Vista inicial</button>
+        <div class="telemetry-strip" aria-label="Lecturas físicas en tiempo real">
+          <div class="tele-mini"><span class="tele-k">Esfera</span><span class="tele-v verdigris" id="ball-speed">0.00 m/s →</span></div>
+          <div class="tele-mini"><span class="tele-k">Carrito</span><span class="tele-v force" id="cart-speed">← 0.00 m/s</span></div>
+          <div class="tele-mini"><span class="tele-k">Par de fuerzas</span><span class="tele-v gold" id="pair-force">± 12 N</span></div>
+          <div class="tele-mini"><span class="tele-k">Carga</span><span class="tele-v" id="charge-mini">0%</span></div>
         </div>
       </div>
 
-      <aside class="panel">
-        <p class="panel-kicker">LABORATORIO NEWTONIANO</p>
-        <h3>Carga la maqueta</h3>
-        <div class="crank-control">
-          <div class="crank-readout"><span>Manivela de rearme</span><output id="charge-out">0%</output></div>
-          <progress id="charge" max="100" value="0"></progress>
-          <button id="crank" class="crank-button">↻ Girar manivela ¼ vuelta</button>
+      <aside class="controls-card" aria-label="Controles de la maqueta">
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" id="tab-lab" data-panel="panel-lab" role="tab" aria-selected="true">Laboratorio</button>
+          <button class="mode-tab" id="tab-parts" data-panel="panel-parts" role="tab" aria-selected="false">Piezas 3D</button>
         </div>
-        <label>Fuerza del resorte <output id="force-out">12 N</output>
-          <input id="force" type="range" min="4" max="20" value="12" step="1">
-        </label>
-        <label>Masa de la esfera <output id="mass-out">120 g</output>
-          <input id="mass" type="range" min="60" max="240" value="120" step="20">
-        </label>
-        <div class="actions">
-          <button id="fire" class="fire" disabled>Soltar esfera</button>
-          <button id="reset">Reiniciar</button>
+
+        <div class="mode-panel" id="panel-lab" role="tabpanel">
+          <div class="actions-bar">
+            <button id="crank" class="act-btn primary act-main">↻ Girar ¼</button>
+            <button id="fire" class="act-btn" disabled>▶ Soltar</button>
+            <button id="reset" class="act-btn">↻ Reiniciar</button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head"><span class="ctrl-label">Carga de la manivela</span><output class="ctrl-value" id="charge-out">0%</output></div>
+            <progress id="charge" max="100" value="0"></progress>
+            <p class="ctrl-help">Gira cuatro cuartos de vuelta para tensar el mecanismo.</p>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head"><label class="ctrl-label" for="force">Fuerza del resorte</label><output class="ctrl-value" id="force-out">12 N</output></div>
+            <input class="range-input" id="force" type="range" min="4" max="20" value="12" step="1">
+            <div class="preset-row"><button class="preset-btn force-preset" data-value="8">8 N</button><button class="preset-btn force-preset active" data-value="12">12 N</button><button class="preset-btn force-preset" data-value="18">18 N</button></div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head"><label class="ctrl-label" for="mass">Masa de la esfera</label><output class="ctrl-value" id="mass-out">120 g</output></div>
+            <input class="range-input" id="mass" type="range" min="60" max="240" value="120" step="20">
+            <div class="preset-row"><button class="preset-btn mass-preset" data-value="60">60 g</button><button class="preset-btn mass-preset active" data-value="120">120 g</button><button class="preset-btn mass-preset" data-value="240">240 g</button></div>
+          </div>
+
+          <button id="vectors" class="toggle-btn" type="button" aria-pressed="true">→ Vectores activados</button>
+          <p id="status" class="status" role="status">Gira cuatro veces la manivela frontal para cargar el mecanismo.</p>
         </div>
-        <div class="telemetry">
-          <div><span>Esfera</span><strong id="ball-speed">0.00 m/s →</strong></div>
-          <div><span>Carrito</span><strong id="cart-speed">← 0.00 m/s</strong></div>
-          <div><span>Par de fuerzas</span><strong id="pair-force">± 12 N</strong></div>
+
+        <div class="mode-panel" id="panel-parts" role="tabpanel" hidden>
+          <div id="parts" class="parts-grid">
+            <button class="part-pill" data-part="cart">Carrito móvil</button>
+            <button class="part-pill" data-part="launcher">Tubo y esfera</button>
+            <button class="part-pill" data-part="track">Riel horizontal</button>
+            <button class="part-pill" data-part="targets">Canastillas</button>
+            <button class="part-pill full-span" data-part="crank">Manivela frontal</button>
+          </div>
+          <div class="inspector-box">
+            <span class="insp-tag">INSPECTOR DE PIEZAS</span>
+            <h2 id="part-name">Ensamble completo</h2>
+            <p id="part-description">Selecciona una pieza para identificarla en el modelo y conocer su función.</p>
+          </div>
         </div>
-        <p id="status" class="status" role="status">Gira cuatro veces la manivela frontal para cargar el mecanismo.</p>
-        <label class="vectors"><input id="vectors" type="checkbox" checked> Mostrar vectores de fuerza</label>
       </aside>
     </section>
 
-    <section class="anatomy">
-      <div>
-        <p class="eyebrow">ANATOMÍA DEL EQUIPO</p>
-        <h2>La vitrina, pieza por pieza</h2>
-        <p>El modelo reproduce el gabinete amarillo, la manivela frontal, el riel, el carrito con tubo curvo, la esfera y las dos canastillas de la maqueta original.</p>
+    <section class="content-section" id="principio">
+      <div class="section-heading"><span class="section-kicker">01 · FUNDAMENTO FÍSICO Y MECANISMO</span><h2 class="section-title">Cómo funciona la acción y reacción</h2></div>
+      <div class="info-grid">
+        <article class="surface-card">
+          <h3>Fuerzas iguales sobre cuerpos distintos</h3>
+          <p>Al liberarse el mecanismo, el carrito empuja la esfera hacia la derecha. En ese mismo instante, la esfera empuja el carrito hacia la izquierda con una fuerza de igual magnitud.</p>
+          <div class="formula-block"><code>F⃗<sub>carrito→esfera</sub> = −F⃗<sub>esfera→carrito</sub></code><span>Tercera ley de Newton</span></div>
+          <p>Las fuerzas no se anulan porque actúan sobre objetos diferentes.</p>
+        </article>
+        <article class="surface-card">
+          <h3>¿Por qué la esfera va más rápido?</h3>
+          <p>La misma interacción produce aceleraciones distintas. La esfera tiene mucha menos masa que el carrito y, por ello, cambia más rápidamente su velocidad.</p>
+          <div class="formula-block"><code>a = F / m</code><span>Menor masa → mayor aceleración</span></div>
+          <div class="callout-box"><strong>Clave física:</strong> el momento total se conserva en el sistema ideal: <em>mₑvₑ + m꜀v꜀ = 0</em>.</div>
+        </article>
       </div>
-      <div id="parts" class="parts">
-        <button data-part="cart"><b>01</b><span>Carrito móvil</span></button>
-        <button data-part="launcher"><b>02</b><span>Lanzador y esfera</span></button>
-        <button data-part="track"><b>03</b><span>Riel horizontal</span></button>
-        <button data-part="targets"><b>04</b><span>Canastillas</span></button>
-        <button data-part="crank"><b>05</b><span>Manivela de rearme</span></button>
-      </div>
-      <div class="part-copy"><p id="part-name">Selecciona una pieza</p><p id="part-description">Pulsa una de las partes para localizarla en el modelo y conocer su función.</p></div>
     </section>
 
-    <section class="explanation">
-      <p class="eyebrow">LO IMPORTANTE</p>
-      <h2>Iguales no significa que se muevan igual</h2>
-      <div class="three-cols">
-        <article><b>01 · Acción</b><p>El mecanismo ejerce una fuerza sobre la esfera y la acelera hacia la derecha.</p></article>
-        <article><b>02 · Reacción</b><p>La esfera ejerce simultáneamente la misma fuerza sobre el carrito, hacia la izquierda.</p></article>
-        <article><b>03 · Masas distintas</b><p>Como el carrito tiene más masa, su aceleración es menor: <em>a = F/m</em>.</p></article>
+    <section class="content-section" id="vitrina">
+      <div class="section-heading"><span class="section-kicker">02 · REGISTRO DE SALA</span><h2 class="section-title">La vitrina real del museo</h2></div>
+      <div class="vitrina-grid">
+        <div class="surface-card photo-card">
+          <div class="photo-frame"><img src="./public/images/maqueta.svg" alt="Representación del aparato real de acción y reacción"></div>
+          <p class="photo-caption">Gabinete amarillo, riel horizontal, carrito con tubo rojo, canastillas y manivela frontal de rearme.</p>
+        </div>
+        <aside class="surface-card plaque-card">
+          <span class="plaque-tag">CÉDULA INFORMATIVA DE SALA</span>
+          <blockquote>«Cuando un objeto ejerce una fuerza sobre otro, este reacciona con una fuerza igual y en sentido contrario.»</blockquote>
+          <p>Gira la manivela, carga el mecanismo y compara el desplazamiento de la esfera con el retroceso del carrito.</p>
+          <a href="../objeto/?id=accion-reaccion" class="act-btn primary plaque-cta">Preguntar al Curador IA ↗</a>
+        </aside>
       </div>
-      <a class="curator" href="../objeto/?id=accion-reaccion"><span>¿Tienes otra pregunta?</span><strong>Conversar con el curador virtual →</strong></a>
     </section>
+
+    <footer class="exhibit-footer">
+      <div><strong>Museo Itinerante de Física · CPU UNSM</strong><span>EXP. 09 · Acción y Reacción</span></div>
+      <div class="footer-links"><a href="../">← Museo</a><a href="../objeto/?id=accion-reaccion">Chat IA</a><a href="#top">Subir ↑</a></div>
+    </footer>
   </main>
-  <footer>Universidad Nacional de San Martín · Museo de Física Experimental</footer>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
