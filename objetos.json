@@ -90,30 +90,51 @@
         ]
       }
     },
+       
     {
-      "id": "mundo-electricidad",
-      "codigo": "EXP. 04",
-      "nombre": "El Mundo de la Electricidad",
+      "id": "van-de-graaff",
+      "codigo": "EXP. 12 · MOD-ELE-01",
+      "nombre": "Máquina de Van de Graaff",
       "sala": "Electricidad",
       "salaId": "electricidad",
-      "estado": "en-montaje",
-      "ruta_simulador": null,
-      "imagen": null,
-      "formula": "V = I · R  ·  P = V · I",
-      "firma": "ANN",
-      "descripcion": "Módulo demostrativo de generación, conducción y transformación de la corriente eléctrica a través de circuitos interactivos y materiales conductores.",
+      "estado": "activa",
+     "ruta_simulador": "./van-de-graaff/dist/",
+      "imagen": "./assets/img/van-de-graaff/vista-objeto.jpg",
+      "imagenes": [
+        { "src": "./assets/img/van-de-graaff/vista-objeto.jpg", "caption": "Vista frontal en vitrina" },
+        { "src": "./assets/img/van-de-graaff/Descripcion_cartel.jpg", "caption": "Cartel oficial en sala" }
+      ],
+      "formula": "V = (1 / 4πε₀) · (Q / R)  ·  V_max ≈ E_aire · R",
+      "firma": "Abner E. Neyra H.",
+      "alias": ["van de graaff", "generador electrostatico", "la bola metalica", "la maquina que eriza el cabello", "chispa"],
+      "descripcion": "Generador electrostático de banda que produce altas tensiones con baja intensidad de corriente, utilizado históricamente en física nuclear.",
       "contexto_ia": {
-        "resumen_sencillo": "Muestra cómo viaja la electricidad a través de distintos materiales y circuitos, y cómo esa energía se convierte en luz, calor o movimiento en nuestra vida diaria.",
-        "funcionamiento": "Una fuente de diferencia de potencial impulsa electrones a través de trayectorias cerradas (circuitos). Al cambiar entre materiales conductores y aislantes o entre configuraciones en serie y paralelo, varía la corriente total y el brillo o potencia entregada a cada carga.",
-        "partes": "Fuente de alimentación controlada, interruptores, panel de circuitos en serie y paralelo, muestras de materiales conductores y aislantes, lámparas indicadoras e instrumentos de medición (voltímetro y amperímetro).",
-        "formulas": "Ley de Ohm: V = I · R. Potencia eléctrica: P = V · I = I²·R. Resistencia en serie: R_eq = R₁ + R₂. En paralelo: 1/R_eq = 1/R₁ + 1/R₂.",
-        "historia": "Reúne los principios descubiertos entre los siglos XVIII y XIX por Alessandro Volta, Georg Simon Ohm y Michael Faraday, base de toda la red eléctrica moderna.",
-        "experimento": "Prueba cerrar distintos circuitos y compara qué ocurre con la intensidad luminosa al conectar lámparas en serie frente a conectarlas en paralelo.",
-        "curiosidades": "En casa todos los tomacorrientes están conectados en paralelo para que al apagar un foco o desconectar un equipo los demás sigan funcionando con el mismo voltaje.",
+        "resumen_sencillo": "Es una máquina que junta electricidad estática, la misma que a veces sentimos al tocar una puerta. Usa una correa para llevar las cargas eléctricas hasta una bola metálica grande.",
+        "niveles": {
+          "simple": "La correa es una cinta transportadora de electricidad: lleva las cargas hasta la bola. Cuando tu cabello tiene la misma carga, cada pelito se aleja de los demás, como imanes que se empujan.",
+          "estandar": "Al rozarse con el rodillo, la correa de caucho se carga y la sube hasta la esfera. La carga se acumula en su superficie exterior y genera una tensión muy alta, aunque con muy poca energía.",
+          "tecnico": "Generador electrostático de banda: la carga triboeléctrica se transfiere por descarga corona a la esfera, donde se distribuye en la superficie exterior (V = kQ/R), limitado por la rigidez dieléctrica del aire (~3 MV/m)."
+        },
+        "puente_conceptual": "El cartel explica la construcción (esfera, columna, correa), pero no dice cómo se carga la correa por fricción ni por qué la carga se queda afuera. El chatbot debe explicar el efecto triboeléctrico y la jaula de Faraday.",
+        "cartel_oficial": "Máquina electrostática utilizada en física nuclear para producir altas tensiones con baja intensidad de corriente. Es un terminal de alta tensión compuesto por una esfera metálica hueca, montada en la parte superior de una columna aislante. En su interior tiene una correa continua de material dieléctrico como el caucho. Ésta se mueve por la acción de poleas, una situada en la base de la columna y otra situada en el interior de ésta. La correa transporta cargas eléctricas y las transporta hasta la esfera.",
+        "funcionamiento": "1. El motor hace girar la polea inferior. 2. La correa de caucho se frota y se carga. 3. La correa sube la carga por la columna aislante. 4. Un peine metálico dentro de la esfera recoge la carga. 5. La carga pasa a la superficie exterior de la esfera. 6. Cuando el campo eléctrico es muy alto, salta una chispa al aire.",
+        "partes": "Esfera metálica hueca (cúpula plateada), columna con correa de caucho, dos tubos de soporte, poleas, motor eléctrico y plataforma con huellas.",
+        "formulas": "V = (1 / 4πε₀) · (Q / R) \nV_max ≈ E_aire · R \nDonde V es tensión, Q es carga, R es radio y E_aire es la rigidez dieléctrica del aire (~3 MV/m).",
+        "historia": "Ideada por Robert J. Van de Graaff en 1929. En 1931 presentó un modelo de 1.5 millones de voltios para acelerar partículas y estudiar el núcleo atómico.",
+        "experimento": "Observar cómo se eriza el cabello al tocar la esfera, cómo saltan chispas y cómo se atraen objetos livianos. Nota: En días húmedos el efecto es menor.",
+        "restricciones": "Uso exclusivo bajo supervisión. Personas con marcapasos no deben acercarse. Dejar celulares y tarjetas magnéticas lejos. No tocar con manos mojadas.",
+        "curiosidades": "Aunque tiene miles de voltios, la corriente es de microamperios y la energía es muy baja. ¡Es como un rayo en miniatura pero inofensivo si se siguen las reglas!",
+        "faq": [
+          { "q": "¿Es peligroso? ¿Me puede electrocutar?", "a": "La tensión es alta, pero la corriente y la energía son muy bajas, por lo que normalmente solo se siente un chispazo breve. Aun así, hay que seguir las indicaciones del guía; las personas con marcapasos no deben acercarse." },
+          { "q": "¿Por qué se eriza el cabello?", "a": "Al tocar la esfera, el cabello se carga con el mismo signo en cada pelo. Las cargas iguales se repelen, y por eso los cabellos se separan y se levantan." },
+          { "q": "¿Por qué salta una chispa?", "a": "Cuando la carga acumulada es tan grande que el aire ya no la aísla, la carga salta al objeto más cercano. Eso es la chispa, igual que un rayo en miniatura." },
+          { "q": "¿Puedo abrir la vitrina?", "a": "No, la máquina es operada por el guía por razones de seguridad y conservación del equipo." }
+        ],
         "preguntas_sugeridas": [
-          "¿Cuál es la diferencia entre serie y paralelo?",
-          "¿Qué dice la Ley de Ohm?",
-          "¿Qué materiales conducen mejor la electricidad?"
+          "¿Cómo funciona esta máquina?",
+          "¿Por qué se me eriza el cabello?",
+          "¿Cuáles son las reglas de seguridad?",
+          "Explícamelo como a un niño"
         ]
       }
     },
