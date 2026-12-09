@@ -17,19 +17,26 @@ import { CHATBOT_CONFIG } from './chatbot-config.js';
 const STOPWORDS = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'al', 'a', 'en', 'con', 'por',
   'para', 'que', 'es', 'son', 'se', 'su', 'sus', 'como', 'mas', 'pero', 'si', 'no', 'o', 'y', 'e',
-  'este', 'esta', 'esto', 'estos', 'estas', 'ese', 'esa', 'eso', 'que', 'cual', 'cuales', 'quien',
-  'donde', 'cuando', 'muy', 'ya', 'hay', 'ser', 'tiene', 'tienen', 'hace', 'hacen', 'puede', 'pueden',
-  'sobre', 'entre', 'desde', 'hasta', 'hacia', 'sin', 'me', 'te', 'le', 'nos', 'mi', 'tu', 'lo', 'les'
+  'este', 'esta', 'esto', 'estos', 'estas', 'ese', 'esa', 'eso', 'cual', 'cuales', 'quien', 'quienes',
+  'donde', 'cuando', 'cuanto', 'cuanta', 'cuantos', 'cuantas', 'muy', 'ya', 'hay', 'ser', 'estar',
+  'estan', 'estoy', 'tiene', 'tienen', 'hace', 'hacen', 'puede', 'pueden', 'puedo', 'puedes',
+  'sobre', 'entre', 'desde', 'hasta', 'hacia', 'sin', 'me', 'te', 'le', 'nos', 'mi', 'tu', 'lo', 'les',
+  'algo', 'todo', 'toda', 'todos', 'todas', 'nada', 'aqui', 'alli', 'ahora', 'hoy', 'dime', 'quiero',
+  'saber', 'cuenta', 'cuentame', 'tambien', 'solo', 'porque', 'sino', 'cosa', 'cosas', 'mucho', 'poco'
 ]);
 
 const SECTION_LABELS = {
   resumen_sencillo: 'Explicación sencilla',
+  puente_conceptual: 'Conexión cartel y maqueta',
+  cartel_oficial: 'Texto del cartel oficial',
   funcionamiento: 'Funcionamiento físico',
   partes: 'Componentes y piezas',
+  discos: 'Discos ópticos y efectos',
   formulas: 'Fórmulas y leyes',
   historia: 'Historia científica',
-  experimento: 'Qué observar / Experimento',
-  curiosidades: 'Dato curioso',
+  experimento: 'Qué observar en vitrina',
+  restricciones: 'Reglas de seguridad y rigor',
+  curiosidades: 'Dato curioso y vida diaria',
   invertir_corriente: 'Inversión de la corriente',
   distancia_alambre: 'Efecto de la distancia',
   apagar_corriente: 'Circuito abierto',
@@ -102,26 +109,44 @@ export function buildSystemPrompt({ mode, object, allObjects, museo }) {
 
   if (mode === 'object' && object) {
     const ctx = object.contexto_ia || {};
-    const ctxText = typeof ctx === 'string'
-      ? ctx
-      : Object.entries(ctx)
-          .filter(([k]) => k !== 'preguntas_sugeridas')
-          .map(([k, v]) => `- ${SECTION_LABELS[k] || k}: ${v}`)
-          .join('\n');
+    let ctxText = '';
+    if (typeof ctx === 'string') {
+      ctxText = ctx;
+    } else {
+      const lines = [];
+      for (const [k, v] of Object.entries(ctx)) {
+        if (!v || k === 'preguntas_sugeridas' || k === 'faq' || k === 'niveles') continue;
+        if (typeof v === 'string') {
+          lines.push(`- ${SECTION_LABELS[k] || k}: ${v}`);
+        }
+      }
+      if (ctx.niveles && typeof ctx.niveles === 'object') {
+        lines.push(`- Tono sugerido (Simple): ${ctx.niveles.simple || ''}`);
+        lines.push(`- Tono sugerido (Guía): ${ctx.niveles.estandar || ''}`);
+        lines.push(`- Tono sugerido (Técnico): ${ctx.niveles.tecnico || ''}`);
+      }
+      if (Array.isArray(ctx.faq) && ctx.faq.length) {
+        lines.push(`--- PREGUNTAS FRECUENTES VERIFICADAS ---`);
+        for (const item of ctx.faq) {
+          if (item?.q && item?.a) lines.push(`P: ${item.q}\nR: ${item.a}`);
+        }
+      }
+      ctxText = lines.filter(Boolean).join('\n');
+    }
 
     return [
-      `Eres el Curador Virtual con IA del ${museoNombre} (${sede}).`,
-      `El visitante acaba de escanear el código QR frente a la maqueta "${object.nombre}" (${object.codigo || object.id}, Sala: ${object.sala}).`,
+      `Eres el Curador Virtual del ${museoNombre} (${sede}). Hablas como un guía humano cercano, entusiasta y claro parado junto al visitante.`,
+      `El visitante está frente a la maqueta "${object.nombre}" (${object.codigo || object.id}, Sala: ${object.sala}).`,
       `Descripción general: ${object.descripcion}`,
       object.formula ? `Fórmula clave: ${object.formula}` : '',
-      `--- CONTEXTO OFICIAL INYECTADO (contexto_ia) ---`,
+      `--- INFORMACIÓN VERIFICADA DE LA MAQUETA ---`,
       ctxText,
-      `--- REGLAS ---`,
-      `1. Responde enfocado en "${object.nombre}" usando prioritariamente el contexto oficial.`,
-      `2. Adapta el nivel de lenguaje si el visitante pide una explicación sencilla o técnica.`,
-      `3. Si el visitante pregunta por otra maqueta del museo o pide comparaciones, puedes cruzar información del catálogo general.`,
-      `4. Interpreta «este proyecto» o «esta maqueta» como la exhibición actual y responde con una explicación breve. En las preguntas de seguimiento, usa el contexto de la conversación.`,
-      `5. Si pregunta temas ajenos al museo o la física, redirige cordialmente hacia la exhibición.`
+      `--- CÓMO DEBES CONVERSAR ---`,
+      `1. Responde de forma natural y conversacional, directo a lo que preguntó el visitante, sin repetir títulos rígidos como "Funcionamiento:" o "Dato curioso:".`,
+      `2. Usa prioritariamente los hechos verificados de arriba; si existe una restricción (por ejemplo, vitrina cerrada o conservación de energía), respétala siempre.`,
+      `3. Si el visitante cambia de nivel (Simple, Guía o Técnico), adapta tu vocabulario y analogías en consecuencia.`,
+      `4. Interpreta «este proyecto» o «esta maqueta» como la exhibición actual y usa el contexto de la conversación en preguntas de seguimiento.`,
+      `5. Si pregunta por otra maqueta del museo o pide comparar, apóyate en el catálogo general. Si pregunta algo ajeno al museo o a la ciencia, redirígelo con amabilidad hacia la exhibición.`
     ].filter(Boolean).join('\n');
   }
 
@@ -130,37 +155,38 @@ export function buildSystemPrompt({ mode, object, allObjects, museo }) {
     .join('\n');
 
   return [
-    `Eres el Guía General con IA del ${museoNombre} (${sede}).`,
-    `Tu función es orientar a visitantes sobre las salas temáticas y responder consultas sobre cualquiera de las ${(allObjects || []).length} maquetas del museo:`,
+    `Eres el Guía General del ${museoNombre} (${sede}). Conversas con cercanía, claridad y entusiasmo, como un mediador científico presencial.`,
+    `Orientas a los visitantes sobre las salas temáticas y las ${(allObjects || []).length} maquetas del museo:`,
     listado,
-    `--- REGLAS ---`,
-    `1. Identifica a qué maqueta o sala se refiere la consulta y responde con claridad científica.`,
-    `2. Sugiere recorridos entre salas (Mecánica, Termodinámica, Electricidad y Electromagnetismo).`,
-    `3. Mantén el enfoque exclusivamente en la divulgación científica y el museo.`
+    `--- CÓMO DEBES CONVERSAR ---`,
+    `1. Habla natural, sin encabezados robóticos, respondiendo directo a la pregunta del visitante.`,
+    `2. Identifica a qué maqueta o sala se refiere (incluso si usa nombres cotidianos como "la máquina de la manivela" o "el disco de colores").`,
+    `3. Sugiere recorridos entre salas (Mecánica, Termodinámica, Electricidad y Electromagnetismo) y mantén el enfoque en la ciencia y el museo.`
   ].join('\n');
 }
 
 /**
- * Índice TF-IDF ligero sobre todos los bloques de contexto_ia para recuperación RAG en cliente.
+ * Índice TF-IDF ligero sobre todos los bloques de contexto_ia y FAQs para recuperación RAG en cliente.
  */
 class LocalRagEngine {
   constructor(allObjects) {
     this.objects = allObjects || [];
     this.chunks = [];
+    this.faqIndex = [];
     this.df = new Map();
 
     for (const obj of this.objects) {
       const ctx = obj.contexto_ia || {};
+      const aliasText = Array.isArray(obj.alias) ? obj.alias.join(' ') : '';
       const entries = typeof ctx === 'string'
         ? [['funcionamiento', ctx]]
-        : Object.entries(ctx).filter(([k]) => k !== 'preguntas_sugeridas');
+        : Object.entries(ctx).filter(([k, v]) => typeof v === 'string' && k !== 'preguntas_sugeridas');
 
-      // También indexar la descripción principal
       entries.unshift(['descripcion', obj.descripcion]);
 
       for (const [field, text] of entries) {
         if (!text) continue;
-        const fullText = `${obj.nombre} ${obj.sala} ${text}`;
+        const fullText = `${obj.nombre} ${obj.sala} ${aliasText} ${text}`;
         const tokens = tokenize(fullText);
         const tf = new Map();
         for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
@@ -176,16 +202,36 @@ class LocalRagEngine {
           len: Math.max(1, tokens.length)
         });
       }
+
+      if (Array.isArray(ctx.faq)) {
+        for (const item of ctx.faq) {
+          if (!item?.q || !item?.a) continue;
+          const qTokens = tokenize(`${item.q} ${aliasText}`);
+          const aTokens = tokenize(item.a);
+          const qSet = new Set(qTokens);
+          const aSet = new Set(aTokens);
+          this.faqIndex.push({
+            objectId: obj.id,
+            objectName: obj.nombre,
+            q: item.q,
+            a: item.a,
+            qSet,
+            aSet
+          });
+        }
+      }
     }
   }
 
   scoreChunk(queryTokens, chunk, focusObjectId) {
-    if (!queryTokens.length) return 0;
+    if (!queryTokens.length) return { score: 0, hits: 0 };
     const N = Math.max(1, this.chunks.length);
     let score = 0;
+    let hits = 0;
     for (const qt of queryTokens) {
       const freq = chunk.tf.get(qt) || 0;
       if (freq > 0) {
+        hits += 1;
         const idf = Math.log(1 + N / (1 + (this.df.get(qt) || 1)));
         score += (freq / Math.sqrt(chunk.len)) * idf;
       }
@@ -193,12 +239,43 @@ class LocalRagEngine {
     if (focusObjectId && chunk.objectId === focusObjectId) {
       score *= 1.55;
     }
-    return score;
+    return { score, hits };
+  }
+
+  matchFaq(queryTokens, focusObjectId) {
+    if (!queryTokens.length || !this.faqIndex.length) return null;
+    let best = null;
+    let bestScore = 0;
+
+    for (const item of this.faqIndex) {
+      if (focusObjectId && item.objectId !== focusObjectId) continue;
+      let qHits = 0;
+      let aHits = 0;
+      for (const qt of queryTokens) {
+        if (item.qSet.has(qt)) qHits += 1;
+        else if (item.aSet.has(qt)) aHits += 0.35;
+      }
+      if (qHits === 0) continue;
+      const recall = (qHits + aHits) / Math.max(1, queryTokens.length);
+      const precision = qHits / Math.max(1, item.qSet.size);
+      const score = recall * 0.65 + precision * 0.35 + (qHits >= 2 ? 0.15 : 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = item;
+      }
+    }
+    return bestScore >= 0.42 ? best : null;
   }
 
   findMentionedObjects(query) {
     const nq = normalizeText(query);
     return this.objects.filter((obj) => {
+      if (Array.isArray(obj.alias) && obj.alias.some((al) => {
+        const nal = normalizeText(al);
+        return nal.length >= 4 && nq.includes(nal);
+      })) {
+        return true;
+      }
       const words = normalizeText(obj.nombre)
         .split(' ')
         .filter((w) => w.length > 3 && !['maquina', 'mundo', 'cuerpos', 'potencia', 'electrico'].includes(w));
@@ -210,18 +287,29 @@ class LocalRagEngine {
     const nq = normalizeText(query);
     const mentioned = this.findMentionedObjects(query);
     const targetObj = mentioned.length === 1 ? mentioned[0] : (mode === 'object' ? object : mentioned[0] || null);
+    const qTokens = tokenize(query);
 
-    // 1. Saludos cortos
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal)\b/.test(nq) && nq.split(' ').length <= 4) {
+    // 1. Saludos cortos y cortesía
+    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos)\b/.test(nq) && nq.split(' ').length <= 5) {
       if (mode === 'object' && object) {
         return {
-          reply: `¡Hola! Estás frente a **${object.nombre}** (${object.sala}). Pregúntame cómo funciona, qué piezas tiene, cuál es su fórmula o pídeme que te lo explique de forma sencilla.`,
+          reply: `¡Hola! Qué gusto acompañarte frente a **${object.nombre}**. Cuéntame qué te llama la atención de la vitrina: puedo explicarte cómo funciona, para qué sirve cada pieza o contarte algún dato curioso.`,
           source: object.nombre
         };
       }
       return {
-        reply: `¡Bienvenido al Museo Itinerante de Física (CPU — UNSM)! Tenemos **${this.objects.length} maquetas** en 3 salas (Mecánica, Termodinámica y Electricidad). ¿Sobre cuál deseas preguntar?`,
+        reply: `¡Hola! Bienvenido al Museo Itinerante de Física (CPU — UNSM). Tenemos **${this.objects.length} maquetas** entre Mecánica, Termodinámica y Electricidad. ¿Sobre cuál te gustaría conversar?`,
         source: 'Guía General del Museo'
+      };
+    }
+
+    if (/^(gracias|muchas gracias|genial|chevere|entendido|ok|vale|perfecto|excelente|listo)\b/.test(nq) && nq.split(' ').length <= 5) {
+      const extra = mode === 'object' && object
+        ? ` Si te surge otra duda sobre **${object.nombre}** o cualquiera de sus piezas, aquí sigo.`
+        : ' Si quieres explorar otra maqueta del museo, solo pregúntame.';
+      return {
+        reply: `¡Con mucho gusto!${extra}`,
+        source: targetObj?.nombre || 'Guía del Museo'
       };
     }
 
@@ -231,7 +319,7 @@ class LocalRagEngine {
       const fa = a.contexto_ia?.resumen_sencillo || a.descripcion;
       const fb = b.contexto_ia?.resumen_sencillo || b.descripcion;
       return {
-        reply: `Comparación directa en el Museo:\n\n• **${a.nombre}** (${a.sala} · \`${a.formula || ''}\`): ${fa}\n\n• **${b.nombre}** (${b.sala} · \`${b.formula || ''}\`): ${fb}`,
+        reply: `Buena comparación. Mira en qué se diferencian:\n\n• **${a.nombre}** (${a.sala}): ${fa}\n\n• **${b.nombre}** (${b.sala}): ${fb}`,
         source: `${a.nombre} + ${b.nombre}`
       };
     }
@@ -245,7 +333,7 @@ class LocalRagEngine {
       }
       const lines = Object.entries(grouped).map(([s, list]) => `• **${s}:** ${list.join(', ')}`).join('\n');
       return {
-        reply: `El Museo Itinerante reúne **${this.objects.length} maquetas experimentales**:\n\n${lines}\n\nPuedes preguntarme por cualquiera de ellas.`,
+        reply: `En el museo tenemos **${this.objects.length} maquetas experimentales**:\n\n${lines}\n\n¿Por cuál te gustaría empezar?`,
         source: 'Catálogo General'
       };
     }
@@ -254,12 +342,42 @@ class LocalRagEngine {
       || /^(?:cual es la )?(?:ubicacion|direccion)$/.test(nq);
     if (asksLocation) {
       return {
-        reply: `El **Museo Itinerante de Ciencia y Tecnología** (convenio **UNSM – CONCYTEC**) se encuentra en el **Complejo Universitario CPU de la Universidad Nacional de San Martín**, en **Jr. Orellana N.° 575, Tarapoto, San Martín**.`,
-        source: 'Información de Sede CPU — UNSM'
+        reply: `Estamos en el **Complejo Universitario CPU de la Universidad Nacional de San Martín**, en **Jr. Orellana N.° 575, Tarapoto, San Martín** (convenio UNSM – CONCYTEC).`,
+        source: 'Sede CPU — UNSM'
       };
     }
 
-    // 4. Intenciones directas sobre un objeto específico (sencillo, fórmula, historia, piezas, experimento, curiosidad)
+    // 3.5 Consultas de programación / código (fuera de alcance directo, pero útil si pregunta por una maqueta)
+    if (/\b(python|javascript|java|c\+\+|html|css|codigo|programar|script|pagina web|react|arduino|app)\b/.test(nq)) {
+      if (targetObj) {
+        const eq = targetObj.formula ? ` Si quieres simular **${targetObj.nombre}** por tu cuenta, las ecuaciones clave son: \`${targetObj.formula}\`.` : '';
+        return {
+          reply: `Soy el guía del museo enfocado en la física de las vitrinas, así que no escribo código de programación.${eq} Si prefieres, te explico paso a paso el funcionamiento físico para que lo modeles fácilmente.`,
+          source: targetObj.nombre
+        };
+      }
+      return {
+        reply: `Soy el guía científico del Museo Itinerante (CPU — UNSM) y me especializo en explicar las maquetas físicas, no en escribir código. Si me dices qué experimento quieres modelar, te doy sus fórmulas y principios físicos.`,
+        source: 'Museo Itinerante'
+      };
+    }
+
+    // 4. Coincidencia directa con banco de FAQs validadas del objeto
+    if (targetObj) {
+      const faqHit = this.matchFaq(qTokens, targetObj.id);
+      if (faqHit) {
+        const ctx = targetObj.contexto_ia || {};
+        if (audienceLevel === 'simple' && /trata|funciona|que es/.test(nq) && ctx.niveles?.simple) {
+          return { reply: ctx.niveles.simple, source: targetObj.nombre };
+        }
+        if (audienceLevel === 'tecnico' && /trata|funciona|leyes|formul/.test(nq) && ctx.niveles?.tecnico) {
+          return { reply: `${faqHit.a}\n\n${ctx.niveles.tecnico}`, source: targetObj.nombre };
+        }
+        return { reply: faqHit.a, source: targetObj.nombre };
+      }
+    }
+
+    // 4.5 Atajos específicos de exhibición actual (simulador 3D, seguimiento, Experiencia de Oersted)
     if (targetObj && targetObj.contexto_ia && typeof targetObj.contexto_ia === 'object') {
       const ctx = targetObj.contexto_ia;
       const question = nq.replace(/^por favor | por favor$/g, '');
@@ -271,6 +389,9 @@ class LocalRagEngine {
           || /^(?:cuentame|explicamelo)$/.test(question);
 
         if (asksOverview) {
+          if (ctx.niveles?.[audienceLevel]) {
+            return { reply: ctx.niveles[audienceLevel], source: targetObj.nombre };
+          }
           const paragraphs = [ctx.resumen_sencillo || targetObj.descripcion];
           if (audienceLevel !== 'simple') paragraphs.push(ctx.historia, ctx.experimento);
           if (audienceLevel === 'tecnico') paragraphs.push(ctx.formulas);
@@ -309,70 +430,120 @@ class LocalRagEngine {
           if (match) return { reply: ctx[match[0]], source: targetObj.nombre };
         }
       }
+    }
 
-      if (/sencill|facil|nino|simple|resum|en pocas palabras/.test(nq)) {
+    // 5. Intenciones conversacionales sobre un objeto específico
+    if (targetObj && targetObj.contexto_ia && typeof targetObj.contexto_ia === 'object') {
+      const ctx = targetObj.contexto_ia;
+
+      if (/sencill|facil|nino|simple|resum|en pocas palabras|como para/.test(nq)) {
         return {
-          reply: `**${targetObj.nombre}:**\n${ctx.resumen_sencillo || targetObj.descripcion}`,
+          reply: ctx.niveles?.simple || ctx.resumen_sencillo || targetObj.descripcion,
           source: targetObj.nombre
         };
       }
-      if (/formul|ecuacion|matem|calcul|ley|leyes|cuantos volt|velocidad|aceleracion/.test(nq) && ctx.formulas) {
+      if (/abrir|tocar|sacar|manipular|puedo girar|vitrina cerrada/.test(nq) && ctx.experimento) {
         return {
-          reply: `**Fórmulas y leyes de ${targetObj.nombre}:**\n${ctx.formulas}`,
-          source: `${targetObj.nombre} · Fórmulas`
+          reply: ctx.experimento,
+          source: targetObj.nombre
         };
       }
-      if (/histori|invent|\bano\b|origen|quien (?:lo |la )?(?:descub|cre|constru|disen)|galileo|newton|crookes|faraday|thomson|wimshurst|heron/.test(nq) && ctx.historia) {
+      if (/cartel|arquimedes|punto de apoyo|que tiene que ver|relacion/.test(nq) && (ctx.puente_conceptual || ctx.cartel_oficial)) {
         return {
-          reply: `**Historia de ${targetObj.nombre}:**\n${ctx.historia}`,
-          source: `${targetObj.nombre} · Historia`
+          reply: ctx.puente_conceptual || ctx.cartel_oficial,
+          source: targetObj.nombre
         };
       }
-      if (/parte|pieza|component|hecho|material|vidrio|cristal|liquido|disco|bobina/.test(nq) && ctx.partes) {
+      if (/disco|espiral|ranura|color|newton|fenaquistiscopio|ilusion|optica/.test(nq) && ctx.discos) {
         return {
-          reply: `**Componentes de ${targetObj.nombre}:**\n${ctx.partes}`,
-          source: `${targetObj.nombre} · Componentes`
+          reply: ctx.discos,
+          source: targetObj.nombre
         };
       }
-      if (/experim|probar|observar|hacer (?:la prueba|la demostracion)|tocar|girar|mover/.test(nq) && ctx.experimento) {
+      if (/crea energia|energia infinita|movimiento perpetuo|perpetu/.test(nq) && (ctx.restricciones || ctx.curiosidades)) {
         return {
-          reply: `**Qué observar en ${targetObj.nombre}:**\n${ctx.experimento}`,
-          source: `${targetObj.nombre} · Experimento`
+          reply: ctx.curiosidades || ctx.restricciones,
+          source: targetObj.nombre
         };
       }
-      if (/curios|dato|perpetu|verdad|vacio|globo|cohete|hogar|casa/.test(nq) && ctx.curiosidades) {
+      if (/formul|ecuacion|matem|calcul|ley|leyes|cuantos volt|velocidad|aceleracion|torque|potencia/.test(nq) && ctx.formulas) {
         return {
-          reply: `**Dato curioso sobre ${targetObj.nombre}:**\n${ctx.curiosidades}`,
-          source: `${targetObj.nombre} · Curiosidad`
+          reply: audienceLevel === 'tecnico' && ctx.niveles?.tecnico
+            ? `${ctx.niveles.tecnico}\n\nEcuaciones clave: ${ctx.formulas}`
+            : `Las relaciones físicas detrás de **${targetObj.nombre}** son estas: ${ctx.formulas}`,
+          source: targetObj.nombre
         };
       }
-      if (/como funciona|funciona|por que|explica|sirve|que es|que demuestra/.test(nq) && ctx.funcionamiento) {
-        const explanation = audienceLevel === 'simple' && ctx.resumen_sencillo
-          ? ctx.resumen_sencillo
-          : ctx.funcionamiento;
-        const prefix = audienceLevel === 'tecnico' && ctx.formulas
-          ? `${explanation}\n\n**Base matemática:** ${ctx.formulas}`
-          : explanation;
+      if (/histori|invent|origen|quien (lo |la )?(invent|creo|descubr|hizo|disen)|galileo|newton|crookes|faraday|thomson|wimshurst|heron|plateau/.test(nq) && ctx.historia) {
         return {
-          reply: `**${targetObj.nombre}:**\n${prefix}`,
-          source: `${targetObj.nombre} · Funcionamiento`
+          reply: ctx.historia,
+          source: targetObj.nombre
         };
+      }
+      if (/parte|pieza|component|material|vidrio|cristal|liquido|bobina|manivela|polea|correa/.test(nq) && ctx.partes) {
+        return {
+          reply: `Si miras de cerca **${targetObj.nombre}**, verás estas piezas clave: ${ctx.partes}`,
+          source: targetObj.nombre
+        };
+      }
+      if (/experim|observar|probar/.test(nq) && ctx.experimento) {
+        return {
+          reply: ctx.experimento,
+          source: targetObj.nombre
+        };
+      }
+      if (/curios|dato|vacio|globo|cohete|vida diaria|bicicleta|grua/.test(nq) && ctx.curiosidades) {
+        return {
+          reply: ctx.curiosidades,
+          source: targetObj.nombre
+        };
+      }
+      if (/como funciona|funciona|explica|para que sirve|que es esta|que es esto|que demuestra|de que trata/.test(nq)) {
+        if (audienceLevel === 'simple' && (ctx.niveles?.simple || ctx.resumen_sencillo)) {
+          return { reply: ctx.niveles?.simple || ctx.resumen_sencillo, source: targetObj.nombre };
+        }
+        if (audienceLevel === 'tecnico' && ctx.niveles?.tecnico) {
+          return { reply: ctx.niveles.tecnico, source: targetObj.nombre };
+        }
+        if (ctx.niveles?.estandar && /que es|de que trata/.test(nq)) {
+          return { reply: ctx.niveles.estandar, source: targetObj.nombre };
+        }
+        if (ctx.funcionamiento) {
+          const reply = audienceLevel === 'tecnico' && ctx.formulas
+            ? `${ctx.funcionamiento}\n\nBase matemática: ${ctx.formulas}`
+            : ctx.funcionamiento;
+          return { reply, source: targetObj.nombre };
+        }
       }
     }
 
-    // 5. Recuperación RAG TF-IDF sobre todos los chunks
-    const qTokens = tokenize(query);
+    // 6. Recuperación RAG TF-IDF sobre todos los chunks (con filtro anti-falsos positivos)
     const focusId = targetObj ? targetObj.id : null;
+    const uniqueQ = [...new Set(qTokens)];
+    const minHits = uniqueQ.length >= 3 ? 2 : 1;
     const ranked = this.chunks
-      .map((c) => ({ chunk: c, score: this.scoreChunk(qTokens, c, focusId) }))
-      .filter((x) => x.score > 0.18)
+      .map((c) => {
+        const { score, hits } = this.scoreChunk(uniqueQ, c, focusId);
+        const coverage = hits / Math.max(1, uniqueQ.length);
+        return { chunk: c, score, hits, coverage };
+      })
+      .filter((x) => {
+        if (x.hits < minHits) return false;
+        if (x.score < 0.42) return false;
+        if (uniqueQ.length >= 2 && x.coverage < 0.34) return false;
+        // En vista de un objeto, no saltar a otra maqueta por una coincidencia débil si no la mencionó
+        if (mode === 'object' && object && mentioned.length === 0 && x.chunk.objectId !== object.id && x.hits < 2) {
+          return false;
+        }
+        return true;
+      })
       .sort((a, b) => b.score - a.score);
 
     if (ranked.length > 0) {
       const top = ranked[0].chunk;
-      const second = ranked.find((r) => r.chunk.objectId === top.objectId && r.chunk.field !== top.field && r.score > ranked[0].score * 0.45);
-      let reply = `**${top.objectName}** (${SECTION_LABELS[top.field] || top.sala}):\n${top.text}`;
-      if (second && audienceLevel !== 'simple') {
+      const second = ranked.find((r) => r.chunk.objectId === top.objectId && r.chunk.field !== top.field && r.score > ranked[0].score * 0.55);
+      let reply = top.text;
+      if (second && audienceLevel !== 'simple' && reply.length < 320) {
         reply += `\n\n${second.chunk.text}`;
       }
       return {
@@ -381,15 +552,15 @@ class LocalRagEngine {
       };
     }
 
-    // 6. Guardrail de dominio (evita responder cosas fuera del museo)
+    // 7. Guardrail de dominio amable
     if (mode === 'object' && object) {
       return {
-        reply: `Soy el Curador Virtual enfocado en **${object.nombre}** y las maquetas del Museo Itinerante (CPU — UNSM). Esa consulta parece estar fuera de mi guía, pero puedo explicarte cómo funciona **${object.nombre}**, sus piezas, su historia o sus fórmulas físicas.`,
+        reply: `Aquí soy tu guía para **${object.nombre}** y las maquetas del Museo Itinerante. Esa pregunta se sale un poco del recorrido, pero pregúntame con confianza cómo funciona este aparato, qué piezas tiene o qué fenómeno físico demuestra.`,
         source: object.nombre
       };
     }
     return {
-      reply: `Mi especialidad son las **${this.objects.length} maquetas del Museo Itinerante de Física (CPU — UNSM)**. Pregúntame por ejemplo sobre *El Plano Inclinado*, *El Pájaro Bebedor*, el *Inductor de Thomson* o el *Radiómetro de Crookes*.`,
+      reply: `Mi especialidad son las **${this.objects.length} maquetas del Museo Itinerante de Física (CPU — UNSM)**. Puedes preguntarme, por ejemplo, por *El Movimiento de los Cuerpos*, *El Plano Inclinado*, *El Pájaro Bebedor* o la *Máquina de Wimshurst*.`,
       source: 'Museo Itinerante'
     };
   }

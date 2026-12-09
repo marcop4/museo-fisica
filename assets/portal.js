@@ -80,7 +80,8 @@ function renderCatalog() {
     const ctxStr = typeof obj.contexto_ia === 'string'
       ? obj.contexto_ia
       : Object.values(obj.contexto_ia || {}).join(' ');
-    const hay = `${obj.nombre} ${obj.sala} ${obj.descripcion} ${obj.formula || ''} ${obj.firma || ''} ${ctxStr}`.toLowerCase();
+    const aliasStr = Array.isArray(obj.alias) ? obj.alias.join(' ') : '';
+    const hay = `${obj.nombre} ${obj.sala} ${obj.descripcion} ${obj.formula || ''} ${obj.firma || ''} ${aliasStr} ${ctxStr}`.toLowerCase();
     return hay.includes(q);
   });
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Validar sintaxis de objetos.json antes de compilar para evitar despliegues rotos
+node -e "JSON.parse(require('fs').readFileSync('objetos.json', 'utf8')); console.log('>>> objetos.json válido');"
+
 rm -rf _site
 mkdir -p _site
 
@@ -15,7 +18,7 @@ fi
 for dir in */; do
   name="${dir%/}"
   case "$name" in
-    assets|objeto|qr|scripts|netlify|functions|_site|.git|.github) continue ;;
+    assets|objeto|qr|scripts|netlify|functions|_site|.git|.github|plano-inclinado-v1) continue ;;
   esac
 
   if [ -f "$name/package.json" ]; then

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Simulador 3D interactivo y despiece anatómico de El Movimiento de los Cuerpos (MOD-MEC-01) — Museo Itinerante de Física Experimental (CPU — UNSM)." />
+  <meta name="theme-color" content="#0d0b0a" />
+  <title>El Movimiento de los Cuerpos · Simulador 3D · Museo de Física</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a34a' stroke-width='1.8'><circle cx='12' cy='15' r='6'/><circle cx='12' cy='5' r='2.5'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="../" class="topbar-link primary-back">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Museo</span>
+        </a>
+        <a href="../objeto/?id=movimiento-cuerpos" class="topbar-link">
+          <span>Ficha y Chat IA</span>
+        </a>
+      </div>
+      <span class="topbar-code">EXP. 05 · MOD-MEC-01</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="exhibit-hero">
+      <p class="hero-eyebrow">MECÁNICA CLÁSICA Y ÓPTICA · CPU — UNSM</p>
+      <h1 class="exhibit-title">El Movimiento de los Cuerpos</h1>
+      <p class="hero-sub">
+        Demostrador de transmisión por poleas (<em>i = 4.5×</em>), fenaquistiscopio rotatorio y Disco de Newton. Gira la manivela virtual y cambia entre los 7 discos de la vitrina.
+      </p>
+      <nav class="section-nav" aria-label="Secciones">
+        <a href="#simulador" class="section-nav-link active">Simulador 3D</a>
+        <a href="#principio" class="section-nav-link">Cómo funciona</a>
+        <a href="#vitrina" class="section-nav-link">Vitrina real</a>
+      </nav>
+    </section>
+
+    <section class="workbench-grid" id="simulador" aria-label="Simulador 3D interactivo">
+      <!-- Visor 3D enmarcado estilo Anatomy -->
+      <div class="stage-card">
+        <div class="stage-frame-head">
+          <span class="fig-badge">Fig. 05 · MOD-MEC-01</span>
+          <span class="regime-pill" id="lbl-regime">En reposo</span>
+        </div>
+
+        <div class="stage-viewport-wrap">
+          <div class="stage-viewport" id="three-stage" aria-label="Modelo 3D interactivo de El Movimiento de los Cuerpos">
+            <p class="webgl-fallback" id="webgl-fallback" hidden>
+              El simulador 3D requiere WebGL en este navegador. Puedes consultar el principio físico y las fotografías reales más abajo.
+            </p>
+          </div>
+
+          <div class="stage-overlay">
+            <span class="stage-hint">Arrastra para rotar · Clic en discos de la base para cambiar</span>
+            <div class="cam-controls" role="group" aria-label="Controles de cámara">
+              <button type="button" class="cam-btn" id="btn-cam-in" aria-label="Acercar">+</button>
+              <button type="button" class="cam-btn" id="btn-cam-out" aria-label="Alejar">−</button>
+              <button type="button" class="cam-btn cam-reset" id="btn-cam-reset">Centrar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetría acoplada al modelo físico puro -->
+        <div class="telemetry-strip" aria-label="Telemetría física en tiempo real">
+          <div class="tele-cell">
+            <span class="tele-k">Manivela (f₁)</span>
+            <span class="tele-v" id="lbl-f1">0.0 RPS</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">Disco (f₂ = 4.5·f₁)</span>
+            <span class="tele-v gold" id="lbl-f2">0.0 RPS</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">Velocidad Disco</span>
+            <span class="tele-v verdigris" id="lbl-rpm2">0 RPM</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">Torque τ₂ / τ₁</span>
+            <span class="tele-v force" id="lbl-torque">20.4%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de controles -->
+      <aside class="controls-card" aria-label="Controles del simulador">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" role="tab" aria-selected="true" id="tab-lab" data-mode="lab">
+            Laboratorio
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-teardown" data-mode="teardown">
+            Despiece 3D
+          </button>
+        </div>
+
+        <!-- PANEL 1: LABORATORIO -->
+        <div class="mode-panel" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
+          <div class="actions-bar">
+            <button type="button" class="act-btn primary" id="btn-toggle-spin" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 18 12 6 20 6 4"/></svg>
+              <span id="lbl-spin-btn">Girar manivela</span>
+            </button>
+            <button type="button" class="act-btn" id="btn-fusion-preset" title="Llevar al umbral de fusión retiniana (20 RPS)">
+              <span>Fusión 20 RPS</span>
+            </button>
+            <button type="button" class="act-btn" id="btn-stop" title="Detener giro">
+              <span>Frenar</span>
+            </button>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="speed-range">Velocidad de manivela</label>
+              <output id="speed-out" for="speed-range">0.0 RPS (0 RPM)</output>
+            </div>
+            <input id="speed-range" type="range" min="0" max="6" step="0.1" value="0" />
+            <div class="range-scale">
+              <span>Reposo</span>
+              <span>3.3 RPS → Fusión 15 RPS</span>
+              <span>6.0 RPS (27 RPS)</span>
+            </div>
+          </div>
+
+          <div class="fusion-meter" aria-label="Nivel de fusión retiniana">
+            <div class="control-row">
+              <span>Persistencia retiniana (15–24 RPS)</span>
+              <strong id="lbl-fusion-pct">0%</strong>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="fusion-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <span>Discos ópticos de la vitrina (7)</span>
+              <span class="mini-note">Clic para montar</span>
+            </div>
+            <div class="disc-grid" id="disc-selector" role="group" aria-label="Seleccionar disco óptico"></div>
+            <div class="disc-info-box" id="disc-info-box">
+              <div class="disc-info-title" id="disc-title">Disco Estroboscópico</div>
+              <div class="disc-info-phenom" id="disc-phenom">Persistencia retiniana y efecto estroboscópico</div>
+              <p class="disc-info-effect" id="disc-effect"></p>
+            </div>
+          </div>
+
+          <div class="energy-note">
+            <strong>Conservación de energía (P = τ · ω):</strong>
+            Al multiplicar la velocidad <code>4.5×</code> en la polea superior, el torque disponible se reduce proporcionalmente (<code>τ₂ = 0.204 · τ₁</code>). No crea energía extra.
+          </div>
+        </div>
+
+        <!-- PANEL 2: DESPIECE 3D -->
+        <div class="mode-panel" id="panel-teardown" role="tabpanel" aria-labelledby="tab-teardown" hidden>
+          <div class="control-block">
+            <div class="control-row">
+              <label for="explode-range">Separación de ensamblajes</label>
+              <output id="explode-out" for="explode-range">0% (Armado)</output>
+            </div>
+            <input id="explode-range" type="range" min="0" max="100" step="1" value="0" />
+            <div class="actions-bar two">
+              <button type="button" class="act-btn" id="btn-assemble">Armar</button>
+              <button type="button" class="act-btn primary" id="btn-explode">Desarmar</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <span>Inspector de piezas (8)</span>
+            </div>
+            <div class="parts-grid" id="parts-selector" role="group" aria-label="Inspeccionar piezas de la maqueta"></div>
+          </div>
+
+          <div class="inspector-box">
+            <span class="inspector-tag" id="part-tag">MOD-MEC-01</span>
+            <h3 class="inspector-title" id="part-name">Ensamble completo</h3>
+            <p class="inspector-desc" id="part-desc"></p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CÓMO FUNCIONA -->
+    <section class="chapter-section" id="principio">
+      <div class="chapter-head">
+        <p class="hero-eyebrow">PUENTE MECÁNICA ↔ ÓPTICA</p>
+        <h2>¿Cómo conecta el cartel de Arquímedes con los discos de colores?</h2>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Palanca rotativa (Manivela)</h3>
+          <p>Al aplicar una fuerza tangencial en la empuñadura generas un torque inicial <code>τ₁ = F · R_m</code> que vence la inercia de la rueda de madera.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Multiplicación por poleas</h3>
+          <p>La rueda motriz grande (<code>D₁ = 22.5 cm</code>) arrastra la correa y hace girar la polea superior pequeña (<code>D₂ = 5.0 cm</code>) <strong>4.5 veces más rápido</strong> sin motor eléctrico.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Conservación de energía</h3>
+          <p>Cumple <code>P = τ · ω</code>: el sistema nunca crea energía ni movimiento perpetuo; intercambia fuerza de giro (torque) por velocidad angular.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">04</span>
+          <h3>Persistencia retiniana</h3>
+          <p>Al superar <strong>15 a 24 revoluciones por segundo</strong>, la retina integra los estímulos: el Disco de Newton funde sus colores y las ranuras simulan movimiento continuo.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- VITRINA REAL -->
+    <section class="chapter-section" id="vitrina">
+      <div class="chapter-head">
+        <p class="hero-eyebrow">REGISTRO FOTOGRÁFICO · CPU UNSM</p>
+        <h2>La maqueta real en vitrina</h2>
+        <p class="chapter-note">
+          La vitrina física permanece cerrada por conservación para evitar que la correa se destense o se dañen los discos. Aquí puedes observar sus tres vistas reales.
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        <figure class="photo-card">
+          <a href="./images/vitrina-frontal.jpg" target="_blank" rel="noopener">
+            <img src="./images/vitrina-frontal.jpg" alt="Vista frontal de El Movimiento de los Cuerpos en vitrina" loading="lazy" />
+          </a>
+          <figcaption>Vista frontal: manivela con flecha azul, disco estroboscópico superior y discos en la base.</figcaption>
+        </figure>
+        <figure class="photo-card">
+          <a href="./images/vitrina-lateral.jpg" target="_blank" rel="noopener">
+            <img src="./images/vitrina-lateral.jpg" alt="Vista lateral del mecanismo de poleas y correa" loading="lazy" />
+          </a>
+          <figcaption>Vista lateral: eje horizontal, polea motriz de madera, correa y polea conducida superior.</figcaption>
+        </figure>
+        <figure class="photo-card">
+          <a href="./images/cartel.jpg" target="_blank" rel="noopener">
+            <img src="./images/cartel.jpg" alt="Cartel museográfico oficial El movimiento de los cuerpos" loading="lazy" />
+          </a>
+          <figcaption>Cartel oficial en sala: cita de Arquímedes y fundamento de las máquinas simples.</figcaption>
+        </figure>
+      </div>
+
+      <div class="bottom-cta">
+        <a href="../objeto/?id=movimiento-cuerpos" class="act-btn primary">Preguntar al Curador IA sobre esta maqueta →</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
