@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máquina de Van de Graaff · Simulador 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="exhibit-body">
+  
+  <!-- Barra superior fija -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../" class="topbar-link primary-back">← Museo</a>
+      <a href="../objeto/?id=van-de-graaff" class="topbar-link">Chat IA</a>
+    </div>
+    <div class="topbar-right">
+      <span style="color: var(--gold); font-family: monospace;">EXP. 12 · MOD-ELE-01</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Hero -->
+    <section class="exhibit-hero">
+      <p class="hero-eyebrow">ELECTRICIDAD · CPU — UNSM</p>
+      <h1 class="exhibit-title">Máquina de Van de Graaff</h1>
+      <nav class="section-nav">
+        <a class="section-nav-link active" data-target="simulador">Simulador 3D</a>
+        <a class="section-nav-link" data-target="como-funciona">Cómo funciona</a>
+        <a class="section-nav-link" data-target="vitrina">Vitrina real</a>
+      </nav>
+    </section>
+
+    <!-- PESTAÑA 1: SIMULADOR -->
+    <section id="simulador" class="content-section active">
+      <div class="workbench-grid">
+        
+        <!-- Visor 3D -->
+        <div class="stage-card">
+          <div class="stage-viewport">
+            <canvas id="three-canvas"></canvas>
+          </div>
+          <!-- Telemetría -->
+          <div class="telemetry-strip">
+            <div class="tele-mini">
+              <span class="tele-k">Voltaje</span>
+              <span class="tele-v gold" id="lbl-voltaje">0 kV</span>
+            </div>
+            <div class="tele-mini">
+              <span class="tele-k">Estado</span>
+              <span class="tele-v" id="lbl-estado">En reposo</span>
+            </div>
+            <div class="tele-mini">
+              <span class="tele-k">Arco</span>
+              <span class="tele-v" id="lbl-arco">Inactivo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de Control -->
+        <aside class="controls-card">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Acciones</label>
+            <div class="actions-bar">
+              <button type="button" class="btn btn-primary" id="btn-motor">Encender Motor</button>
+              <button type="button" class="btn" id="btn-chispa" disabled>Forzar Chispa ⚡</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">Velocidad del Motor</label>
+            <input type="range" class="range-input" id="slider-velocidad" min="0" max="100" value="50" />
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: CÓMO FUNCIONA -->
+    <section id="como-funciona" class="content-section">
+      <div class="text-block">
+        <h2>Principio de Funcionamiento</h2>
+        <p>La máquina de Van de Graaff es un generador electrostático que utiliza una correa móvil para transportar carga eléctrica hacia una esfera metálica hueca.</p>
+        <p><strong>1. Carga por fricción:</strong> En la base, una correa de caucho se frota contra un rodillo, adquiriendo carga eléctrica (efecto triboeléctrico).</p>
+        <p><strong>2. Transporte:</strong> El motor eléctrico hace girar la correa, que sube la carga a través de la columna aislante.</p>
+        <p><strong>3. Acumulación:</strong> Un peine metálico en el interior de la esfera recoge la carga y la transfiere a la superficie exterior. Por el efecto de jaula de Faraday, la carga se distribuye en el exterior.</p>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: VITRINA REAL -->
+    <section id="vitrina" class="content-section">
+      <div class="gallery-grid">
+        <figure class="gallery-item">
+          <!-- Usamos rutas absolutas desde la carpeta public -->
+          <img src="/images/vista-objeto.jpg" alt="Vista frontal de la máquina" />
+          <figcaption>Vista general: cúpula metálica, columna y base azul con huellas.</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="/images/Descripcion_cartel.jpg" alt="Cartel informativo" />
+          <figcaption>Cartel oficial de la exhibición en sala.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
