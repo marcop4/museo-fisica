@@ -39,7 +39,7 @@
             <p class="webgl-fallback" id="fallback" hidden>El modelo 3D requiere WebGL. Puedes consultar la física más abajo.</p>
           </div>
           <div class="stage-overlay">
-            <span class="stage-hint">Arrastra para girar</span>
+            <span class="stage-hint" id="stage-hint">Arrastra para explorar · gira la manivela para cargar</span>
             <div class="cam-controls" aria-label="Controles de cámara">
               <button class="cam-btn" id="zoom-in" aria-label="Acercar">+</button>
               <button class="cam-btn" id="zoom-out" aria-label="Alejar">−</button>
@@ -71,7 +71,7 @@
           <div class="ctrl-group">
             <div class="ctrl-head"><span class="ctrl-label">Carga de la manivela</span><output class="ctrl-value" id="charge-out">0%</output></div>
             <progress id="charge" max="100" value="0"></progress>
-            <p class="ctrl-help">Gira cuatro cuartos de vuelta para tensar el mecanismo.</p>
+            <p class="ctrl-help">Arrastra la manivela del modelo una vuelta completa o usa el botón.</p>
           </div>
 
           <div class="ctrl-group">
@@ -129,7 +129,7 @@
       <div class="section-heading"><span class="section-kicker">02 · REGISTRO DE SALA</span><h2 class="section-title">La vitrina real del museo</h2></div>
       <div class="vitrina-grid">
         <div class="surface-card photo-card">
-          <div class="photo-frame"><img src="./public/images/maqueta.svg" alt="Representación del aparato real de acción y reacción"></div>
+          <div class="photo-frame"><img src="./images/maqueta.svg" alt="Representación del aparato real de acción y reacción"></div>
           <p class="photo-caption">Gabinete amarillo, riel horizontal, carrito con tubo rojo, canastillas y manivela frontal de rearme.</p>
         </div>
         <aside class="surface-card plaque-card">
