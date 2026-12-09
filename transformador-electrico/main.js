@@ -1784,25 +1784,28 @@ function showLoadingError(message) {
 }
 
 // ============================================================
-// ENTRY POINT
+// ENTRY POINT - wrapped in async init() to avoid top-level return
 // ============================================================
-let renderer;
-try {
-  const viewport = document.querySelector('#scene');
-  const { clientWidth, clientHeight } = viewport;
-  const aspect = clientWidth / clientHeight || 1;
+async function init() {
+  let renderer;
+  try {
+    const viewport = document.querySelector('#scene');
+    const { clientWidth, clientHeight } = viewport;
+    const aspect = clientWidth / clientHeight || 1;
 
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.setSize(viewport.clientWidth, viewport.clientHeight, false);
-} catch (err) {
-  console.error('Error inicializando Three.js:', err);
-  showLoadingError('Error al inicializar WebGL/Three.js: ' + err.message);
-}
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.setSize(viewport.clientWidth, viewport.clientHeight, false);
+  } catch (err) {
+    console.error('Error inicializando Three.js:', err);
+    showLoadingError('Error al inicializar WebGL/Three.js: ' + err.message);
+    return;
+  }
 
-if (renderer) {
+  if (!renderer) return;
+
   const viewport = document.querySelector('#scene');
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -1826,4 +1829,11 @@ if (renderer) {
       setTimeout(() => loadingEl.remove(), 500);
     }
   });
+}
+
+// Inicializar cuando el DOM esté listo
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
 }

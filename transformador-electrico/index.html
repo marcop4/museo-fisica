@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Simulador 3D interactivo del Transformador Eléctrico (MOD-ELE-07 / EXP. 07) — Museo Itinerante CPU UNSM. Demostración de inducción electromagnética, relación de transformación y flujo magnético a 60 Hz.">
+  <meta name="theme-color" content="#0c0b09" />
   <title>Transformador Eléctrico · Museo de Física (MOD-ELE-07 / EXP. 07)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a34a' stroke-width='1.8'><path d='M3 20h18L3 4v16z'/><circle cx='16' cy='7' r='2.5'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
@@ -34,15 +36,6 @@
     header p{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-left:auto}
   </style>
   <link rel="stylesheet" href="./style.css" />
-  <!-- Importmap para resolver Three.js sin depender de node_modules en tiempo de ejecución -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
-    }
-  }
-  </script>
 </head>
 <body>
   <div id="app-loading" role="status" aria-live="polite" aria-busy="true">
