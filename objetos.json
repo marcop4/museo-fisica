@@ -255,24 +255,43 @@
       "nombre": "Transformador Eléctrico",
       "sala": "Electromagnetismo",
       "salaId": "electricidad",
-      "estado": "en-montaje",
-      "ruta_simulador": null,
+      "estado": "activa",
+      "ruta_simulador": "./transformador-electrico/",
       "imagen": null,
-      "formula": "V₁ / V₂ = N₁ / N₂",
+      "formula": "a = Vₚ / Vₛ = N₁ / N₂ = Iₛ / Iₚ  ·  ε = -N · dΦ/dt",
       "firma": "Kevin Ayachi",
       "descripcion": "Núcleo ferromagnético laminado con devanados primario y secundario que demuestra cómo elevar o reducir el voltaje alterno sin partes móviles.",
       "contexto_ia": {
         "resumen_sencillo": "Es un aparato que cambia el voltaje de la corriente alterna usando magnetismo, sin piezas que se muevan. Es el mismo principio que hace funcionar los postes eléctricos y el cargador de tu celular.",
         "funcionamiento": "Cuando circula corriente alterna por la bobina primaria (N₁ espiras), genera un campo magnético variable que viaja a través del núcleo de hierro laminado. Por la ley de inducción de Faraday, ese flujo magnético cambiante induce un voltaje en la bobina secundaria (N₂ espiras) sin que exista contacto eléctrico directo entre ambos cables.",
         "partes": "Núcleo ferromagnético laminado de acero al silicio (para reducir pérdidas por corrientes de Foucault), devanado primario (N₁), devanado secundario (N₂) y bornes de conexión e instrumentación.",
-        "formulas": "Relación de transformación ideal: V₁ / V₂ = N₁ / N₂ = I₂ / I₁. Conservación de potencia ideal: P₁ = V₁·I₁ ≈ P₂ = V₂·I₂. Si N₂ > N₁ es elevador; si N₂ < N₁ es reductor.",
+        "formulas": "Relación de transformación ideal: a = Vₚ / Vₛ = N₁ / N₂ = Iₛ / Iₚ. Ley de Faraday: ε = -N · dΦ/dt. Conservación de potencia: Pₛ = η · Pₚ (η ≈ 0.95–0.99). Si N₂ > N₁ es elevador; si N₂ < N₁ es reductor. Solo funciona con corriente alterna.",
         "historia": "Basado en el descubrimiento de Michael Faraday (1831) y perfeccionado en la década de 1880 por ingenieros como Ottó Bláthy, Miksa Déri, Károly Zipernowsky y William Stanley, haciendo posible la transmisión eléctrica a larga distancia.",
         "experimento": "Compara el voltaje de entrada y salida al variar la relación de espiras y comprueba que el transformador solo induce voltaje con corriente alterna (variable), no con corriente continua constante.",
         "curiosidades": "Sin transformadores sería imposible traer electricidad desde centrales hidroeléctricas lejanas hasta Tarapoto sin perder casi toda la energía en calor en los cables.",
+        "niveles": {
+          "escolar": "Analogía visual: imagina que la bobina primaria «empuja» la electricidad a través del marco de metal hacia la secundaria sin tocarse, como si fueran dos engranajes magnéticos invisibles que suben o bajan el voltaje.",
+          "general": "Un transformador es un aparato estático que cambia el voltaje de la corriente alterna usando inducción electromagnética. Es el mismo principio que usan los postes eléctricos para bajar el voltaje de la red a tu casa, y el cargador de tu celular para reducir 220 V a 5 V.",
+          "tecnico": "Ley de Faraday: ε = -N·dΦ/dt. Relación de transformación ideal a = N₁/N₂ = Vₚ/Vₛ = Iₛ/Iₚ. Núcleo laminado de acero al silicio (Fe-Si) para minimizar pérdidas por corrientes de Foucault (∝ f²B²t²/ρ) e histéresis. Conservación de potencia aparente: Sₚ ≈ Sₛ. Factor de potencia y regulación de tensión bajo carga."
+        },
+        "faq": [
+          { "q": "¿De qué trata el módulo «Transformador Eléctrico»?", "a": "Demuestra cómo un núcleo ferromagnético laminado con dos bobinas (primario y secundario) eleva o reduce el voltaje alterno sin partes móviles mediante magnetismo." },
+          { "q": "¿Cómo funciona exactamente el transformador?", "a": "La corriente alterna en el primario (N₁) crea un campo magnético variable que el núcleo guía hasta el secundario (N₂), induciendo un nuevo voltaje sin contacto eléctrico entre bobinas." },
+          { "q": "¿Por qué las dos bobinas tienen distinto número de vueltas?", "a": "Porque la relación Vₚ/Vₛ = N₁/N₂ define el voltaje de salida: menos vueltas en el secundario reduce el voltaje; más vueltas lo eleva." },
+          { "q": "Si el transformador sube el voltaje, ¿significa que crea energía?", "a": "No. La energía se conserva (Pₛ = η · Pₚ): al subir el voltaje, la corriente baja en proporción inversa." },
+          { "q": "¿Por qué el núcleo es de hierro y está hecho de láminas?", "a": "El acero al silicio concentra el flujo magnético y las láminas aisladas reducen las corrientes parásitas de Foucault y el calentamiento por histéresis." },
+          { "q": "¿Funciona con una pila o con corriente continua?", "a": "No. La corriente continua genera un flujo constante (dΦ/dt = 0), por lo que no induce voltaje en el secundario; solo opera con corriente alterna." },
+          { "q": "¿Qué tiene que ver Faraday con este módulo?", "a": "Michael Faraday descubrió en 1831 la ley de inducción electromagnética (ε = -N · dΦ/dt), principio físico base del transformador." },
+          { "q": "¿Dónde encontramos transformadores en la vida diaria?", "a": "En cargadores de celular y laptop, postes eléctricos, subestaciones, televisores, microondas y soldadoras." },
+          { "q": "¿Puedo tocar o conectar el transformador de la exhibición?", "a": "No. Por seguridad y conservación del equipo no debe manipularse ni conectarse a la red eléctrica." },
+          { "q": "¿Qué leyes y conceptos de la física demuestra este experimento en conjunto?", "a": "Inducción electromagnética (ley de Faraday), ley de Lenz, relación de transformación, conservación de la energía y función del núcleo ferromagnético laminado." }
+        ],
         "preguntas_sugeridas": [
           "¿Cómo cambia el voltaje sin tocar los cables?",
           "¿Funciona con corriente continua (pilas)?",
-          "¿Qué relación tienen las espiras con el voltaje?"
+          "¿Qué relación tienen las espiras con el voltaje?",
+          "¿Qué es el flujo magnético Φ?",
+          "¿Por qué el núcleo está laminado?"
         ]
       }
     },
