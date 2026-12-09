@@ -109,10 +109,11 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 7px;
-  padding: 8px 12px;
+  padding: 8px 12px 10px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 163, 74, 0.45) rgba(244, 237, 226, 0.04);
   touch-action: pan-x;
   border-bottom: 1px solid rgba(244, 237, 226, 0.07);
   background: rgba(11, 9, 8, 0.65);
@@ -120,7 +121,20 @@
 }
 
 .mchat-chips::-webkit-scrollbar {
-  display: none;
+  height: 5px;
+}
+
+.mchat-chips::-webkit-scrollbar-track {
+  background: rgba(244, 237, 226, 0.04);
+}
+
+.mchat-chips::-webkit-scrollbar-thumb {
+  background: rgba(212, 163, 74, 0.42);
+  border-radius: 999px;
+}
+
+.mchat-chips::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 163, 74, 0.72);
 }
 
 .mchat-chip {
