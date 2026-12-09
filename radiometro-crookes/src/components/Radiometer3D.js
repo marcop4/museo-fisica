@@ -18,6 +18,10 @@ const ARM_LENGTH = 2.1;
 const VANE_W = 1.9;
 const VANE_H = 2.3;
 const MOLECULES = 260;
+// Tablero de la vitrina (el radiómetro en x = 0 y el foco reflector a su izquierda)
+const BOARD = { w: 40, d: 20, cx: -10 };
+const LAMP_POS = new THREE.Vector3(-21, 6.2, 0);
+const LAMP_SCALE = 1.55;
 
 // Desplazamiento de cada subensamble al desarmar
 const EXPLODE_OFFSETS = {
@@ -25,7 +29,7 @@ const EXPLODE_OFFSETS = {
   rotor: new THREE.Vector3(0, 7, 0),
   pivot: new THREE.Vector3(0, 2.5, 0),
   base: new THREE.Vector3(0, 0, 0),
-  lamp: new THREE.Vector3(-7, 0, 0)
+  lamp: new THREE.Vector3(-4, 3, 0)
 };
 
 export class Radiometer3D {
@@ -98,6 +102,7 @@ export class Radiometer3D {
       new THREE.MeshStandardMaterial({ color: 0x14110f, roughness: 0.92, metalness: 0.05 })
     );
     floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.4;
     floor.receiveShadow = true;
     this.scene.add(floor);
 
@@ -154,14 +159,16 @@ export class Radiometer3D {
         envMapIntensity: 1.8,
         clearcoat: 1
       }),
-      wood: new THREE.MeshStandardMaterial({ map: this.makeWoodTexture(), roughness: 0.45, metalness: 0.05 }),
+      wood: new THREE.MeshPhysicalMaterial({ color: 0xb05a44, map: this.makeWoodTexture(), roughness: 0.38, metalness: 0.02, clearcoat: 0.45, clearcoatRoughness: 0.2 }),
+      felt: new THREE.MeshStandardMaterial({ color: 0x79bcd6, roughness: 1, metalness: 0 }),
+      lampInner: new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.55, side: THREE.BackSide }),
       brass: new THREE.MeshStandardMaterial({ color: 0xc9a050, metalness: 0.9, roughness: 0.28 }),
       steel: new THREE.MeshStandardMaterial({ color: 0xd0d4d8, metalness: 0.95, roughness: 0.18 }),
       aluminum: new THREE.MeshStandardMaterial({ color: 0xbfc3c6, metalness: 0.85, roughness: 0.3 }),
       vaneBlack: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95, metalness: 0 }),
-      vaneSilver: new THREE.MeshStandardMaterial({ color: 0xf2f2f0, metalness: 1, roughness: 0.12 }),
+      vaneSilver: new THREE.MeshStandardMaterial({ color: 0xf5f4ef, metalness: 0.15, roughness: 0.45 }),
       vaneEdge: new THREE.MeshStandardMaterial({ color: 0x8a8070, roughness: 0.6 }),
-      lampBody: new THREE.MeshStandardMaterial({ color: 0x23201c, metalness: 0.6, roughness: 0.35 }),
+      lampBody: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, metalness: 0.35, roughness: 0.42, side: THREE.FrontSide }),
       lampLens: new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd58a, emissiveIntensity: 1.5, roughness: 0.2 }),
       beam: new THREE.MeshBasicMaterial({
         color: 0xffe3a6,
@@ -181,12 +188,12 @@ export class Radiometer3D {
     c.height = 128;
     const g = c.getContext('2d');
     const grad = g.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#4a2616');
-    grad.addColorStop(1, '#2e160c');
+    grad.addColorStop(0, '#5a1d14');
+    grad.addColorStop(1, '#3d110b');
     g.fillStyle = grad;
     g.fillRect(0, 0, 512, 128);
     for (let i = 0; i < 70; i++) {
-      g.strokeStyle = `rgba(${90 + Math.random() * 40}, ${45 + Math.random() * 20}, 25, ${0.12 + Math.random() * 0.2})`;
+      g.strokeStyle = `rgba(${100 + Math.random() * 40}, ${30 + Math.random() * 15}, 20, ${0.1 + Math.random() * 0.15})`;
       g.lineWidth = 0.6 + Math.random() * 1.6;
       g.beginPath();
       const y = Math.random() * 128;
@@ -231,25 +238,28 @@ export class Radiometer3D {
 
   buildBase() {
     const base = this.makeAssembly('base');
-    // Peana torneada de madera
+    // Tablero lacado color caoba (como en la vitrina del museo)
+    this.addMesh(base, new THREE.BoxGeometry(BOARD.w, 1.0, BOARD.d), this.mat.wood, {
+      pos: [BOARD.cx, -0.5, 0],
+      receive: true
+    });
+    // Moldura inferior un poco más ancha
+    this.addMesh(base, new THREE.BoxGeometry(BOARD.w + 1.2, 0.4, BOARD.d + 1.2), this.mat.wood, {
+      pos: [BOARD.cx, -1.2, 0],
+      receive: true
+    });
+    // Peana redonda de madera del radiómetro
     const profile = [
       new THREE.Vector2(0, 0),
-      new THREE.Vector2(4.6, 0),
-      new THREE.Vector2(4.7, 0.25),
-      new THREE.Vector2(4.4, 0.6),
-      new THREE.Vector2(3.6, 0.9),
-      new THREE.Vector2(2.8, 1.5),
-      new THREE.Vector2(2.2, 2.3),
-      new THREE.Vector2(1.9, 2.6),
-      new THREE.Vector2(0, 2.6)
+      new THREE.Vector2(3.3, 0),
+      new THREE.Vector2(3.4, 0.15),
+      new THREE.Vector2(3.4, 0.75),
+      new THREE.Vector2(3.2, 0.95),
+      new THREE.Vector2(0, 0.95)
     ];
     this.addMesh(base, new THREE.LatheGeometry(profile, 64), this.mat.wood, { receive: true });
-    // Anillo de latón que sujeta el cuello de la ampolla
-    this.addMesh(base, new THREE.CylinderGeometry(1.45, 1.6, 1.1, 48), this.mat.brass, { pos: [0, 3.1, 0] });
-    this.addMesh(base, new THREE.TorusGeometry(1.52, 0.12, 12, 48), this.mat.brass, {
-      pos: [0, 3.62, 0],
-      rot: [Math.PI / 2, 0, 0]
-    });
+    // Fieltro celeste sobre la peana
+    this.addMesh(base, new THREE.CylinderGeometry(2.75, 2.75, 0.1, 64), this.mat.felt, { pos: [0, 1.0, 0], receive: true });
   }
 
   buildBulb() {
@@ -263,9 +273,13 @@ export class Radiometer3D {
       const a = (i / 70) * Math.PI;
       pts.push(new THREE.Vector2(Math.sin(a) * BULB_RADIUS, BULB_CENTER.y + Math.cos(a) * BULB_RADIUS));
     }
-    pts.push(new THREE.Vector2(1.25, 4.6));
-    pts.push(new THREE.Vector2(1.25, 3.2));
-    pts.push(new THREE.Vector2(0.9, 3.0));
+    // Cuello angosto y pie ensanchado que se apoya en el fieltro
+    pts.push(new THREE.Vector2(0.95, 4.3));
+    pts.push(new THREE.Vector2(0.75, 3.4));
+    pts.push(new THREE.Vector2(0.9, 2.6));
+    pts.push(new THREE.Vector2(1.5, 1.7));
+    pts.push(new THREE.Vector2(2.1, 1.15));
+    pts.push(new THREE.Vector2(2.2, 1.05));
     const bulbMesh = this.addMesh(bulb, new THREE.LatheGeometry(pts, 96), this.mat.glass, { cast: false });
     bulbMesh.renderOrder = 10;
   }
@@ -273,8 +287,9 @@ export class Radiometer3D {
   buildPivot() {
     const pivot = this.makeAssembly('pivot');
     // Varilla interior de vidrio que sube desde el cuello
-    this.addMesh(pivot, new THREE.CylinderGeometry(0.16, 0.24, ROTOR_Y - 4.2, 24), this.mat.glassSolid, {
-      pos: [0, 4.0 + (ROTOR_Y - 4.2) / 2 - 0.4, 0]
+    const rodH = ROTOR_Y - 0.6 - 1.2;
+    this.addMesh(pivot, new THREE.CylinderGeometry(0.16, 0.28, rodH, 24), this.mat.glassSolid, {
+      pos: [0, 1.2 + rodH / 2, 0]
     });
     // Aguja de acero
     this.addMesh(pivot, new THREE.ConeGeometry(0.07, 0.9, 16), this.mat.steel, { pos: [0, ROTOR_Y - 0.25, 0] });
@@ -321,51 +336,58 @@ export class Radiometer3D {
 
   buildLamp() {
     const lamp = this.makeAssembly('lamp');
+    const L = LAMP_POS;
+
+    // Base redonda negra atornillada al tablero
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.9, 48), this.mat.lampBody);
+    foot.position.set(L.x, 0.45, L.z);
+    const yokePost = new THREE.Mesh(new THREE.BoxGeometry(0.7, L.y - 0.8, 0.5), this.mat.lampBody);
+    yokePost.position.set(L.x - 0.4, 0.8 + (L.y - 0.8) / 2, L.z);
+    [foot, yokePost].forEach((m) => {
+      m.castShadow = true;
+      m.userData.part = 'lamp';
+      this.pickables.push(m);
+      lamp.add(m);
+    });
+
+    // Reflector: cuerpo cilíndrico + campana abierta, apuntando a la ampolla
     this.lampGroup = new THREE.Group();
-    this.lampGroup.position.set(-19, 11, 4);
+    this.lampGroup.position.copy(L);
     this.lampGroup.lookAt(BULB_CENTER);
+    this.lampGroup.scale.setScalar(LAMP_SCALE);
     lamp.add(this.lampGroup);
     const lampFake = { userData: { part: 'lamp' }, add: (m) => this.lampGroup.add(m) };
 
-    // Linterna: cuerpo cilíndrico apuntando a +z local (lookAt)
-    this.addMesh(lampFake, new THREE.CylinderGeometry(0.9, 0.9, 5, 32), this.mat.lampBody, {
-      pos: [0, 0, -2.5],
+    this.addMesh(lampFake, new THREE.CylinderGeometry(1.25, 1.25, 3.4, 40), this.mat.lampBody, {
+      pos: [0, 0, -1.9],
       rot: [Math.PI / 2, 0, 0]
     });
-    this.addMesh(lampFake, new THREE.CylinderGeometry(1.6, 0.95, 1.6, 40), this.mat.lampBody, {
-      pos: [0, 0, 0.6],
-      rot: [Math.PI / 2, 0, 0]
+    this.addMesh(lampFake, new THREE.TorusGeometry(1.27, 0.08, 10, 40), this.mat.lampBody, { pos: [0, 0, -0.9] });
+    // Campana (cono truncado abierto): exterior negro, interior blanco
+    const bellGeo = new THREE.CylinderGeometry(2.55, 1.3, 3.2, 48, 1, true);
+    this.addMesh(lampFake, bellGeo, this.mat.lampBody, { pos: [0, 0, 1.4], rot: [Math.PI / 2, 0, 0] });
+    this.addMesh(lampFake, bellGeo, this.mat.lampInner, { pos: [0, 0, 1.4], rot: [Math.PI / 2, 0, 0], cast: false });
+    // Foco visible dentro de la campana
+    this.lens = this.addMesh(lampFake, new THREE.SphereGeometry(0.85, 24, 16), this.mat.lampLens, { pos: [0, 0, 0.6] });
+    // Eje del soporte en U
+    this.addMesh(lampFake, new THREE.CylinderGeometry(0.22, 0.22, 3.2, 12), this.mat.steel, {
+      pos: [0, 0, -1.6],
+      rot: [0, 0, Math.PI / 2]
     });
-    this.lens = this.addMesh(lampFake, new THREE.CircleGeometry(1.45, 40), this.mat.lampLens, { pos: [0, 0, 1.42] });
-    this.addMesh(lampFake, new THREE.BoxGeometry(0.5, 0.35, 0.9), this.mat.brass, { pos: [0, 0.95, -2.4] });
-
-    // Soporte de la linterna
-    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 10.5, 12), this.mat.brass);
-    stand.position.set(-19, 5.25, 4);
-    stand.castShadow = true;
-    stand.userData.part = 'lamp';
-    this.pickables.push(stand);
-    lamp.add(stand);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.5, 40), this.mat.lampBody);
-    foot.position.set(-19, 0.25, 4);
-    foot.castShadow = true;
-    foot.userData.part = 'lamp';
-    this.pickables.push(foot);
-    lamp.add(foot);
 
     // Haz visible (cono aditivo)
-    const dist = this.lampGroup.position.distanceTo(BULB_CENTER) - 1.5;
-    const beamGeo = new THREE.CylinderGeometry(5.2, 1.4, dist, 48, 1, true);
+    const dist = (L.distanceTo(BULB_CENTER) - 5.5) / LAMP_SCALE;
+    const beamGeo = new THREE.CylinderGeometry(5.4, 2.4, dist, 48, 1, true);
     beamGeo.translate(0, dist / 2, 0);
     beamGeo.rotateX(Math.PI / 2);
     this.beam = new THREE.Mesh(beamGeo, this.mat.beam);
-    this.beam.position.z = 1.4;
+    this.beam.position.z = 3.0;
     this.beam.renderOrder = 20;
     this.lampGroup.add(this.beam);
 
     // Luz real que ilumina el radiómetro
-    this.spot = new THREE.SpotLight(0xffe2a8, 0, 60, Math.PI / 9, 0.45, 1.2);
-    this.spot.position.copy(this.lampGroup.position);
+    this.spot = new THREE.SpotLight(0xffe2a8, 0, 70, Math.PI / 8, 0.45, 1.2);
+    this.spot.position.copy(L);
     this.spot.target.position.copy(BULB_CENTER);
     this.spot.castShadow = true;
     this.spot.shadow.mapSize.set(1024, 1024);
@@ -524,8 +546,8 @@ export class Radiometer3D {
     const exploded = this.explodeProgress > 0.3 || this.targetExplode > 0.3;
     const aspect = this.width / this.height;
     const portrait = aspect < 1;
-    const dist = (exploded ? 62 : 52) * (portrait ? 1.35 : 1);
-    const target = new THREE.Vector3(-5, exploded ? 13 : 9.5, 0);
+    const dist = (exploded ? 66 : 58) * (portrait ? 1.45 : 1);
+    const target = new THREE.Vector3(-9, exploded ? 12 : 7.5, 0);
     const dir = new THREE.Vector3(0.38, 0.32, 1).normalize();
     return { pos: target.clone().add(dir.multiplyScalar(dist)), target };
   }

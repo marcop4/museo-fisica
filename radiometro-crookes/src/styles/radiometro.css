@@ -80,3 +80,22 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.plaque-quote {
+  font-size: 13.6px;
+  line-height: 1.6;
+}
+
+.thumb-row {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 520px) {
+  .thumb-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.expand-btn {
+  text-decoration: none;
+}

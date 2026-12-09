@@ -61,7 +61,7 @@
           </div>
 
           <div class="stage-overlay">
-            <span class="stage-hint" id="stage-hint">Arrastra para girar · Toca la linterna</span>
+            <span class="stage-hint" id="stage-hint">Arrastra para girar · Toca el foco</span>
             <div class="cam-controls" role="group" aria-label="Controles de cámara">
               <button type="button" class="cam-btn" id="btn-cam-in" aria-label="Acercar modelo">+</button>
               <button type="button" class="cam-btn" id="btn-cam-out" aria-label="Alejar modelo">−</button>
@@ -209,7 +209,7 @@
         <article class="surface-card">
           <h3 class="card-h3">¿Lo empuja la luz? No exactamente</h3>
           <p class="card-text">
-            La explicación que parece obvia es que la luz «empuja» las paletas. Pero la presión de la luz empuja más a la cara <strong>plateada</strong>, porque la refleja, y el rotor gira al revés: con la cara <strong>negra</strong> quedándose atrás. Lo que lo mueve es el <strong>calor</strong>.
+            La explicación que parece obvia es que la luz «empuja» las paletas. Pero la presión de la luz empuja más a la cara <strong>blanca</strong>, porque la refleja, y el rotor gira al revés: con la cara <strong>negra</strong> quedándose atrás. Lo que lo mueve es el <strong>calor</strong>.
           </p>
           <div class="formula-block">
             <code class="formula-main">F<sub>term</sub> ∝ ΔT · L<sub>borde</sub></code>
@@ -221,7 +221,7 @@
           <div class="spec-strip">
             <div class="spec-chip">
               <span class="spec-k">Paletas</span>
-              <span class="spec-v">4 · negra / plateada</span>
+              <span class="spec-v">4 · negra / blanca</span>
             </div>
             <div class="spec-chip">
               <span class="spec-k">Presión interna</span>
@@ -239,7 +239,7 @@
           <ol class="mech-list">
             <li>
               <span class="mech-letter">A</span>
-              <div><strong>Absorción desigual:</strong> la cara negra absorbe casi toda la luz y se calienta; la plateada la refleja y queda más fría.</div>
+              <div><strong>Absorción desigual:</strong> la cara negra absorbe casi toda la luz y se calienta; la blanca la refleja y queda más fría.</div>
             </li>
             <li>
               <span class="mech-letter">B</span>
@@ -254,6 +254,7 @@
               <div><strong>Rotor casi sin roce:</strong> el capuchón de vidrio descansa sobre una aguja de acero, así que una fuerza diminuta basta para hacerlo girar.</div>
             </li>
           </ol>
+          <p class="card-text">En la cédula del museo este efecto aparece como <strong>arrastramiento termal</strong>.</p>
           <div class="callout-box">
             <strong>Pruébalo en el simulador:</strong> pon la presión en «Aire» y el rotor se frena; en «Alto vacío» tampoco gira. Solo funciona en el punto medio.
           </div>
@@ -265,7 +266,7 @@
             William Crookes lo construyó en 1873 mientras estudiaba el vacío, y al principio pensó que demostraba la presión de la luz. La explicación correcta llegó años después: en 1879 Osborne Reynolds describió la transpiración térmica y James Clerk Maxwell, en uno de sus últimos trabajos, calculó las fuerzas del gas en los bordes de las paletas.
           </p>
           <div class="callout-box">
-            <strong>Dato curioso:</strong> si lo metes al congelador y lo sacas, gira al revés por un rato, porque ahora la cara negra se enfría más rápido que la plateada.
+            <strong>Dato curioso:</strong> si lo metes al congelador y lo sacas, gira al revés por un rato, porque ahora la cara negra se enfría más rápido que la blanca.
           </div>
         </article>
 
@@ -274,7 +275,7 @@
           <ol class="mech-list">
             <li>
               <span class="mech-letter">1</span>
-              <div>Ilumina la ampolla con la linterna del celular y fíjate hacia dónde gira: la cara negra siempre va detrás.</div>
+              <div>Con el foco reflector encendido (o la linterna del celular), fíjate hacia dónde gira: la cara negra siempre va detrás.</div>
             </li>
             <li>
               <span class="mech-letter">2</span>
@@ -299,7 +300,7 @@
       <div class="vitrina-grid">
         <div class="surface-card photo-card">
           <div class="photo-frame" id="photo-frame">
-            <img src="./images/maqueta.jpg" alt="Radiómetro de Crookes en la vitrina del museo" id="showcase-img" />
+            <img src="./images/maqueta.jpg" alt="Radiómetro de Crookes y foco reflector sobre el tablero de la vitrina" id="showcase-img" />
             <div class="photo-placeholder" id="photo-placeholder" hidden>
               <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <circle cx="32" cy="26" r="17"/><path d="M32 43v8M24 57h16M26 51h12"/>
@@ -308,15 +309,25 @@
               <span>Foto de la maqueta pendiente</span>
             </div>
           </div>
-          <p class="photo-caption">Radiómetro de Crookes en la Sala de Termodinámica del museo (CPU — UNSM).</p>
+          <p class="photo-caption" id="showcase-caption">Radiómetro de Crookes y foco reflector sobre el tablero de la vitrina.</p>
+          <div class="thumb-row" role="group" aria-label="Seleccionar fotografía de la vitrina">
+            <button type="button" class="thumb-btn active" data-src="./images/maqueta.jpg" data-caption="Radiómetro de Crookes y foco reflector sobre el tablero de la vitrina.">Vitrina</button>
+            <button type="button" class="thumb-btn" data-src="./images/foco-reflector.jpg" data-caption="El foco reflector apunta a la ampolla: se ven las paletas negras y blancas del molinete.">Foco y ampolla</button>
+            <button type="button" class="thumb-btn" data-src="./images/vista-lateral.jpg" data-caption="Vista lateral: la ampolla sobre su peana con fieltro celeste y el reflector orientable.">Vista lateral</button>
+            <button type="button" class="thumb-btn" data-src="./images/cedula.jpg" data-caption="Cédula informativa original colocada en la vitrina del museo.">Cédula</button>
+          </div>
+          <a href="./images/maqueta.jpg" target="_blank" rel="noopener" class="act-btn expand-btn" id="btn-expand-photo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>Ver foto en tamaño completo</span>
+          </a>
         </div>
 
         <aside class="surface-card plaque-card">
-          <span class="plaque-tag">Cédula de sala</span>
+          <span class="plaque-tag">Cédula informativa de sala</span>
           <blockquote class="plaque-quote">
-            «Este molinete no tiene pilas ni cables: gira solo con la luz. Las caras negras se calientan más que las plateadas y, en el poco aire que queda dentro de la ampolla, ese calor se convierte en movimiento. Acércale una linterna y observa: cuanta más luz, más rápido gira.»
+            «Experimento que transforma energía radiante en energía mecánica. En un extremo observamos un molinete de cuatro brazos con una mica pintada de blanco por un lado y negro por el otro. El molinete está apoyado en el extremo de una aguja que le permite girar con muy poco rozamiento. Debe ser expuesto a una fuente de calor radiante como la que proviene de un foco encendido. Esto se debe a que al calentarse uno de los lados pintados del molinete, las moléculas del gas ubicadas en ese lado empiezan a moverse a una velocidad media más alta que los gases en el lado frío. Cuando estas moléculas golpean el borde del molinete, producirán una fuerza hacia el lado más frío de los brazos y empezará a moverse. A este efecto se le llamó arrastramiento termal.»
           </blockquote>
-          <p class="plaque-foot">Museo de Física Experimental · CPU UNSM · Ampolla de vidrio, aguja pivote y paletas bicolores.</p>
+          <p class="plaque-foot">Museo de Física Experimental · CPU UNSM · Radiómetro sobre peana con fieltro y foco reflector.</p>
           <a href="../objeto/?id=radiometro-crookes" class="act-btn primary plaque-cta">
             <span>Preguntar al Curador IA</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
