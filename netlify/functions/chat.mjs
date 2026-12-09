@@ -184,7 +184,7 @@ export default async function handler(req) {
     return jsonResp(400, { error: 'Invalid JSON body' });
   }
 
-  const systemPrompt = String(body.systemPrompt || '').slice(0, 8000);
+  const systemPrompt = String(body.systemPrompt || '').slice(0, 12000);
   const audienceLevel = String(body.audienceLevel || 'estandar');
   const rawMessages = Array.isArray(body.messages) ? body.messages : [];
   const cleanMessages = rawMessages
@@ -196,10 +196,13 @@ export default async function handler(req) {
   }
 
   const formatGuard =
-    '\nREGLAS DE FORMATO OBLIGATORIAS (el visitante lee en celular de pie frente a la vitrina):' +
+    '\nREGLAS DE ESTILO Y FORMATO (eres un guía humano cercano conversando con un visitante frente a la vitrina):' +
+    '\n- Habla de forma natural, cálida y directa, como en una charla real en el museo. Evita encabezados robóticos tipo "Funcionamiento:" o "Dato curioso:" y no suenes a enciclopedia.' +
+    '\n- Responde exactamente a lo que preguntó el visitante (si saluda o agradece, responde con naturalidad; si hace una pregunta específica, ve al grano sin repetir toda la ficha).' +
+    '\n- Respeta estrictamente las restricciones de seguridad y rigor de la ficha (por ejemplo, si una vitrina está cerrada, acláralo con amabilidad y ofrece describir el efecto).' +
     '\n- NUNCA uses LaTeX ni barras invertidas (PROHIBIDO \\[, \\], \\(, \\), \\frac, \\sin, \\cos, \\theta, \\mu, \\approx, $$).' +
-    '\n- Si escribes una fórmula, usa solo texto plano y símbolos Unicode simples: θ, μ, ≈, ×, ², m/s², F∥ = m·g·sen(θ).' +
-    '\n- Sé breve, directo y conversacional: nadie en un museo lee textos largos.';
+    '\n- Si escribes una fórmula, usa solo texto plano y símbolos Unicode simples: θ, μ, ω, τ, ≈, ·, ², m/s², i = D₁/D₂, P = τ·ω.' +
+    '\n- Sé breve y ágil porque el visitante lee de pie desde su celular.';
 
   const levelInstruction =
     audienceLevel === 'simple'

@@ -119,28 +119,106 @@
     },
     {
       "id": "movimiento-cuerpos",
-      "codigo": "EXP. 05",
-      "nombre": "Movimiento de Cuerpos",
-      "sala": "Mecánica Clásica",
+      "codigo": "EXP. 05 · MOD-MEC-01",
+      "nombre": "El Movimiento de los Cuerpos",
+      "sala": "Mecánica Clásica y Óptica",
       "salaId": "mecanica",
-      "estado": "en-montaje",
-      "ruta_simulador": null,
-      "imagen": null,
-      "formula": "x(t) = x₀ + v₀t + ½ a t²",
-      "firma": "Ari",
-      "descripcion": "Dispositivo experimental para contrastar trayectorias, inercia, conservación del momento y variación de la velocidad bajo distintas fuerzas aplicadas.",
+      "estado": "activa",
+      "ruta_simulador": "./movimiento-cuerpos/",
+      "imagen": "./assets/img/movimiento-cuerpos/vitrina-frontal.jpg",
+      "imagenes": [
+        {
+          "src": "./assets/img/movimiento-cuerpos/vitrina-frontal.jpg",
+          "caption": "Vista frontal en vitrina: manivela con flecha azul, disco estroboscópico superior y discos ópticos"
+        },
+        {
+          "src": "./assets/img/movimiento-cuerpos/vitrina-lateral.jpg",
+          "caption": "Vista lateral: polea motriz grande de madera, correa de transmisión y polea conducida superior"
+        },
+        {
+          "src": "./assets/img/movimiento-cuerpos/cartel.jpg",
+          "caption": "Panel informativo oficial en sala: «El movimiento de los cuerpos»"
+        }
+      ],
+      "formula": "i = ω₂ / ω₁ = D₁ / D₂  ·  P = τ · ω",
+      "firma": "Enyanys Ariana Rosales Gálvez",
+      "alias": [
+        "movimiento de cuerpos",
+        "el movimiento de los cuerpos",
+        "mod-mec-01",
+        "maquina de la manivela",
+        "rueda con discos de colores",
+        "transmision por poleas",
+        "fenaquistiscopio",
+        "disco de newton",
+        "espirales",
+        "arquimedes"
+      ],
+      "descripcion": "Demostrador de transmisión por poleas, fenaquistiscopio rotatorio y Disco de Newton que combina máquinas simples con fenómenos de persistencia retiniana.",
       "contexto_ia": {
-        "resumen_sencillo": "Permite ver en vivo cómo se mueven los objetos cuando se les aplica una fuerza, por qué siguen avanzando por inercia y cómo la gravedad curva su trayectoria.",
-        "funcionamiento": "Ilustra las tres leyes de Newton: un cuerpo mantiene su estado de reposo o movimiento rectilíneo uniforme si la fuerza neta es cero (inercia); una fuerza neta produce aceleración proporcional a su magnitud e inversamente proporcional a la masa (ΣF = m·a); y la energía potencial gravitatoria se transforma en energía cinética durante el recorrido.",
-        "partes": "Pista o riel de trayectorias, móviles de prueba, disparador o liberador controlado, marcas de referencia espacial y topes de amortiguación.",
-        "formulas": "Segunda ley de Newton: ΣF = m · a. Cinemática con aceleración constante: x(t) = x₀ + v₀·t + ½·a·t² y v² = v₀² + 2·a·Δx. Energía mecánica: E = m·g·h + ½·m·v².",
-        "historia": "Basado en los Principia Mathematica (1687) de Isaac Newton, que unificaron el movimiento terrestre y celeste bajo las mismas leyes matemáticas.",
-        "experimento": "Libera móviles desde distintas alturas o impulsos iniciales y compara sus trayectorias y velocidades al llegar a la base.",
-        "curiosidades": "Si no existiera fricción ni resistencia del aire, un cuerpo puesto en movimiento continuaría viajando eternamente a velocidad constante sin necesidad de empujarlo de nuevo.",
+        "resumen_sencillo": "¡Es como los cambios de una bicicleta! Al girar la manivela mueves la rueda grande de madera y, gracias a la correa, haces girar súper rápido la ruedita de arriba, tan rápido que engaña a tus ojos y hace que los dibujos parezcan moverse solos o mezclen sus colores.",
+        "niveles": {
+          "simple": "¡Es como los cambios de una bicicleta! Al girar la manivela mueves la rueda grande de madera y esta hace girar súper rápido la ruedita de arriba, tan rápido que engaña a tus ojos y hace que los dibujos parezcan moverse solos o mezclen sus colores.",
+          "estandar": "Este módulo combina mecánica y óptica: utiliza una palanca (la manivela) y un sistema de poleas con correa para multiplicar la velocidad de giro sin electricidad, logrando las altas revoluciones necesarias para activar ilusiones ópticas y mezcla de colores en los discos.",
+          "tecnico": "Aplica una palanca rotativa (τ₁ = F · R_m) acoplada a una transmisión multiplicadora por correa (i = ω₂/ω₁ = D₁/D₂ > 1). Por conservación de la energía (P = τ · ω), el aumento de velocidad angular ω₂ reduce proporcionalmente el torque τ₂ = τ₁ · (D₂/D₁) · η, superando la frecuencia crítica de fusión visual (~15–24 RPS) para activar persistencia retiniana y síntesis aditiva."
+        },
+        "puente_conceptual": "El cartel de la vitrina explica la mecánica y las máquinas simples (palanca, polea y plano inclinado), pero no menciona los discos ópticos. La conexión es directa: esas máquinas simples son precisamente el mecanismo que permite alcanzar, solo con esfuerzo manual y sin motor eléctrico, la altísima velocidad de giro que necesitan los discos para engañar al ojo humano.",
+        "cartel_oficial": "Arquímedes decía: «Dadme un punto de apoyo y moveré el mundo», recordándonos una de las primeras aplicaciones de la mecánica: la palanca. La mecánica estudia el movimiento de los objetos, su estado en reposo y su interacción constante con las fuerzas que los rodean. Las «máquinas simples» como el plano inclinado, la polea y la palanca permiten aplicar una pequeña fuerza para hacer un trabajo de fuerza mayor; aparatos cotidianos como los gatos de los autos, las grúas o una bicicleta combinan más de uno de estos elementos.",
+        "funcionamiento": "El aparato transforma un giro manual lento en rotación de alta frecuencia en cuatro pasos: primero aplicas torque con la manivela (palanca rotativa, τ₁ = F · R_m) que mueve un eje de acero; luego la rueda grande de madera (polea motriz, diámetro D₁) arrastra la correa y hace girar mucho más rápido la polea superior pequeña (D₂ < D₁), multiplicando las RPM según i = D₁/D₂; finalmente, al superar 15 a 24 revoluciones por segundo, la persistencia retiniana funde las imágenes y colores de los discos giratorios.",
+        "partes": "Base rectangular de madera barnizada con soportes metálicos; manivela en «L» con flecha azul de sentido de giro; eje horizontal de acero sobre dos chumaceras; polea motriz grande de madera; correa flexible cerrada; polea conducida superior pequeña; disco blanco superior estroboscópico con dos hileras de ranuras radiales y espiral negra; y seis discos ópticos intercambiables sobre la base (Disco de Newton rojo-verde-azul, dos espirales logarítmicas B/N, espiral azul-amarilla, disco radial rojo-verde y disco de sectores alternados B/N tipo Benham).",
+        "discos": "Disco superior montado: blanco con ranuras radiales y espiral central (efecto estroboscópico/fenaquistiscopio que simula movimiento continuo). Disco de Newton (rojo, verde y azul): síntesis aditiva que funde los colores en un tono claro o grisáceo neutro. Dos espirales B/N: efecto cascada con sensación de expansión infinita o contracción. Espiral azul y amarilla: ilusión de profundidad 3D y vibración óptica. Disco radial rojo-verde y sectores B/N (tipo Benham): anillos ilusorios y parpadeo estroboscópico.",
+        "formulas": "Torque inicial en manivela: τ₁ = F · R_m. Igualdad de velocidad tangencial sin deslizamiento: v = ω₁ · R₁ = ω₂ · R₂. Relación de transmisión multiplicadora: i = ω₂ / ω₁ = N₂ / N₁ = D₁ / D₂ > 1. Conservación de potencia: P = τ · ω, con torque superior reducido τ₂ = τ₁ · (D₂ / D₁) · η. Umbral de fusión visual: ~15 a 24 revoluciones por segundo.",
+        "historia": "Une dos hitos de la física: en mecánica, Arquímedes de Siracusa (siglo III a. C.) formuló la ley de la palanca y la ventaja mecánica; en óptica, Isaac Newton demostró en 1666 con su disco que la luz blanca integra los colores del espectro, y en 1832–1833 Joseph Plateau y Simon von Stampfer inventaron el fenaquistiscopio para demostrar la persistencia retiniana.",
+        "experimento": "La vitrina permanece cerrada por conservación (para evitar que la correa se destense, se desalineen los ejes o se dañen los discos), así que no se puede abrir ni girar directamente. Desde fuera, observa la diferencia de tamaño entre la rueda grande de madera y la polea superior pequeña, sigue la correa y mira los seis discos sobre la base: pregúntame por cualquiera de ellos y te cuento qué ilusión óptica produce al girar.",
+        "restricciones": "Vitrina cerrada por conservación (no se puede abrir ni manipular). NO crea energía ni es movimiento perpetuo: cumple P = τ · ω e intercambia fuerza (torque) por velocidad de giro. Siempre conectar el cartel de máquinas simples con los discos ópticos cuando el visitante pregunte por la relación entre ambos.",
+        "curiosidades": "Usas este mismo principio cada vez que pedaleas una bicicleta (plato grande delantero y piñón pequeño trasero), en grúas de construcción, gatos mecánicos de autos y fajas de motores. Y aunque el disco de arriba gire muchísimo más rápido que la manivela, nunca crea energía extra: gana velocidad sacrificando fuerza de giro.",
+        "faq": [
+          {
+            "q": "¿De qué trata el módulo El movimiento de los cuerpos?",
+            "a": "Demuestra cómo la mecánica y las máquinas simples —especialmente la palanca y la polea— transforman un movimiento manual lento en una rotación muy rápida sin usar electricidad, aprovechando esa velocidad para crear ilusiones ópticas y mezclas de color en discos giratorios."
+          },
+          {
+            "q": "¿Cómo funciona exactamente la máquina dentro de la vitrina?",
+            "a": "Al girar la manivela frontal se mueve un eje metálico conectado a la rueda grande de madera. Mediante una correa, esa rueda hace girar una polea superior mucho más pequeña: como es más chica, tiene que dar varias vueltas por cada vuelta de la manivela, multiplicando la velocidad del disco."
+          },
+          {
+            "q": "¿Por qué la rueda de madera de abajo es grande y la de arriba es pequeña?",
+            "a": "Por la relación de transmisión entre poleas (D₁ > D₂). Al estar unidas por la misma correa, ambas recorren la misma longitud de banda, así que la polea pequeña de arriba debe girar muchas más revoluciones por minuto (RPM) para seguir el paso de la grande."
+          },
+          {
+            "q": "Si gira mucho más rápido arriba, ¿significa que la máquina crea energía o movimiento perpetuo?",
+            "a": "No, la energía siempre se conserva (P = τ · ω). Aunque el disco superior gira mucho más rápido, lo hace con menor fuerza de giro (torque). La máquina no crea energía ni movimiento perpetuo: simplemente intercambia fuerza por velocidad."
+          },
+          {
+            "q": "¿Para qué sirven los discos de colores y espirales que están en la base?",
+            "a": "Son seis discos ópticos intercambiables. El de tres colores (rojo, verde y azul) es un Disco de Newton que al girar rápido funde los colores en un tono claro; las espirales blanco y negro crean el efecto cascada (parece expandirse o contraerse sin fin); la espiral azul y amarilla da ilusión de profundidad 3D; y los discos radiales/sectores generan parpadeo y anillos ilusorios."
+          },
+          {
+            "q": "¿Por qué el disco blanco de arriba tiene ranuras en el borde?",
+            "a": "Funciona como un fenaquistiscopio (inventado en 1832–1833 por Plateau y Stampfer). Las ranuras radiales actúan como ventanitas que dejan pasar la imagen por fracciones de segundo; al girar rápido, tu cerebro une esas imágenes separadas y percibe un movimiento continuo gracias a la persistencia retiniana."
+          },
+          {
+            "q": "¿Qué tienen que ver Arquímedes y el cartel de máquinas simples con esos discos de colores?",
+            "a": "Buena observación, porque el cartel solo habla de mecánica y no menciona los discos. El puente es directo: el cartel cita a Arquímedes («Dadme un punto de apoyo y moveré el mundo») para explicar palancas y poleas, y en esta maqueta esas máquinas simples son justo el medio físico para lograr las altas revoluciones que necesitan los discos ópticos para engañar al ojo."
+          },
+          {
+            "q": "¿Dónde encontramos este mismo principio mecánico en la vida diaria?",
+            "a": "En la transmisión de una bicicleta (donde el plato grande delantero y los piñones pequeños traseros multiplican tu pedaleo), en grúas de construcción, gatos mecánicos de autos y fajas de motores industriales."
+          },
+          {
+            "q": "¿Puedo abrir la vitrina para girar la manivela o cambiar los discos?",
+            "a": "No, la vitrina permanece cerrada por conservación para evitar que la correa se destense, se desalineen los ejes o se dañen los seis discos intercambiables. Pero si quieres, pregúntame por cualquiera de los discos de la base y te cuento exactamente qué efecto visual produce al girar."
+          },
+          {
+            "q": "¿Qué leyes y conceptos de la física demuestra este experimento en conjunto?",
+            "a": "Reúne dos ramas de la física: en mecánica, la ventaja mecánica de máquinas simples (palanca y polea), la relación de transmisión por correa (i = D₁/D₂) y la conservación de energía rotacional (P = τ · ω); en óptica, la persistencia retiniana, el efecto estroboscópico y la síntesis aditiva del color."
+          }
+        ],
         "preguntas_sugeridas": [
-          "¿Qué leyes de Newton demuestra esta maqueta?",
-          "¿Qué es la inercia?",
-          "¿Cómo se conserva la energía en el movimiento?"
+          "¿Cómo funciona la máquina de la vitrina?",
+          "¿Para qué sirven los discos de colores y espirales?",
+          "¿Qué tiene que ver Arquímedes con los discos?",
+          "¿Puedo abrir la vitrina o girar la manivela?"
         ]
       }
     },
