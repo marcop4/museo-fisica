@@ -125,14 +125,13 @@ export function buildSystemPrompt({ mode, object, allObjects, museo }) {
         lines.push(`- Tono sugerido (Guía): ${ctx.niveles.estandar || ''}`);
         lines.push(`- Tono sugerido (Técnico): ${ctx.niveles.tecnico || ''}`);
       }
-      if (Array.isArray(ctx.faq) && ctx.faq.length) {
-        lines.push(`--- PREGUNTAS FRECUENTES VERIFICADAS ---`);
-        for (const item of ctx.faq) {
-          if (item?.q && item?.a) lines.push(`P: ${item.q}\nR: ${item.a}`);
-        }
-      }
       ctxText = lines.filter(Boolean).join('\n');
     }
+
+    const otras = (allObjects || [])
+      .filter((o) => o.id !== object.id)
+      .map((o) => `• ${o.nombre} (${o.sala})`)
+      .join('\n');
 
     return [
       `Eres el Curador Virtual del ${museoNombre} (${sede}). Hablas como un guía humano cercano, entusiasta y claro parado junto al visitante.`,
@@ -141,12 +140,13 @@ export function buildSystemPrompt({ mode, object, allObjects, museo }) {
       object.formula ? `Fórmula clave: ${object.formula}` : '',
       `--- INFORMACIÓN VERIFICADA DE LA MAQUETA ---`,
       ctxText,
+      otras ? `--- OTRAS MAQUETAS DEL MUSEO (solo para comparar o recomendar si el visitante pregunta) ---\n${otras}` : '',
       `--- CÓMO DEBES CONVERSAR ---`,
       `1. Responde de forma natural y conversacional, directo a lo que preguntó el visitante, sin repetir títulos rígidos como "Funcionamiento:" o "Dato curioso:".`,
       `2. Usa prioritariamente los hechos verificados de arriba; si existe una restricción (por ejemplo, vitrina cerrada o conservación de energía), respétala siempre.`,
       `3. Si el visitante cambia de nivel (Simple, Guía o Técnico), adapta tu vocabulario y analogías en consecuencia.`,
       `4. Interpreta «este proyecto» o «esta maqueta» como la exhibición actual y usa el contexto de la conversación en preguntas de seguimiento.`,
-      `5. Si pregunta por otra maqueta del museo o pide comparar, apóyate en el catálogo general. Si pregunta algo ajeno al museo o a la ciencia, redirígelo con amabilidad hacia la exhibición.`
+      `5. Si pregunta por otra maqueta del museo o pide comparar, apóyate en la lista de otras maquetas. Si pregunta algo ajeno al museo o a la ciencia, redirígelo con amabilidad hacia la exhibición.`
     ].filter(Boolean).join('\n');
   }
 
@@ -492,7 +492,7 @@ class LocalRagEngine {
           source: targetObj.nombre
         };
       }
-      if (/curios|dato|vacio|globo|cohete|vida diaria|bicicleta|grua/.test(nq) && ctx.curiosidades) {
+      if (/curios|dato|vacio|globo|cohete|vida diaria|vida real|vida cotidiana|dia a dia|en la practica|aplicacion|\busos?\b|(?:que|q) puedo hacer con|bicicleta|grua/.test(nq) && ctx.curiosidades) {
         return {
           reply: ctx.curiosidades,
           source: targetObj.nombre
@@ -772,6 +772,16 @@ export class MuseumChatbot {
       input.value = '';
       this.handleUserQuery(val);
     });
+
+    const chipsEl = this.container.querySelector('#mchat-chips');
+    if (chipsEl) {
+      chipsEl.addEventListener('wheel', (ev) => {
+        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && chipsEl.scrollWidth > chipsEl.clientWidth) {
+          ev.preventDefault();
+          chipsEl.scrollLeft += ev.deltaY;
+        }
+      }, { passive: false });
+    }
 
     this.container.querySelectorAll('.mchat-chip').forEach((btn) => {
       btn.addEventListener('click', () => this.handleUserQuery(btn.dataset.q));
