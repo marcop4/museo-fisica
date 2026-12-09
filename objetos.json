@@ -230,7 +230,7 @@
       "salaId": "termodinamica",
       "estado": "activa",
       "ruta_simulador": "./radiometro-crookes/",
-      "imagen": null,
+      "imagen": "./radiometro-crookes/public/images/maqueta.jpg",
       "formula": "F_term ∝ ΔT · L_borde",
       "firma": "Bizantino",
       "descripcion": "Molinete de cuatro paletas bicolores (negras y plateadas) alojado en una ampolla de vidrio en vacío parcial que gira aceleradamente al recibir radiación luminosa.",

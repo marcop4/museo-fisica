@@ -16,9 +16,9 @@ const PARTS_INFO = {
     title: 'Radiómetro de Crookes',
     desc: 'Molinete de luz: un rotor de cuatro paletas bicolores gira dentro de una ampolla de vidrio con vacío parcial cuando recibe radiación.',
     lbl1: 'Piezas',
-    val1: '4 subensambles + fuente de luz',
+    val1: '4 subensambles + foco reflector',
     lbl2: 'Materiales',
-    val2: 'Vidrio, mica, aluminio, acero'
+    val2: 'Vidrio, mica, madera, acero'
   },
   bulb: {
     tag: '01 / RECINTO DE VACÍO',
@@ -34,10 +34,10 @@ const PARTS_INFO = {
     tag: '02 / ELEMENTO MOTRIZ',
     badge: '4 PALETAS',
     title: 'Rotor y paletas bicolores',
-    desc: 'Cuatro paletas de mica muy livianas, negras por una cara y plateadas por la otra, unidas por brazos de alambre a un capuchón de vidrio.',
+    desc: 'Molinete de cuatro brazos con paletas de mica muy livianas, pintadas de negro por un lado y de blanco por el otro, unidas a un capuchón de vidrio.',
     lbl1: 'Cara negra',
     val1: 'Absorbe ≈ 95 % de la luz',
-    lbl2: 'Cara plateada',
+    lbl2: 'Cara blanca',
     val2: 'Refleja la mayor parte'
   },
   pivot: {
@@ -52,23 +52,23 @@ const PARTS_INFO = {
   },
   base: {
     tag: '04 / SOPORTE',
-    badge: 'MADERA Y LATÓN',
-    title: 'Peana de madera',
-    desc: 'Base torneada con un anillo de latón que sujeta el cuello de la ampolla y mantiene el eje de giro vertical.',
-    lbl1: 'Material',
-    val1: 'Madera barnizada',
-    lbl2: 'Sujeción',
-    val2: 'Anillo de latón'
+    badge: 'MADERA LACADA',
+    title: 'Tablero y peana',
+    desc: 'Tablero de madera lacada color caoba donde van el radiómetro y el foco. La ampolla se apoya sobre una peana redonda de madera con fieltro celeste.',
+    lbl1: 'Tablero',
+    val1: 'Madera lacada color caoba',
+    lbl2: 'Peana',
+    val2: 'Madera con fieltro celeste'
   },
   lamp: {
-    tag: '05 / FUENTE DE RADIACIÓN',
-    badge: 'NO ES PARTE DEL APARATO',
-    title: 'Linterna del visitante',
-    desc: 'Cualquier fuente de luz sirve: el sol, un foco o la linterna del celular. En el simulador puedes regular su intensidad y apagarla.',
+    tag: '05 / FUENTE DE CALOR RADIANTE',
+    badge: 'FOCO REFLECTOR',
+    title: 'Foco reflector',
+    desc: 'Reflector negro con interior blanco, montado en un soporte orientable y dirigido hacia la ampolla. Su foco encendido da el calor radiante que mueve el molinete.',
     lbl1: 'Rango simulado',
     val1: '0 – 1000 W/m²',
-    lbl2: 'Sol directo',
-    val2: '≈ 1000 W/m²'
+    lbl2: 'También sirve',
+    val2: 'Sol o linterna del celular'
   }
 };
 
@@ -141,7 +141,7 @@ class App {
     document.getElementById('panel-teardown').hidden = !isTeardown;
     document.getElementById('stage-hint').textContent = isTeardown
       ? 'Toca una pieza · Arrastra para girar'
-      : 'Arrastra para girar · Toca la linterna';
+      : 'Arrastra para girar · Toca el foco';
 
     if (isTeardown) {
       const range = document.getElementById('teardown-range');
@@ -314,6 +314,20 @@ class App {
   /* ---------- Vitrina ---------- */
   bindVitrina() {
     const img = document.getElementById('showcase-img');
+    const caption = document.getElementById('showcase-caption');
+    const expand = document.getElementById('btn-expand-photo');
+    const thumbs = document.querySelectorAll('.thumb-btn');
+    thumbs.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        thumbs.forEach((b) => b.classList.toggle('active', b === btn));
+        img.hidden = false;
+        img.src = btn.dataset.src;
+        img.alt = btn.dataset.caption;
+        caption.textContent = btn.dataset.caption;
+        if (expand) expand.href = btn.dataset.src;
+        this.sound.playCrankClick(720);
+      })
+    );
     const placeholder = document.getElementById('photo-placeholder');
     const showPlaceholder = () => {
       img.hidden = true;
