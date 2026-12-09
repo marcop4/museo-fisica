@@ -98,7 +98,7 @@
       "sala": "Electricidad",
       "salaId": "electricidad",
       "estado": "activa",
-     "ruta_simulador": "./van-de-graaff/dist/",
+     "ruta_simulador": "./van-de-graaff/",
       "imagen": "./assets/img/van-de-graaff/vista-objeto.jpg",
       "imagenes": [
         { "src": "./assets/img/van-de-graaff/vista-objeto.jpg", "caption": "Vista frontal en vitrina" },
