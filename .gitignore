@@ -6,3 +6,5 @@ _site/
 *.log
 .env
 .env.local
+# Evitar lockfile huérfano en la raíz (rompe npm ci automático en Cloudflare Workers)
+/package-lock.json
