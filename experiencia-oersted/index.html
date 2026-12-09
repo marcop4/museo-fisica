@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e0c">
+  <meta name="description" content="Explora la maqueta del Museo Itinerante y descubre por qué una corriente eléctrica desvía una brújula.">
+  <title>Experiencia de Oersted · Museo Itinerante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="museum-link" href="../"><span aria-hidden="true">←</span> Museo Itinerante</a>
+      <a class="text-link" href="../objeto/?id=experiencia-oersted">Ficha y curador <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero">
+      <p class="eyebrow">Electromagnetismo · EXP. 11</p>
+      <h1>Experiencia de Oersted</h1>
+      <p class="intro">Un alambre, una corriente y una brújula. Explora la maqueta de la vitrina y reproduce el experimento que conectó la electricidad con el magnetismo.</p>
+    </div>
+
+    <section class="experiment" aria-labelledby="experiment-title">
+      <h2 class="sr-only" id="experiment-title">Modelo 3D y laboratorio</h2>
+      <div class="experiment-head">
+        <div class="segmented modes" role="group" aria-label="Modo de exploración">
+          <button type="button" data-mode="maqueta" aria-pressed="true" aria-controls="exhibit-panel">Maqueta</button>
+          <button type="button" data-mode="laboratorio" aria-pressed="false" aria-controls="lab-panel">Laboratorio</button>
+        </div>
+        <div class="segmented camera" role="group" aria-label="Vista del modelo">
+          <button type="button" data-view="perspectiva" aria-pressed="true">Perspectiva</button>
+          <button type="button" data-view="superior" aria-pressed="false">Desde arriba</button>
+        </div>
+      </div>
+      <div class="experiment-grid">
+        <div class="stage">
+          <div id="scene" class="scene"></div>
+          <div id="scene-fallback" class="scene-fallback" hidden>
+            <img id="exhibit-fallback" src="./images/maqueta.jpg" width="623" height="415" alt="Tablero de la vitrina, con tres brújulas alineadas, un conductor y una bombilla">
+            <div id="lab-fallback" class="compass-fallback" aria-hidden="true" hidden>
+              <span>N</span><span>E</span><span>S</span><span>O</span>
+              <div id="fallback-needle"></div>
+            </div>
+          </div>
+          <p class="stage-caption" id="stage-caption">Arrastra para girar · Desplaza o pellizca para acercar</p>
+        </div>
+
+        <aside class="inspector" id="exhibit-panel" aria-labelledby="parts-title">
+          <h3 id="parts-title">Partes de la maqueta</h3>
+          <p class="quiet">Selecciona una pieza en el modelo o en la lista.</p>
+          <div class="part-list" role="group" aria-label="Componentes de la vitrina">
+            <button type="button" data-part="brujulas" aria-pressed="true">Brújulas <span aria-hidden="true">↗</span></button>
+            <button type="button" data-part="conductor" aria-pressed="false">Conductor <span aria-hidden="true">↗</span></button>
+            <button type="button" data-part="bombilla" aria-pressed="false">Bombilla <span aria-hidden="true">↗</span></button>
+            <button type="button" data-part="terminales" aria-pressed="false">Terminales <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="part-detail" aria-live="polite">
+            <h4 id="part-name">Brújulas</h4>
+            <p id="part-description">El tablero tiene tres brújulas. La aguja de cada una responde al campo magnético en su posición. En el laboratorio se observa el efecto con una sola brújula ampliada.</p>
+          </div>
+          <button class="primary" type="button" id="open-lab">Probar el experimento <span aria-hidden="true">→</span></button>
+        </aside>
+
+        <aside class="inspector lab" id="lab-panel" aria-labelledby="lab-title" hidden>
+          <h3 id="lab-title">Desvía la aguja</h3>
+          <p class="quiet">Modelo de un alambre norte–sur y una brújula.</p>
+          <button class="power" type="button" id="power" aria-pressed="false"><span id="power-label">Encender corriente</span><span class="power-indicator" aria-hidden="true"></span></button>
+          <div class="control-grid">
+            <fieldset>
+              <legend>Corriente hacia</legend>
+              <div class="segmented">
+                <button type="button" data-direction="1" aria-pressed="true">Norte</button>
+                <button type="button" data-direction="-1" aria-pressed="false">Sur</button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Alambre</legend>
+              <div class="segmented">
+                <button type="button" data-position="arriba" aria-pressed="true">Arriba</button>
+                <button type="button" data-position="abajo" aria-pressed="false">Abajo</button>
+              </div>
+            </fieldset>
+          </div>
+          <div class="range">
+            <label for="current">Intensidad <output for="current" id="current-value">1,0 A</output></label>
+            <input id="current" type="range" min="0.2" max="2" step="0.1" value="1">
+          </div>
+          <div class="range">
+            <label for="distance">Distancia <output for="distance" id="distance-value">1,0 cm</output></label>
+            <input id="distance" type="range" min="1" max="5" step="0.5" value="1">
+          </div>
+          <label class="check"><input id="field" type="checkbox" checked> Mostrar líneas de campo</label>
+          <div class="readout">
+            <div><span>Campo del alambre</span><strong id="wire-field">0,0 µT</strong></div>
+            <div><span>Desviación de la aguja</span><strong id="needle-angle">0,0°</strong></div>
+          </div>
+          <p class="readout-note" id="result" role="status">Sin corriente, la aguja apunta al norte magnético.</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="below">
+      <section class="explanation" aria-labelledby="principle-title">
+        <p class="eyebrow">El descubrimiento · 1820</p>
+        <h2 id="principle-title">¿Por qué gira la aguja?</h2>
+        <p>Hans Christian Ørsted observó que una corriente desvía una aguja imantada cercana. Al circular, la corriente produce un campo magnético alrededor del alambre. La aguja se orienta en la dirección que resulta al combinar el campo del alambre con el campo terrestre horizontal.</p>
+        <div class="equation">
+          <span class="formula">B = μ₀ |I| / (2πr)</span>
+          <span>Campo alrededor de un tramo recto largo</span>
+        </div>
+        <p>Apunta el pulgar derecho en el sentido de la corriente. Los dedos curvados indican el sentido del campo. Si inviertes la corriente, inviertes el campo del alambre.</p>
+        <p class="quiet">El laboratorio usa un campo terrestre horizontal de 20 µT como ejemplo y un alambre recto ideal. Los resultados son simulados.</p>
+        <p class="sources"><a href="https://library.si.edu/digital-library/book/experimentacirc00orst">Publicación de 1820</a><a href="https://openstax.org/books/university-physics-volume-2/pages/12-2-magnetic-field-due-to-a-thin-straight-wire">Modelo del campo magnético</a></p>
+      </section>
+      <section class="gallery" aria-labelledby="gallery-title">
+        <p class="eyebrow">CPU · UNSM · Tarapoto</p>
+        <h2 id="gallery-title">La vitrina del museo</h2>
+        <div class="gallery-grid">
+          <figure>
+            <a href="./images/maqueta.jpg"><img src="./images/maqueta.jpg" width="623" height="415" loading="lazy" alt="Fotografía de la maqueta con tres brújulas y una bombilla sobre el tablero"></a>
+            <figcaption>Maqueta original</figcaption>
+          </figure>
+          <figure>
+            <a href="./images/cartel.jpg"><img src="./images/cartel.jpg" width="790" height="938" loading="lazy" alt="Cartel titulado Experiencia de Oersted, con una explicación del descubrimiento de 1820"></a>
+            <figcaption>Cédula de la vitrina</figcaption>
+          </figure>
+        </div>
+        <a class="text-link" href="../objeto/?id=experiencia-oersted">Preguntar al curador <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

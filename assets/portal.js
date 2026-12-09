@@ -151,6 +151,22 @@ async function init() {
     return;
   }
 
+  const countByWing = new Map();
+  for (const { salaId } of allObjects) {
+    countByWing.set(salaId, (countByWing.get(salaId) ?? 0) + 1);
+  }
+
+  wingJumpBtns.forEach((btn) => {
+    const count = countByWing.get(btn.dataset.wingJump) ?? 0;
+    btn.querySelector('.crest-qty').textContent = `${String(count).padStart(2, '0')} →`;
+  });
+
+  filterBtns.forEach((btn) => {
+    const wing = btn.dataset.filter;
+    const count = wing === 'todas' ? allObjects.length : (countByWing.get(wing) ?? 0);
+    btn.querySelector('.pill-n').textContent = count;
+  });
+
   if (navCountEl) {
     navCountEl.innerHTML = `<span class="pill-dot" aria-hidden="true"></span><span>${allObjects.length} Maquetas · QR + IA</span>`;
   }

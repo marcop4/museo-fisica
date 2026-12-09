@@ -1,19 +1,19 @@
 /**
  * chatbot-config.js
  * Configuración híbrida sin API keys en el repositorio:
- *  - En Cloudflare Workers (*.workers.dev o dominio propio): consulta automáticamente /api/chat
- *    (usa GROQ_API_KEY o GEMINI_API_KEY guardada en Secrets de Cloudflare Workers).
- *  - En Netlify (*.netlify.app): consulta /.netlify/functions/chat.
- *  - En local (127.0.0.1 / localhost) o GitHub Pages: cae automáticamente al motor RAG local.
+ *  - En Cloudflare Workers / Pages (*.workers.dev, *.pages.dev o dominio propio): consulta /api/chat
+ *  - En Netlify (*.netlify.app): consulta /.netlify/functions/chat
+ *  - En local (127.0.0.1 / localhost) o GitHub Pages: cae automáticamente al motor RAG TF-IDF local.
  */
-const host = typeof window !== 'undefined' ? window.location.hostname : '';
+const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
 
 const isStaticOnlyHost =
-  host === '127.0.0.1' ||
-  host === 'localhost' ||
-  host.endsWith('.github.io');
+  !hostname ||
+  hostname === '127.0.0.1' ||
+  hostname === 'localhost' ||
+  hostname.endsWith('.github.io');
 
-const isNetlifyHost = host.endsWith('.netlify.app');
+const isNetlifyHost = hostname.endsWith('.netlify.app');
 
 const defaultEndpoint = isStaticOnlyHost
   ? null
