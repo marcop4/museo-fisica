@@ -1,9 +1,9 @@
 /**
  * functions/api/chat.js
- * Cloudflare Pages Function para el Curador IA del Museo Itinerante (CPU — UNSM).
+ * Cloudflare Pages / Workers Function para el Curador IA del Museo Itinerante (CPU — UNSM).
  *
- * Variables de entorno en Cloudflare Pages (Settings -> Environment variables):
- *  - GROQ_API_KEY   -> Llama 3.3 70B Versatile (gratuito, sin tarjeta, ultrarrápido)
+ * Variables de entorno en Cloudflare Workers (Settings -> Variables and Secrets -> Secret):
+ *  - GROQ_API_KEY   -> Groq (gratuito, con rotación automática ante HTTP 429 entre modelos)
  *  - GEMINI_API_KEY -> Google Gemini (respaldo gratuito opcional)
  */
 
@@ -22,79 +22,133 @@ function sanitizeKey(raw) {
   return String(raw || '').trim().replace(/^["']|["']$/g, '');
 }
 
-let cachedGroqModel = null;
+/** Limpia cualquier rastro de LaTeX crudo si el modelo desobedece las reglas de formato */
+function cleanLatex(text) {
+  return String(text || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
+    .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+    .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+    .replace(/\\cdot/g, '·')
+    .replace(/\\times/g, '×')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\theta/g, 'θ')
+    .replace(/\\mu/g, 'μ')
+    .replace(/\\tau/g, 'τ')
+    .replace(/\\Delta/g, 'Δ')
+    .replace(/\\sin/g, 'sen')
+    .replace(/\\cos/g, 'cos')
+    .replace(/\\_/g, '_')
+    .replace(/[{}]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 
-async function pickGroqModel(apiKey, env) {
-  if (env?.GROQ_MODEL) return env.GROQ_MODEL;
-  if (cachedGroqModel) return cachedGroqModel;
+let cachedGroqModels = null;
+let cachedAt = 0;
 
-  const res = await fetch('https://api.groq.com/openai/v1/models', {
-    headers: { Authorization: `Bearer ${apiKey}` }
-  });
-  if (res.ok) {
-    const data = await res.json();
-    const ids = (data?.data || [])
-      .map((m) => m.id)
-      .filter((id) => id && !/whisper|tts|guard|embed|moderation|audio|prompt-guard|safeguard/i.test(id));
+async function getGroqCandidateModels(apiKey, env) {
+  if (env?.GROQ_MODEL) return [env.GROQ_MODEL];
 
-    const preferred = [
-      'llama-3.3-70b-versatile',
-      'meta-llama/llama-4-maverick-17b-128e-instruct',
-      'meta-llama/llama-4-scout-17b-16e-instruct',
-      'llama-3.1-8b-instant',
-      'openai/gpt-oss-20b',
-      'openai/gpt-oss-120b',
-      'qwen/qwen3-32b'
-    ];
-    for (const p of preferred) {
-      if (ids.includes(p)) {
-        cachedGroqModel = p;
-        return p;
+  const now = Date.now();
+  if (cachedGroqModels && cachedGroqModels.length && now - cachedAt < 10 * 60 * 1000) {
+    return cachedGroqModels;
+  }
+
+  const preferredOrder = [
+    'llama-3.3-70b-versatile',
+    'llama-3.1-8b-instant',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'gemma2-9b-it',
+    'qwen/qwen3-32b',
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b'
+  ];
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${apiKey}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const available = (data?.data || [])
+        .map((m) => m.id)
+        .filter((id) => id && !/whisper|tts|guard|embed|moderation|audio|prompt-guard|safeguard|orpheus|playai|compound/i.test(id));
+
+      const ordered = [];
+      for (const p of preferredOrder) {
+        if (available.includes(p)) ordered.push(p);
+      }
+      for (const id of available) {
+        if (!ordered.includes(id) && /llama|qwen|gemma|mixtral|gpt|deepseek|kimi|mistral/i.test(id)) {
+          ordered.push(id);
+        }
+      }
+      if (ordered.length) {
+        cachedGroqModels = ordered;
+        cachedAt = now;
+        return ordered;
       }
     }
-    const anyChat = ids.find((id) => /llama|qwen|gemma|mixtral|gpt|deepseek|kimi/i.test(id)) || ids[0];
-    if (anyChat) {
-      cachedGroqModel = anyChat;
-      return anyChat;
-    }
-  }
-  return 'llama-3.1-8b-instant';
+  } catch (_) {}
+
+  return ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile'];
 }
 
 async function callGroq(apiKey, systemPrompt, messages, maxTokens, env) {
-  const model = await pickGroqModel(apiKey, env);
-  const isReasoning = /gpt-oss|qwen3|deepseek|r1/i.test(model);
-  const payload = {
-    model,
-    temperature: 0.45,
-    max_tokens: isReasoning ? Math.max(maxTokens, 900) : maxTokens,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      ...messages.slice(-8)
-    ]
-  };
-  if (/gpt-oss/i.test(model)) {
-    payload.reasoning_effort = 'low';
-  }
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`
-    },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) {
-    cachedGroqModel = null;
+  const models = await getGroqCandidateModels(apiKey, env);
+  let lastErr = 'Groq error';
+
+  // Probar hasta 5 modelos distintos en rotación automática si alguno responde 429 (rate limit) o 503
+  for (const model of models.slice(0, 5)) {
+    const isReasoning = /gpt-oss|qwen3|deepseek|r1/i.test(model);
+    const payload = {
+      model,
+      temperature: 0.45,
+      max_tokens: isReasoning ? Math.max(maxTokens, 700) : maxTokens,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        ...messages.slice(-8)
+      ]
+    };
+    if (/gpt-oss/i.test(model)) {
+      payload.reasoning_effort = 'low';
+    }
+
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const raw = data?.choices?.[0]?.message?.content || '';
+      const reply = cleanLatex(raw);
+      if (reply) {
+        return { reply, provider: 'Curador IA', model };
+      }
+      lastErr = `Groq (${model}) empty reply`;
+      continue;
+    }
+
     let detail = '';
     try { detail = (await res.json())?.error?.message || ''; } catch (_) {}
-    throw new Error(`Groq (${model}) HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`);
+    lastErr = `Groq (${model}) HTTP ${res.status}${detail ? ': ' + detail.slice(0, 120) : ''}`;
+
+    // Si es clave inválida (401/403), no tiene sentido rotar modelos
+    if (res.status === 401 || res.status === 403) break;
+    // Si es 429 (rate limit), 500, 502, 503 o 404, continuar automáticamente al siguiente modelo
   }
-  const data = await res.json();
-  const raw = data?.choices?.[0]?.message?.content || '';
-  const reply = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-  if (!reply) throw new Error(`Groq (${model}) empty reply`);
-  return { reply, provider: 'Curador IA' };
+
+  throw new Error(lastErr);
 }
 
 function normalizeGeminiContents(messages) {
@@ -147,8 +201,9 @@ async function callGemini(apiKey, systemPrompt, messages, env) {
 
     if (res.ok) {
       const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (reply) return { reply, provider: 'Gemini' };
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const reply = cleanLatex(raw);
+      if (reply) return { reply, provider: 'Gemini', model };
       lastErr = `Gemini (${model}) empty reply`;
       continue;
     }
@@ -174,7 +229,7 @@ export async function onRequest(context) {
 
   let body;
   try {
-    body = await request.json();
+    body = await reqJson(request);
   } catch {
     return jsonResp(400, { error: 'Invalid JSON body' });
   }
@@ -224,6 +279,17 @@ export async function onRequest(context) {
     const out = await callGemini(geminiKey, fullSystem, cleanMessages, env);
     return jsonResp(200, out);
   } catch (err) {
+    // Si Groq falló y también hay GEMINI_API_KEY configurada, usar Gemini como respaldo antes de caer a offline
+    if (groqKey && geminiKey) {
+      try {
+        const out = await callGemini(geminiKey, fullSystem, cleanMessages, env);
+        return jsonResp(200, out);
+      } catch (_) {}
+    }
     return jsonResp(200, { fallback: true, reason: err.message, hasGroq: Boolean(groqKey) });
   }
+}
+
+async function reqJson(request) {
+  return await request.json();
 }

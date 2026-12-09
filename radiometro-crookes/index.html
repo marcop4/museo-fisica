@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="description" content="Simulador 3D interactivo del Radiómetro de Crookes del Museo de Física Experimental (UNSM): luz, vacío parcial y transpiración térmica." />
+  <meta name="theme-color" content="#0d0b0a" />
+  <meta name="color-scheme" content="dark" />
+  <title>Radiómetro de Crookes · Simulador 3D · Museo de Física</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a34a' stroke-width='2'><circle cx='12' cy='10' r='7'/><path d='M12 17v5M8 22h8M12 6v8M8 10h8'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/radiometro.css" />
+</head>
+<body class="exhibit-body">
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="../" class="topbar-link primary-back" title="Volver al Hall Principal del Museo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Museo</span>
+        </a>
+        <a href="../objeto/?id=radiometro-crookes" class="topbar-link" title="Volver al Chat IA del Radiómetro de Crookes">
+          <span>Chat IA</span>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="#vitrina" class="icon-pill" title="Ver la vitrina real">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span class="btn-label">Vitrina</span>
+        </a>
+        <button type="button" class="icon-pill icon-only" id="btn-toggle-sound" aria-label="Alternar sonido" aria-pressed="true" title="Alternar sonido">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell" id="top">
+    <section class="exhibit-hero" aria-labelledby="exhibit-title">
+      <p class="hero-eyebrow">EXP. 06 · TERMODINÁMICA · W. CROOKES, 1873</p>
+      <h1 class="exhibit-title" id="exhibit-title">Radiómetro de Crookes</h1>
+      <nav class="section-nav" aria-label="Secciones de esta exhibición">
+        <a href="#simulador" class="section-nav-link active">Simulador 3D</a>
+        <a href="#principio" class="section-nav-link">Cómo funciona</a>
+        <a href="#vitrina" class="section-nav-link">Vitrina real</a>
+      </nav>
+    </section>
+
+    <!-- BLOQUE PRINCIPAL: VISOR 3D + CONTROLES -->
+    <section class="workbench-grid" id="simulador" aria-label="Simulador 3D interactivo">
+      <div class="stage-card">
+        <div class="stage-viewport-wrap">
+          <div class="stage-viewport" id="three-stage-container" aria-label="Modelo 3D interactivo del Radiómetro de Crookes">
+            <p class="webgl-fallback" id="webgl-fallback" hidden>
+              El modelo 3D requiere WebGL en este navegador. Puedes leer cómo funciona el radiómetro más abajo.
+            </p>
+          </div>
+
+          <div class="stage-overlay">
+            <span class="stage-hint" id="stage-hint">Arrastra para girar · Toca el foco</span>
+            <div class="cam-controls" role="group" aria-label="Controles de cámara">
+              <button type="button" class="cam-btn" id="btn-cam-in" aria-label="Acercar modelo">+</button>
+              <button type="button" class="cam-btn" id="btn-cam-out" aria-label="Alejar modelo">−</button>
+              <button type="button" class="cam-btn cam-reset" id="btn-cam-reset" aria-label="Restablecer vista">Centrar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="telemetry-strip" aria-label="Lecturas físicas en tiempo real">
+          <div class="tele-mini">
+            <span class="tele-k">Luz</span>
+            <span class="tele-v gold" id="lbl-tele-light">600 W/m²</span>
+          </div>
+          <div class="tele-mini">
+            <span class="tele-k">ΔT caras</span>
+            <span class="tele-v force" id="lbl-tele-dt">0.0 K</span>
+          </div>
+          <div class="tele-mini">
+            <span class="tele-k">Giro</span>
+            <span class="tele-v" id="lbl-tele-rpm">0 rpm</span>
+          </div>
+          <div class="tele-mini">
+            <span class="tele-k">λ libre</span>
+            <span class="tele-v verdigris" id="lbl-tele-lambda">6.8 mm</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-card" aria-label="Controles de la maqueta">
+        <div class="mode-tabs" role="tablist" aria-label="Modo del simulador">
+          <button type="button" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-lab" id="tab-lab" data-mode="lab">Laboratorio</button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-teardown" id="tab-teardown" data-mode="teardown">Despiece 3D</button>
+        </div>
+
+        <!-- PANEL 1: LABORATORIO -->
+        <div class="mode-panel" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
+          <div class="actions-bar">
+            <button type="button" class="act-btn primary act-main" id="btn-light" aria-pressed="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+              <span id="btn-light-label">Apagar</span>
+            </button>
+            <button type="button" class="act-btn" id="btn-brake" title="Detener el rotor con la mano (simulado)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              <span>Frenar</span>
+            </button>
+            <button type="button" class="act-btn" id="btn-molecules" aria-pressed="false" title="Mostrar las moléculas de gas dentro de la ampolla">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+              <span>Moléculas</span>
+            </button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label class="ctrl-label" for="slider-intensity">Intensidad de la luz</label>
+              <span class="ctrl-value" id="lbl-intensity">600 W/m²</span>
+            </div>
+            <div class="slider-row">
+              <button type="button" class="step-btn" id="btn-int-minus" aria-label="Menos luz">−</button>
+              <input type="range" min="0" max="1000" step="10" value="600" class="range-input" id="slider-intensity" />
+              <button type="button" class="step-btn" id="btn-int-plus" aria-label="Más luz">+</button>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn intensity-preset" data-intensity="60">Celular</button>
+              <button type="button" class="preset-btn intensity-preset" data-intensity="250">Linterna</button>
+              <button type="button" class="preset-btn intensity-preset active" data-intensity="600">Foco</button>
+              <button type="button" class="preset-btn intensity-preset" data-intensity="1000">Sol</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-head">
+              <label class="ctrl-label" for="slider-pressure">Presión dentro de la ampolla</label>
+              <span class="ctrl-value" id="lbl-pressure">1.0 Pa</span>
+            </div>
+            <div class="slider-row">
+              <span class="range-end">vacío</span>
+              <input type="range" min="-3" max="5.005" step="0.05" value="0" class="range-input" id="slider-pressure" />
+              <span class="range-end">aire</span>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn pressure-preset" data-pressure="0.001">Alto vacío</button>
+              <button type="button" class="preset-btn pressure-preset active" data-pressure="1">De fábrica</button>
+              <button type="button" class="preset-btn pressure-preset" data-pressure="10">Con fuga</button>
+              <button type="button" class="preset-btn pressure-preset" data-pressure="101325">Aire</button>
+            </div>
+            <p class="regime-note" id="lbl-regime" aria-live="polite">Gas enrarecido: régimen ideal para la transpiración térmica</p>
+          </div>
+        </div>
+
+        <!-- PANEL 2: DESPIECE -->
+        <div class="mode-panel" id="panel-teardown" role="tabpanel" aria-labelledby="tab-teardown" hidden>
+          <div class="ctrl-group no-border">
+            <div class="ctrl-head">
+              <label class="ctrl-label" for="teardown-range">Despiece</label>
+              <span class="ctrl-value" id="lbl-teardown-pct">100%</span>
+            </div>
+            <div class="teardown-bar">
+              <button type="button" class="mini-act-btn" id="btn-teardown-assemble">Armar</button>
+              <input type="range" min="0" max="1" step="0.01" value="1" class="range-input" id="teardown-range" />
+              <button type="button" class="mini-act-btn primary" id="btn-teardown-explode">Desarmar</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="parts-grid">
+              <button type="button" class="part-pill active full-span" data-part="all">Vista general (todas)</button>
+              <button type="button" class="part-pill" data-part="bulb">Ampolla de vidrio</button>
+              <button type="button" class="part-pill" data-part="rotor">Rotor y paletas</button>
+              <button type="button" class="part-pill" data-part="pivot">Aguja pivote</button>
+              <button type="button" class="part-pill" data-part="base">Base</button>
+              <button type="button" class="part-pill full-span" data-part="lamp">Fuente de luz</button>
+            </div>
+          </div>
+
+          <div class="inspector-box" id="teardown-inspector" aria-live="polite">
+            <div class="insp-meta">
+              <span class="insp-tag" id="insp-tag">00 / ENSAMBLE COMPLETO</span>
+              <span class="insp-badge" id="insp-badge">VISTA GENERAL</span>
+            </div>
+            <h2 class="insp-title" id="insp-title">Radiómetro de Crookes</h2>
+            <p class="insp-desc" id="insp-desc"></p>
+            <div class="insp-specs">
+              <div class="insp-spec">
+                <span class="insp-k" id="insp-lbl-1"></span>
+                <span class="insp-v" id="insp-val-1"></span>
+              </div>
+              <div class="insp-spec">
+                <span class="insp-k" id="insp-lbl-2"></span>
+                <span class="insp-v" id="insp-val-2"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECCIÓN 2: CÓMO FUNCIONA -->
+    <section class="content-section" id="principio" aria-labelledby="principio-title">
+      <div class="section-heading">
+        <span class="section-kicker">01 · Fundamento físico</span>
+        <h2 class="section-title" id="principio-title">Cómo funciona el radiómetro</h2>
+      </div>
+
+      <div class="info-grid">
+        <article class="surface-card">
+          <h3 class="card-h3">¿Lo empuja la luz? No exactamente</h3>
+          <p class="card-text">
+            La explicación que parece obvia es que la luz «empuja» las paletas. Pero la presión de la luz empuja más a la cara <strong>blanca</strong>, porque la refleja, y el rotor gira al revés: con la cara <strong>negra</strong> quedándose atrás. Lo que lo mueve es el <strong>calor</strong>.
+          </p>
+          <div class="formula-block">
+            <code class="formula-main">F<sub>term</sub> ∝ ΔT · L<sub>borde</sub></code>
+            <span class="formula-note">Funciona mejor cuando el recorrido libre medio λ del gas se parece al tamaño de la paleta (≈ 1 Pa).</span>
+          </div>
+          <p class="card-text">
+            Con la luz que tiene ahora el simulador, la presión de radiación sobre las cuatro paletas es de apenas <strong id="lbl-rad-force">0.3</strong> nanonewtons: muy poco para vencer el roce de la aguja. Por eso, con un vacío casi perfecto, el radiómetro se queda quieto.
+          </p>
+          <div class="spec-strip">
+            <div class="spec-chip">
+              <span class="spec-k">Paletas</span>
+              <span class="spec-v">4 · negra / blanca</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-k">Presión interna</span>
+              <span class="spec-v">≈ 1 Pa</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-k">Energía</span>
+              <span class="spec-v">Solo luz</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="surface-card">
+          <h3 class="card-h3">La transpiración térmica, paso a paso</h3>
+          <ol class="mech-list">
+            <li>
+              <span class="mech-letter">A</span>
+              <div><strong>Absorción desigual:</strong> la cara negra absorbe casi toda la luz y se calienta; la blanca la refleja y queda más fría.</div>
+            </li>
+            <li>
+              <span class="mech-letter">B</span>
+              <div><strong>Gas enrarecido:</strong> dentro de la ampolla queda muy poco aire, así que las moléculas viajan varios milímetros sin chocar entre sí.</div>
+            </li>
+            <li>
+              <span class="mech-letter">C</span>
+              <div><strong>Flujo por los bordes:</strong> cerca del borde de cada paleta el gas se desliza del lado frío al lado caliente, y la reacción empuja la cara negra hacia atrás.</div>
+            </li>
+            <li>
+              <span class="mech-letter">D</span>
+              <div><strong>Rotor casi sin roce:</strong> el capuchón de vidrio descansa sobre una aguja de acero, así que una fuerza diminuta basta para hacerlo girar.</div>
+            </li>
+          </ol>
+          <p class="card-text">En la cédula del museo este efecto aparece como <strong>arrastramiento termal</strong>.</p>
+          <div class="callout-box">
+            <strong>Pruébalo en el simulador:</strong> pon la presión en «Aire» y el rotor se frena; en «Alto vacío» tampoco gira. Solo funciona en el punto medio.
+          </div>
+        </article>
+
+        <article class="surface-card">
+          <h3 class="card-h3">Un juguete que confundió a los científicos</h3>
+          <p class="card-text">
+            William Crookes lo construyó en 1873 mientras estudiaba el vacío, y al principio pensó que demostraba la presión de la luz. La explicación correcta llegó años después: en 1879 Osborne Reynolds describió la transpiración térmica y James Clerk Maxwell, en uno de sus últimos trabajos, calculó las fuerzas del gas en los bordes de las paletas.
+          </p>
+          <div class="callout-box">
+            <strong>Dato curioso:</strong> si lo metes al congelador y lo sacas, gira al revés por un rato, porque ahora la cara negra se enfría más rápido que la blanca.
+          </div>
+        </article>
+
+        <article class="surface-card">
+          <h3 class="card-h3">Qué observar frente a la vitrina</h3>
+          <ol class="mech-list">
+            <li>
+              <span class="mech-letter">1</span>
+              <div>Con el foco reflector encendido (o la linterna del celular), fíjate hacia dónde gira: la cara negra siempre va detrás.</div>
+            </li>
+            <li>
+              <span class="mech-letter">2</span>
+              <div>Acerca y aleja la luz: más intensidad, más diferencia de temperatura y más velocidad.</div>
+            </li>
+            <li>
+              <span class="mech-letter">3</span>
+              <div>Tapa la luz con la mano y mira cómo el rotor pierde velocidad poco a poco por el roce.</div>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: VITRINA REAL -->
+    <section class="content-section" id="vitrina" aria-labelledby="vitrina-title">
+      <div class="section-heading">
+        <span class="section-kicker">02 · Registro fotográfico de sala</span>
+        <h2 class="section-title" id="vitrina-title">La vitrina real del museo</h2>
+      </div>
+
+      <div class="vitrina-grid">
+        <div class="surface-card photo-card">
+          <div class="photo-frame" id="photo-frame">
+            <img src="./images/maqueta.jpg" alt="Radiómetro de Crookes y foco reflector sobre el tablero de la vitrina" id="showcase-img" />
+            <div class="photo-placeholder" id="photo-placeholder" hidden>
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="32" cy="26" r="17"/><path d="M32 43v8M24 57h16M26 51h12"/>
+                <path d="M32 14v16M24 22h16" stroke-dasharray="2 2"/>
+              </svg>
+              <span>Foto de la maqueta pendiente</span>
+            </div>
+          </div>
+          <p class="photo-caption" id="showcase-caption">Radiómetro de Crookes y foco reflector sobre el tablero de la vitrina.</p>
+          <div class="thumb-row" role="group" aria-label="Seleccionar fotografía de la vitrina">
+            <button type="button" class="thumb-btn active" data-src="./images/maqueta.jpg" data-caption="Radiómetro de Crookes y foco reflector sobre el tablero de la vitrina.">Vitrina</button>
+            <button type="button" class="thumb-btn" data-src="./images/foco-reflector.jpg" data-caption="El foco reflector apunta a la ampolla: se ven las paletas negras y blancas del molinete.">Foco y ampolla</button>
+            <button type="button" class="thumb-btn" data-src="./images/vista-lateral.jpg" data-caption="Vista lateral: la ampolla sobre su peana con fieltro celeste y el reflector orientable.">Vista lateral</button>
+            <button type="button" class="thumb-btn" data-src="./images/cedula.jpg" data-caption="Cédula informativa original colocada en la vitrina del museo.">Cédula</button>
+          </div>
+          <a href="./images/maqueta.jpg" target="_blank" rel="noopener" class="act-btn expand-btn" id="btn-expand-photo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>Ver foto en tamaño completo</span>
+          </a>
+        </div>
+
+        <aside class="surface-card plaque-card">
+          <span class="plaque-tag">Cédula informativa de sala</span>
+          <blockquote class="plaque-quote">
+            «Experimento que transforma energía radiante en energía mecánica. En un extremo observamos un molinete de cuatro brazos con una mica pintada de blanco por un lado y negro por el otro. El molinete está apoyado en el extremo de una aguja que le permite girar con muy poco rozamiento. Debe ser expuesto a una fuente de calor radiante como la que proviene de un foco encendido. Esto se debe a que al calentarse uno de los lados pintados del molinete, las moléculas del gas ubicadas en ese lado empiezan a moverse a una velocidad media más alta que los gases en el lado frío. Cuando estas moléculas golpean el borde del molinete, producirán una fuerza hacia el lado más frío de los brazos y empezará a moverse. A este efecto se le llamó arrastramiento termal.»
+          </blockquote>
+          <p class="plaque-foot">Museo de Física Experimental · CPU UNSM · Radiómetro sobre peana con fieltro y foco reflector.</p>
+          <a href="../objeto/?id=radiometro-crookes" class="act-btn primary plaque-cta">
+            <span>Preguntar al Curador IA</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="exhibit-footer">
+      <div class="footer-meta">
+        <strong>Museo Itinerante de Física · CPU UNSM</strong>
+        <span>EXP. 06 · Radiómetro de Crookes (Three.js + transpiración térmica)</span>
+      </div>
+      <div class="footer-links">
+        <a href="../">← Museo</a>
+        <a href="../objeto/?id=radiometro-crookes">Chat IA</a>
+        <a href="#top">Subir ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
