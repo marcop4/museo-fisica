@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Simulador 3D de la Ley de Charles: observa cómo cambia el volumen de un gas al variar su temperatura a presión constante.">
+  <meta name="description" content="Réplica 3D interactiva de la maqueta de dilatación de gases del Museo de Física de la UNSM.">
   <meta name="theme-color" content="#0d0b0a">
   <title>Dilatación de Gases · Museo de Física</title>
 </head>
@@ -16,7 +16,7 @@
     <div class="hero-copy">
       <p class="eyebrow">EXP. 10 · Termodinámica</p>
       <h1>Dilatación de Gases</h1>
-      <p class="hero-lead">Calienta el aire, sigue sus moléculas y observa cómo el émbolo convierte un cambio invisible de temperatura en un cambio visible de volumen.</p>
+      <p class="hero-lead">Calienta el aire del bulbo y observa cómo su expansión desplaza el indicador a lo largo del tubo capilar graduado de la maqueta real.</p>
     </div>
     <nav class="chapter-nav" aria-label="Recorrido de Dilatación de Gases">
       <a href="#principio">Cómo funciona</a>
@@ -31,11 +31,11 @@
         <p class="section-kicker">Ley de Charles · 1787</p>
         <h2 id="principio-title">Más temperatura, más volumen</h2>
       </div>
-      <p class="chapter-intro">A presión constante, el volumen de una cantidad fija de gas es directamente proporcional a su temperatura absoluta. Al calentarse, sus moléculas se mueven más rápido y empujan el émbolo hasta recuperar el equilibrio con la presión exterior.</p>
+      <p class="chapter-intro">A presión constante, el volumen de una cantidad fija de gas es directamente proporcional a su temperatura absoluta. En esta maqueta, el aire del bulbo se dilata y desplaza un indicador líquido dentro del tubo capilar sobre una escala graduada.</p>
       <ol class="cycle">
         <li><span>01</span><div><strong>Aportamos calor.</strong> La temperatura y la energía cinética promedio de las moléculas aumentan.</div></li>
-        <li><span>02</span><div><strong>Aumentan los choques.</strong> Las moléculas golpean el émbolo con mayor frecuencia e intensidad.</div></li>
-        <li><span>03</span><div><strong>El gas se expande.</strong> El émbolo sube hasta que la presión interior vuelve a igualar la presión exterior.</div></li>
+        <li><span>02</span><div><strong>El aire se dilata.</strong> Las moléculas se mueven más rápido y el gas necesita ocupar mayor volumen.</div></li>
+        <li><span>03</span><div><strong>El indicador avanza.</strong> El gas empuja la gota coloreada por el capilar y la escala permite medir el desplazamiento.</div></li>
       </ol>
       <div class="law-card">
         <div><span>Presión constante</span><strong>V₁ / T₁ = V₂ / T₂</strong></div>
@@ -48,13 +48,13 @@
         <div class="model-heading">
           <div>
             <p class="section-kicker">Experimento interactivo</p>
-            <h2 id="modelo-title">Cámara de gas con émbolo móvil</h2>
+            <h2 id="modelo-title">Maqueta de bulbo y tubo capilar</h2>
           </div>
           <p>Arrastra para rotar, usa la rueda para acercarte y cambia la temperatura desde el panel.</p>
         </div>
 
-        <div id="scene" aria-label="Modelo 3D interactivo de una cámara de gas con émbolo móvil">
-          <p id="fallback" hidden>El modelo 3D requiere WebGL. La relación entre temperatura y volumen puede consultarse en la explicación de esta página.</p>
+        <div id="scene" aria-label="Réplica 3D interactiva de la maqueta con bulbo de vidrio, manguera, escala y tubo capilar">
+          <p id="fallback" hidden>El modelo 3D requiere WebGL. La relación entre temperatura y desplazamiento puede consultarse en la explicación de esta página.</p>
           <div class="scene-badge" aria-hidden="true"><span></span> Presión exterior constante</div>
         </div>
 
@@ -82,13 +82,13 @@
 
         <div class="telemetry" aria-live="polite">
           <div class="telemetry-main">
-            <span>Volumen relativo</span>
-            <strong id="volume-ratio">1,000×</strong>
-            <small>referencia a 20 °C</small>
+            <span>Posición del indicador</span>
+            <strong id="indicator-position">10,0 cm</strong>
+            <small>lectura sobre la escala graduada</small>
           </div>
           <div class="telemetry-grid">
             <div><span>Temperatura</span><strong id="kelvin-value">293,15 K</strong></div>
-            <div><span>Variación</span><strong id="volume-change">0,0 %</strong></div>
+            <div><span>Volumen relativo</span><strong id="volume-ratio">1,000×</strong></div>
             <div><span>Presión</span><strong>1,00 atm</strong></div>
             <div><span>Moléculas</span><strong>Constante</strong></div>
           </div>
@@ -113,10 +113,10 @@
 
         <div id="parts" class="model-parts" role="group" aria-label="Explora las piezas">
           <button type="button" data-part="" aria-pressed="true">Vista general</button>
-          <button type="button" data-part="chamber" aria-pressed="false">Cámara hermética</button>
-          <button type="button" data-part="gas" aria-pressed="false">Gas y moléculas</button>
-          <button type="button" data-part="piston" aria-pressed="false">Émbolo y escala</button>
-          <button type="button" data-part="thermal" aria-pressed="false">Baño térmico</button>
+          <button type="button" data-part="reservoir" aria-pressed="false">Bulbo de vidrio</button>
+          <button type="button" data-part="connection" aria-pressed="false">Manguera y unión</button>
+          <button type="button" data-part="capillary" aria-pressed="false">Capilar y escala</button>
+          <button type="button" data-part="indicator" aria-pressed="false">Indicador líquido</button>
         </div>
 
         <div class="model-inspector">

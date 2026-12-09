@@ -260,7 +260,7 @@
       "salaId": "termodinamica",
       "estado": "activa",
       "ruta_simulador": "./dilatacion-gases/",
-      "imagen": null,
+      "imagen": "./assets/img/dilatacion-gases.webp",
       "formula": "V₁ / T₁ = V₂ / T₂  (Charles)",
       "firma": "Gesler",
       "descripcion": "Aparato neumático-térmico que hace visible la expansión volumétrica del aire y otros gases al incrementar su temperatura a presión constante.",
