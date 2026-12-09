@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Maqueta de acción y reacción de Newton</title>
+  <desc id="desc">Gabinete amarillo con carrito sobre riel, tubo rojo curvo, canastillas y manivela frontal.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#211e12"/><stop offset="1" stop-color="#090a09"/></linearGradient>
+    <linearGradient id="yellow" x2="1" y2="1"><stop stop-color="#f2d92c"/><stop offset="1" stop-color="#b79d08"/></linearGradient>
+    <linearGradient id="red" x2="1" y2="1"><stop stop-color="#d84b3b"/><stop offset="1" stop-color="#7f171a"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-opacity=".45"/></filter>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d4a34a" stroke-opacity=".08"/></pattern>
+  </defs>
+  <rect width="1200" height="680" fill="url(#bg)"/><rect width="1200" height="680" fill="url(#grid)"/>
+  <g filter="url(#shadow)">
+    <path d="M170 70h860v520H170z" fill="url(#yellow)" stroke="#f3d52a" stroke-width="18"/>
+    <path d="M170 540h860v85H170z" fill="#d6b817" stroke="#f0d025" stroke-width="10"/>
+    <rect x="275" y="155" width="220" height="230" rx="8" fill="#eee"/>
+    <path d="M275 330h220v55H275z" fill="#173e5e"/><path d="M335 172h160v50H335z" fill="#299cb3"/>
+    <g stroke="#4d5453" stroke-width="7"><path d="M310 246h145M310 270h155M310 294h130"/></g>
+    <g transform="translate(680 125)"><path d="M-64-36h128v76l-34 28h-60l-34-28z" fill="#8e2527"/><g stroke="#d94b48" stroke-width="5"><path d="M-55-25L55 30M-55 0L32 44M-25-34L58 8M-40-36V35M-10-36V57M20-36V56M50-36V34"/></g><rect x="-27" y="55" width="54" height="190" rx="20" fill="url(#red)"/><path d="M-31 80h62M-31 220h62" stroke="#cbd0cb" stroke-width="18"/></g>
+    <path d="M240 420h700" stroke="#302a27" stroke-width="30"/><path d="M250 405h680" stroke="#c4cdca" stroke-width="10"/><path d="M250 430h680" stroke="#848d8a" stroke-width="8"/>
+    <g transform="translate(615 393)"><rect x="-135" y="-8" width="300" height="30" rx="9" fill="#302624"/><rect x="-40" y="-25" width="180" height="28" fill="#7b1c20"/><circle cx="-105" cy="28" r="27" fill="#1b1918"/><circle cx="130" cy="28" r="27" fill="#1b1918"/><circle cx="-105" cy="28" r="10" fill="#aeb6b3"/><circle cx="130" cy="28" r="10" fill="#aeb6b3"/><path d="M0 10v110q0 85 90 85h90" fill="none" stroke="url(#red)" stroke-width="48" stroke-linecap="round"/><path d="M5 22v-55" stroke="#c44236" stroke-width="48"/><path d="M-60-30h250" stroke="#292321" stroke-width="22" stroke-linecap="round"/><circle cx="200" cy="-31" r="18" fill="#ece3c8"/></g>
+    <g transform="translate(965 392)" stroke="#c33735" fill="none"><path d="M0-60Q-70 0 0 60" stroke-width="13"/><path d="M0-55L0 55M-15-52L-15 52M-30-45L-30 45M-45-32L-45 32" stroke-width="5"/></g>
+    <g transform="translate(590 570)"><circle r="18" fill="#272321"/><path d="M0 0l55 42" stroke="#78817e" stroke-width="13"/><path d="M55 42l26 20" stroke="#181716" stroke-width="22" stroke-linecap="round"/><path d="M-55-14a72 72 0 01110 0" fill="none" stroke="#2ea6ba" stroke-width="14"/></g>
+  </g>
+  <path d="M640 348h100" stroke="#55c2c7" stroke-width="10"/><path d="M750 348l-28-18v36z" fill="#55c2c7"/><path d="M590 348H490" stroke="#f0d631" stroke-width="10"/><path d="M480 348l28-18v36z" fill="#f0d631"/>
+</svg>

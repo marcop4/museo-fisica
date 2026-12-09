@@ -46,7 +46,12 @@
 
       <aside class="panel">
         <p class="panel-kicker">LABORATORIO NEWTONIANO</p>
-        <h3>Prepara el disparo</h3>
+        <h3>Carga la maqueta</h3>
+        <div class="crank-control">
+          <div class="crank-readout"><span>Manivela de rearme</span><output id="charge-out">0%</output></div>
+          <progress id="charge" max="100" value="0"></progress>
+          <button id="crank" class="crank-button">↻ Girar manivela ¼ vuelta</button>
+        </div>
         <label>Fuerza del resorte <output id="force-out">12 N</output>
           <input id="force" type="range" min="4" max="20" value="12" step="1">
         </label>
@@ -54,7 +59,7 @@
           <input id="mass" type="range" min="60" max="240" value="120" step="20">
         </label>
         <div class="actions">
-          <button id="fire" class="fire">Cargar y disparar</button>
+          <button id="fire" class="fire" disabled>Soltar esfera</button>
           <button id="reset">Reiniciar</button>
         </div>
         <div class="telemetry">
@@ -62,7 +67,7 @@
           <div><span>Carrito</span><strong id="cart-speed">← 0.00 m/s</strong></div>
           <div><span>Par de fuerzas</span><strong id="pair-force">± 12 N</strong></div>
         </div>
-        <p id="status" class="status" role="status">Ajusta las variables y dispara la esfera.</p>
+        <p id="status" class="status" role="status">Gira cuatro veces la manivela frontal para cargar el mecanismo.</p>
         <label class="vectors"><input id="vectors" type="checkbox" checked> Mostrar vectores de fuerza</label>
       </aside>
     </section>
@@ -71,13 +76,14 @@
       <div>
         <p class="eyebrow">ANATOMÍA DEL EQUIPO</p>
         <h2>La vitrina, pieza por pieza</h2>
-        <p>El modelo reproduce el gabinete amarillo, el riel, el carrito con tubo curvo, la esfera, el mecanismo de disparo y las canastillas de la maqueta original.</p>
+        <p>El modelo reproduce el gabinete amarillo, la manivela frontal, el riel, el carrito con tubo curvo, la esfera y las dos canastillas de la maqueta original.</p>
       </div>
       <div id="parts" class="parts">
         <button data-part="cart"><b>01</b><span>Carrito móvil</span></button>
         <button data-part="launcher"><b>02</b><span>Lanzador y esfera</span></button>
         <button data-part="track"><b>03</b><span>Riel horizontal</span></button>
         <button data-part="targets"><b>04</b><span>Canastillas</span></button>
+        <button data-part="crank"><b>05</b><span>Manivela de rearme</span></button>
       </div>
       <div class="part-copy"><p id="part-name">Selecciona una pieza</p><p id="part-description">Pulsa una de las partes para localizarla en el modelo y conocer su función.</p></div>
     </section>

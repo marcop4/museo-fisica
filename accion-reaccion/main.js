@@ -3,94 +3,215 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import './style.css';
 
 const descriptions = {
-  cart: ['Carrito móvil', 'Se desplaza sobre ruedas con muy poco rozamiento. Al impulsar la esfera hacia la derecha recibe, al mismo tiempo, una fuerza hacia la izquierda.'],
-  launcher: ['Lanzador y esfera', 'El resorte transfiere impulso a la esfera. Durante el contacto, esfera y lanzador se ejercen fuerzas de igual magnitud y sentidos opuestos.'],
-  track: ['Riel horizontal', 'Guía el movimiento en una sola dirección y permite comparar claramente los desplazamientos opuestos.'],
-  targets: ['Canastillas', 'Reciben la esfera al final de su recorrido. Sus mallas rojas hacen visible la dirección del lanzamiento en la vitrina.']
+  cart: ['Carrito móvil', 'El bastidor oscuro corre sobre cuatro ruedas acanaladas. Al lanzar la esfera hacia la derecha, todo este conjunto retrocede hacia la izquierda.'],
+  launcher: ['Tubo impulsor y esfera', 'El tubo rojo en J conduce la esfera hasta la salida horizontal. La palanca superior libera la energía almacenada por la manivela.'],
+  track: ['Riel horizontal', 'Dos guías metálicas mantienen el carrito alineado y reducen el rozamiento para que el retroceso sea visible.'],
+  targets: ['Canastillas de malla', 'La cesta derecha recibe la esfera del disparo horizontal. La cesta superior y el tubo vertical permiten recuperarla y volver a cargar el equipo.'],
+  crank: ['Manivela de rearme', 'La manivela frontal inferior se gira en el sentido de la flecha azul. Mediante el eje y el cable interno tensa el mecanismo antes de soltar la esfera.']
 };
 
 const viewport = document.querySelector('#scene');
+const fallback = document.querySelector('#fallback');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
-catch { document.querySelector('#fallback').hidden = false; }
+catch { fallback.hidden = false; }
 
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.05;
   viewport.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d100e);
-  scene.fog = new THREE.Fog(0x0d100e, 12, 25);
-  const camera = new THREE.PerspectiveCamera(34, 1, .1, 40);
-  camera.position.set(7.2, 4.6, 8.4);
+  scene.background = new THREE.Color(0x0b0d0c);
+  const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 50);
+  camera.position.set(6.8, 4.5, 11.8);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 1.8, 0); controls.enablePan = false; controls.minDistance = 5; controls.maxDistance = 15; controls.update(); controls.saveState();
+  controls.target.set(0, 3.15, 0);
+  controls.enablePan = false;
+  controls.minDistance = 7;
+  controls.maxDistance = 18;
+  controls.maxPolarAngle = Math.PI * 0.68;
+  controls.update();
+  controls.saveState();
 
-  scene.add(new THREE.HemisphereLight(0xfff6d9, 0x202b2a, 2.1));
-  const key = new THREE.DirectionalLight(0xfff0ce, 3.3); key.position.set(5, 9, 5); key.castShadow = true; scene.add(key);
-  const rim = new THREE.DirectionalLight(0x58c6d5, 1.6); rim.position.set(-5, 4, -3); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xfff6d2, 0x202624, 2.3));
+  const key = new THREE.DirectionalLight(0xfff2d5, 3.4);
+  key.position.set(4, 9, 8); key.castShadow = true; scene.add(key);
+  const fill = new THREE.DirectionalLight(0x5cc8d4, 1.05);
+  fill.position.set(-6, 4, 4); scene.add(fill);
 
-  const mat = {
-    yellow: new THREE.MeshStandardMaterial({ color: 0xe4c817, roughness: .35, metalness: .15 }),
-    red: new THREE.MeshStandardMaterial({ color: 0xc83b2d, roughness: .38, metalness: .22 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xaeb7b8, roughness: .25, metalness: .8 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x292a27, roughness: .52, metalness: .45 }),
-    rubber: new THREE.MeshStandardMaterial({ color: 0x151514, roughness: .82 }),
-    ball: new THREE.MeshStandardMaterial({ color: 0xeee5cb, roughness: .3, metalness: .05 }),
-    floor: new THREE.MeshStandardMaterial({ color: 0x171a18, roughness: .92 }),
-    vectorA: new THREE.MeshBasicMaterial({ color: 0x49b9c7 }),
-    vectorB: new THREE.MeshBasicMaterial({ color: 0xf0ce22 })
+  const mats = {
+    yellow: new THREE.MeshStandardMaterial({ color: 0xe6cd18, roughness: 0.3, metalness: 0.14 }),
+    yellowEdge: new THREE.MeshStandardMaterial({ color: 0xbca80c, roughness: 0.38, metalness: 0.2 }),
+    red: new THREE.MeshStandardMaterial({ color: 0xb92d29, roughness: 0.32, metalness: 0.28 }),
+    redDark: new THREE.MeshStandardMaterial({ color: 0x761b1c, roughness: 0.43, metalness: 0.32 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xc0c8c7, roughness: 0.2, metalness: 0.87 }),
+    steelDark: new THREE.MeshStandardMaterial({ color: 0x6f7573, roughness: 0.27, metalness: 0.78 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x241f1d, roughness: 0.48, metalness: 0.48 }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x161514, roughness: 0.82 }),
+    ball: new THREE.MeshStandardMaterial({ color: 0xe7dec4, roughness: 0.26, metalness: 0.12 }),
+    white: new THREE.MeshStandardMaterial({ color: 0xe9e8e0, roughness: 0.76 }),
+    navy: new THREE.MeshStandardMaterial({ color: 0x163c59, roughness: 0.68 }),
+    cyan: new THREE.MeshStandardMaterial({ color: 0x2f9eb2, roughness: 0.45 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x181a19, roughness: 0.95 }),
+    forceA: new THREE.MeshBasicMaterial({ color: 0x47c4ce }),
+    forceB: new THREE.MeshBasicMaterial({ color: 0xf0d42d })
   };
+
   const assemblies = {};
   for (const id of Object.keys(descriptions)) { assemblies[id] = new THREE.Group(); scene.add(assemblies[id]); }
-  function mesh(parent, geometry, material, pos=[0,0,0], rot=[0,0,0]) { const m=new THREE.Mesh(geometry,material); m.position.set(...pos); m.rotation.set(...rot); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m; }
-  function rod(parent,a,b,r,material){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),d=bv.clone().sub(av);const m=mesh(parent,new THREE.CylinderGeometry(r,r,d.length(),18),material,av.clone().addScaledVector(d,.5).toArray());m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
-  function arrow(parent, colorMat, dir, x){ const g=new THREE.Group(); mesh(g,new THREE.CylinderGeometry(.035,.035,1.05,14),colorMat,[dir*.53,0,0],[0,0,Math.PI/2]); mesh(g,new THREE.ConeGeometry(.11,.28,20),colorMat,[dir*1.16,0,0],[0,0,dir>0?-Math.PI/2:Math.PI/2]); g.position.set(x,2.25,.62); parent.add(g); return g; }
+  const fixed = new THREE.Group(); scene.add(fixed);
 
-  mesh(scene,new THREE.PlaneGeometry(24,18),mat.floor,[0,0,0],[-Math.PI/2,0,0]);
-  // Gabinete amarillo observado en la vitrina.
-  mesh(scene,new THREE.BoxGeometry(9,.18,3.8),mat.yellow,[0,.1,0]);
-  mesh(scene,new THREE.BoxGeometry(9,5.4,.16),mat.yellow,[0,2.8,-1.82]);
-  mesh(scene,new THREE.BoxGeometry(.18,5.4,3.8),mat.yellow,[-4.42,2.8,0]);
-  mesh(scene,new THREE.BoxGeometry(.18,5.4,3.8),mat.yellow,[4.42,2.8,0]);
-  // Riel doble.
-  rod(assemblies.track,[-3.6,1.75,-.28],[3.55,1.75,-.28],.055,mat.steel);
-  rod(assemblies.track,[-3.6,1.75,.28],[3.55,1.75,.28],.055,mat.steel);
-  mesh(assemblies.track,new THREE.BoxGeometry(7.5,.12,.14),mat.dark,[0,1.61,-.5]);
-  mesh(assemblies.track,new THREE.BoxGeometry(7.5,.12,.14),mat.dark,[0,1.61,.5]);
-  // Carrito y ruedas.
-  const cartRoot=new THREE.Group(); assemblies.cart.add(cartRoot);
-  mesh(cartRoot,new THREE.BoxGeometry(2.05,.18,.86),mat.dark,[-.9,1.95,0]);
-  for(const x of [-1.65,-.2]) for(const z of [-.47,.47]) mesh(cartRoot,new THREE.CylinderGeometry(.17,.17,.1,24),mat.rubber,[x,1.76,z],[Math.PI/2,0,0]);
-  // Tubo rojo curvo aproximado mediante curva.
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.8,1.98,0),new THREE.Vector3(-.8,1.35,0),new THREE.Vector3(-.25,1.1,0),new THREE.Vector3(.1,1.4,0),new THREE.Vector3(.1,2.1,0)]);
-  mesh(cartRoot,new THREE.TubeGeometry(curve,48,.22,22,false),mat.red);
-  mesh(cartRoot,new THREE.CylinderGeometry(.26,.26,.4,28),mat.steel,[.1,2.12,0]);
-  // Lanzador, esfera y resorte.
-  const launchRoot=new THREE.Group(); assemblies.launcher.add(launchRoot);
-  mesh(launchRoot,new THREE.CylinderGeometry(.22,.22,1.45,28),mat.red,[.1,2.98,0]);
-  mesh(launchRoot,new THREE.CylinderGeometry(.31,.31,.18,28),mat.steel,[.1,2.45,0]);
-  const ball=mesh(launchRoot,new THREE.SphereGeometry(.19,28,20),mat.ball,[.1,3.82,0]);
-  // Canastillas de malla estilizada.
-  function basket(x,y,flip=1){const g=new THREE.Group();assemblies.targets.add(g);g.position.set(x,y,0);mesh(g,new THREE.BoxGeometry(.85,.08,.85),mat.red,[0,.48,0]);mesh(g,new THREE.BoxGeometry(.08,1,.85),mat.red,[flip*.42,0,0]);for(let i=-3;i<=3;i++)rod(g,[-.38,i*.12,-.42],[-.38,i*.12,.42],.009,mat.red);for(let i=-3;i<=3;i++)rod(g,[-.38,-.4,i*.12],[-.38,.4,i*.12],.009,mat.red);}
-  basket(3.75,3.7,1); basket(3.95,.85,-1);
-  const vectors=new THREE.Group(); scene.add(vectors); arrow(vectors,mat.vectorA,1,.4); arrow(vectors,mat.vectorB,-1,-.3);
+  function mesh(parent, geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) {
+    const object = new THREE.Mesh(geometry, material);
+    object.position.set(...position); object.rotation.set(...rotation);
+    object.castShadow = true; object.receiveShadow = true; parent.add(object);
+    return object;
+  }
+  function rod(parent, start, end, radius, material, sides = 18) {
+    const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end), delta = b.clone().sub(a);
+    const object = mesh(parent, new THREE.CylinderGeometry(radius, radius, delta.length(), sides), material, a.clone().addScaledVector(delta, 0.5).toArray());
+    object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+    return object;
+  }
+  function tube(parent, points, radius, material) {
+    return mesh(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 64, radius, 24, false), material);
+  }
+  function arrow(parent, direction, material) {
+    const group = new THREE.Group();
+    mesh(group, new THREE.CylinderGeometry(0.035, 0.035, 0.85, 12), material, [direction * 0.43, 0, 0], [0, 0, Math.PI / 2]);
+    mesh(group, new THREE.ConeGeometry(0.11, 0.25, 18), material, [direction * 0.98, 0, 0], [0, 0, direction > 0 ? -Math.PI / 2 : Math.PI / 2]);
+    parent.add(group); return group;
+  }
 
-  const clock=new THREE.Clock(); let shot=false,elapsed=0,force=12,mass=.12; const cartMass=1.25;
-  const fire=document.querySelector('#fire'), reset=document.querySelector('#reset');
-  function resetSim(){shot=false;elapsed=0;ball.position.set(.1,3.82,0);cartRoot.position.x=0;launchRoot.position.x=0;vectors.position.x=0;document.querySelector('#ball-speed').textContent='0.00 m/s →';document.querySelector('#cart-speed').textContent='← 0.00 m/s';document.querySelector('#status').textContent='Ajusta las variables y dispara la esfera.';fire.disabled=false;}
-  function shoot(){resetSim();shot=true;fire.disabled=true;document.querySelector('#status').textContent='Acción hacia la derecha y reacción simultánea hacia la izquierda.';}
-  fire.addEventListener('click',shoot); reset.addEventListener('click',resetSim);
-  document.querySelector('#force').addEventListener('input',e=>{force=+e.target.value;document.querySelector('#force-out').textContent=`${force} N`;document.querySelector('#pair-force').textContent=`± ${force} N`;});
-  document.querySelector('#mass').addEventListener('input',e=>{mass=+e.target.value/1000;document.querySelector('#mass-out').textContent=`${e.target.value} g`;});
-  document.querySelector('#vectors').addEventListener('change',e=>vectors.visible=e.target.checked);
-  document.querySelector('#zoom-in').onclick=()=>{camera.position.multiplyScalar(.86)}; document.querySelector('#zoom-out').onclick=()=>{camera.position.multiplyScalar(1.14)}; document.querySelector('#reset-view').onclick=()=>controls.reset();
-  function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()} window.addEventListener('resize',resize);resize();
-  function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);if(shot){elapsed+=dt;const impulse=force*.16;const vb=impulse/mass,vc=impulse/cartMass;ball.position.x=.1+Math.min(vb*elapsed*.32,3.45);cartRoot.position.x=-Math.min(vc*elapsed*.32,1.25);launchRoot.position.x=cartRoot.position.x;vectors.position.x=cartRoot.position.x;document.querySelector('#ball-speed').textContent=`${vb.toFixed(2)} m/s →`;document.querySelector('#cart-speed').textContent=`← ${vc.toFixed(2)} m/s`;if(ball.position.x>=3.5){shot=false;fire.disabled=false;document.querySelector('#status').textContent='La esfera llegó a la canastilla. El carrito retrocedió menos porque su masa es mayor.';}}controls.update();renderer.render(scene,camera)}animate();
+  mesh(scene, new THREE.PlaneGeometry(24, 20), mats.floor, [0, -0.2, 0], [-Math.PI / 2, 0, 0]);
+  mesh(fixed, new THREE.BoxGeometry(8.7, 0.24, 2.75), mats.yellow, [0, 0.18, 0]);
+  mesh(fixed, new THREE.BoxGeometry(8.7, 6.65, 0.20), mats.yellow, [0, 3.48, -1.25]);
+  mesh(fixed, new THREE.BoxGeometry(0.25, 6.7, 2.7), mats.yellowEdge, [-4.23, 3.48, 0]);
+  mesh(fixed, new THREE.BoxGeometry(0.25, 6.7, 2.7), mats.yellowEdge, [4.23, 3.48, 0]);
+  mesh(fixed, new THREE.BoxGeometry(8.7, 0.28, 2.7), mats.yellowEdge, [0, 6.78, 0]);
+  mesh(fixed, new THREE.BoxGeometry(8.6, 0.66, 2.76), mats.yellow, [0, 0.58, 0]);
+  mesh(fixed, new THREE.BoxGeometry(8.2, 0.12, 2.35), mats.yellowEdge, [0, 0.92, 0]);
 
-  document.querySelector('#parts').addEventListener('click',e=>{const b=e.target.closest('button[data-part]');if(!b)return;document.querySelectorAll('#parts button').forEach(x=>x.classList.toggle('active',x===b));const [name,copy]=descriptions[b.dataset.part];document.querySelector('#part-name').textContent=name;document.querySelector('#part-description').textContent=copy;Object.entries(assemblies).forEach(([id,g])=>g.scale.setScalar(id===b.dataset.part?1.035:1));});
+  const placard = new THREE.Group(); fixed.add(placard); placard.position.set(-2.15, 4.75, -1.08);
+  mesh(placard, new THREE.BoxGeometry(2.22, 2.26, 0.05), mats.white);
+  mesh(placard, new THREE.BoxGeometry(2.22, 0.40, 0.06), mats.navy, [0, -0.93, 0.035]);
+  mesh(placard, new THREE.BoxGeometry(1.45, 0.47, 0.065), mats.cyan, [0.37, 0.72, 0.04]);
+  for (let i = 0; i < 8; i++) mesh(placard, new THREE.BoxGeometry(1.6 - (i % 3) * 0.12, 0.025, 0.07), mats.steelDark, [0, 0.33 - i * 0.13, 0.045]);
+
+  mesh(assemblies.track, new THREE.BoxGeometry(7.15, 0.14, 0.54), mats.black, [0, 2.43, -0.02]);
+  rod(assemblies.track, [-3.48, 2.62, -0.31], [3.48, 2.62, -0.31], 0.055, mats.steel);
+  rod(assemblies.track, [-3.48, 2.62, 0.31], [3.48, 2.62, 0.31], 0.055, mats.steel);
+  for (const x of [-3.55, 3.55]) {
+    mesh(assemblies.track, new THREE.BoxGeometry(0.18, 0.68, 0.72), mats.black, [x, 2.25, 0]);
+    rod(assemblies.track, [x, 1.93, -0.25], [x, 1.93, 0.25], 0.055, mats.steel);
+  }
+
+  const carriage = new THREE.Group(); assemblies.cart.add(carriage);
+  mesh(carriage, new THREE.BoxGeometry(3.55, 0.16, 0.74), mats.black, [0.55, 2.78, 0]);
+  mesh(carriage, new THREE.BoxGeometry(1.15, 0.22, 0.82), mats.redDark, [0.98, 2.90, 0]);
+  for (const x of [-0.83, 1.94]) for (const z of [-0.43, 0.43]) {
+    mesh(carriage, new THREE.CylinderGeometry(0.18, 0.18, 0.12, 28), mats.rubber, [x, 2.64, z], [Math.PI / 2, 0, 0]);
+    mesh(carriage, new THREE.CylinderGeometry(0.075, 0.075, 0.13, 22), mats.steel, [x, 2.64, z], [Math.PI / 2, 0, 0]);
+  }
+  tube(carriage, [[0.30,2.58,0],[0.30,1.90,0],[0.58,1.52,0],[1.18,1.38,0],[1.78,1.42,0]], 0.22, mats.red);
+  mesh(carriage, new THREE.CylinderGeometry(0.23, 0.23, 0.52, 28), mats.red, [0.30, 2.84, 0]);
+  mesh(carriage, new THREE.CylinderGeometry(0.27, 0.27, 0.18, 28), mats.steel, [0.30, 2.51, 0]);
+  mesh(carriage, new THREE.CylinderGeometry(0.27, 0.27, 0.18, 28), mats.steel, [1.78, 1.42, 0], [0, 0, Math.PI / 2]);
+  rod(carriage, [2.05, 1.43, 0], [2.05, 2.40, 0], 0.045, mats.steelDark);
+  mesh(carriage, new THREE.BoxGeometry(0.34, 0.40, 0.22), mats.steelDark, [2.05, 1.62, 0]);
+
+  const trigger = new THREE.Group(); carriage.add(trigger); trigger.position.set(0.55, 3.02, 0);
+  mesh(trigger, new THREE.BoxGeometry(2.75, 0.13, 0.34), mats.black, [0.48, 0, 0], [0, 0, 0.035]);
+  mesh(trigger, new THREE.CylinderGeometry(0.11, 0.11, 0.38, 20), mats.steel, [-0.78, 0, 0], [Math.PI / 2, 0, 0]);
+
+  const launcherMoving = new THREE.Group(); assemblies.launcher.add(launcherMoving);
+  const ball = mesh(launcherMoving, new THREE.SphereGeometry(0.16, 28, 22), mats.ball, [2.30, 2.96, 0]);
+  mesh(launcherMoving, new THREE.CylinderGeometry(0.10, 0.10, 0.54, 22), mats.steel, [2.03, 2.96, 0], [0, 0, Math.PI / 2]);
+
+  const upper = new THREE.Group(); assemblies.targets.add(upper); upper.position.set(0.62, 5.18, 0);
+  mesh(upper, new THREE.CylinderGeometry(0.23, 0.23, 1.45, 30), mats.red, [0, -0.18, 0]);
+  mesh(upper, new THREE.CylinderGeometry(0.27, 0.27, 0.17, 30), mats.steel, [0, -0.88, 0]);
+  mesh(upper, new THREE.CylinderGeometry(0.27, 0.27, 0.17, 30), mats.steel, [0, 0.52, 0]);
+  mesh(upper, new THREE.CylinderGeometry(0.52, 0.26, 0.48, 4), mats.redDark, [0, 0.98, 0], [0, Math.PI / 4, 0]);
+  for (let i = -3; i <= 3; i++) {
+    rod(upper, [-0.43, 0.76, i * 0.12], [0.43, 1.25, i * 0.12], 0.012, mats.red);
+    rod(upper, [i * 0.12, 0.76, -0.43], [i * 0.12, 1.25, 0.43], 0.012, mats.red);
+  }
+
+  const rightBasket = new THREE.Group(); assemblies.targets.add(rightBasket); rightBasket.position.set(3.72, 2.44, 0);
+  const basketCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0,-0.55,-0.5),new THREE.Vector3(-0.38,0,-0.5),new THREE.Vector3(0,0.55,-0.5)]);
+  mesh(rightBasket, new THREE.TubeGeometry(basketCurve, 30, 0.055, 12, false), mats.red);
+  for (let i = -4; i <= 4; i++) rod(rightBasket, [0, i * 0.12, -0.48], [-0.35 + Math.abs(i) * 0.045, i * 0.12, 0.48], 0.011, mats.red);
+  for (let i = -3; i <= 3; i++) rod(rightBasket, [-0.35, -0.48, i * 0.14], [-0.35, 0.48, i * 0.14], 0.011, mats.red);
+
+  const crankAssembly = assemblies.crank; crankAssembly.position.set(0, 0.72, 1.48);
+  const crankRotor = new THREE.Group(); crankAssembly.add(crankRotor);
+  mesh(crankRotor, new THREE.CylinderGeometry(0.12, 0.12, 0.34, 24), mats.black, [0, 0, 0], [Math.PI / 2, 0, 0]);
+  rod(crankRotor, [0, 0, 0.18], [0.45, -0.40, 0.18], 0.055, mats.steelDark);
+  mesh(crankRotor, new THREE.CylinderGeometry(0.075, 0.075, 0.38, 20), mats.rubber, [0.45, -0.40, 0.35], [Math.PI / 2, 0, 0]);
+  const arrowCurve = new THREE.EllipseCurve(0, 0, 0.52, 0.52, 0.25, 2.45, false, 0);
+  const arrowPoints = arrowCurve.getPoints(30).map(p => new THREE.Vector3(p.x, p.y, -0.06));
+  mesh(crankAssembly, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arrowPoints), 30, 0.035, 10, false), mats.cyan, [0, 0.12, 0]);
+
+  const vectors = new THREE.Group(); scene.add(vectors); vectors.position.set(1.65, 3.38, 0.65);
+  const actionArrow = arrow(vectors, 1, mats.forceA); actionArrow.position.x = 0.25;
+  const reactionArrow = arrow(vectors, -1, mats.forceB); reactionArrow.position.x = -0.25;
+
+  const fireButton = document.querySelector('#fire'), crankButton = document.querySelector('#crank'), resetButton = document.querySelector('#reset');
+  const chargeBar = document.querySelector('#charge'), chargeOut = document.querySelector('#charge-out'), status = document.querySelector('#status');
+  let force = 12, mass = 0.12, charge = 0, crankTarget = 0, firing = false, elapsed = 0;
+  const cartMass = 1.25;
+
+  function setCharge(next) {
+    charge = Math.min(100, next); chargeBar.value = charge; chargeOut.textContent = `${charge}%`;
+    fireButton.disabled = charge < 100 || firing; crankButton.disabled = charge >= 100 || firing;
+    if (charge === 100) status.textContent = 'Mecanismo listo. Suelta la esfera para observar el par acción–reacción.';
+    else if (charge > 0) status.textContent = `Resorte cargado al ${charge}%. Continúa girando la manivela.`;
+  }
+  function resetSimulation() {
+    firing = false; elapsed = 0; charge = 0; crankTarget = 0; crankRotor.rotation.z = 0;
+    carriage.position.x = 0; launcherMoving.position.x = 0; vectors.position.x = 1.65; ball.position.set(2.30, 2.96, 0); trigger.rotation.z = 0.035;
+    document.querySelector('#ball-speed').textContent = '0.00 m/s →'; document.querySelector('#cart-speed').textContent = '← 0.00 m/s';
+    status.textContent = 'Gira cuatro veces la manivela frontal para cargar el mecanismo.'; setCharge(0);
+  }
+  crankButton.addEventListener('click', () => { crankTarget -= Math.PI / 2; setCharge(charge + 25); });
+  fireButton.addEventListener('click', () => {
+    if (charge < 100) return; firing = true; elapsed = 0; fireButton.disabled = true; crankButton.disabled = true;
+    trigger.rotation.z = -0.10; status.textContent = 'La esfera sale a la derecha y el carrito recibe al mismo tiempo la reacción hacia la izquierda.';
+  });
+  resetButton.addEventListener('click', resetSimulation);
+  document.querySelector('#force').addEventListener('input', event => { force = +event.target.value; document.querySelector('#force-out').textContent = `${force} N`; document.querySelector('#pair-force').textContent = `± ${force} N`; });
+  document.querySelector('#mass').addEventListener('input', event => { mass = +event.target.value / 1000; document.querySelector('#mass-out').textContent = `${event.target.value} g`; });
+  document.querySelector('#vectors').addEventListener('change', event => { vectors.visible = event.target.checked; });
+  document.querySelector('#zoom-in').addEventListener('click', () => camera.position.multiplyScalar(0.86));
+  document.querySelector('#zoom-out').addEventListener('click', () => camera.position.multiplyScalar(1.14));
+  document.querySelector('#reset-view').addEventListener('click', () => controls.reset());
+
+  document.querySelector('#parts').addEventListener('click', event => {
+    const button = event.target.closest('button[data-part]'); if (!button) return;
+    document.querySelectorAll('#parts button').forEach(item => item.classList.toggle('active', item === button));
+    const [name, copy] = descriptions[button.dataset.part]; document.querySelector('#part-name').textContent = name; document.querySelector('#part-description').textContent = copy;
+    Object.entries(assemblies).forEach(([id, group]) => group.scale.setScalar(id === button.dataset.part ? 1.025 : 1));
+  });
+
+  const clock = new THREE.Clock();
+  function resize() { const width = viewport.clientWidth, height = viewport.clientHeight; renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', resize); resize(); resetSimulation();
+  function animate() {
+    requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.033);
+    crankRotor.rotation.z += (crankTarget - crankRotor.rotation.z) * Math.min(1, dt * 12);
+    if (firing) {
+      elapsed += dt; const impulse = force * 0.13, ballSpeed = impulse / mass, cartSpeed = impulse / cartMass;
+      const ballTravel = Math.min(ballSpeed * elapsed * 0.32, 1.25), cartTravel = Math.min(cartSpeed * elapsed * 0.32, 0.92);
+      ball.position.x = 2.30 + ballTravel; carriage.position.x = -cartTravel; vectors.position.x = 1.65 - cartTravel;
+      document.querySelector('#ball-speed').textContent = `${ballSpeed.toFixed(2)} m/s →`; document.querySelector('#cart-speed').textContent = `← ${cartSpeed.toFixed(2)} m/s`;
+      if (ballTravel >= 1.25) { firing = false; status.textContent = 'La canastilla recibió la esfera. El carrito retrocedió menos porque posee mayor masa. Reinicia para repetir.'; }
+    }
+    controls.update(); renderer.render(scene, camera);
+  }
+  animate();
 }

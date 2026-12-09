@@ -311,7 +311,7 @@
       "salaId": "mecanica",
       "estado": "activa",
       "ruta_simulador": "./accion-reaccion/",
-      "imagen": null,
+      "imagen": "./accion-reaccion/public/images/maqueta.svg",
       "formula": "F⃗₁₂ = −F⃗₂₁  (Tercera ley de Newton)",
       "firma": "Desler",
       "descripcion": "Un carrito dispara una esfera horizontalmente y retrocede en sentido contrario, haciendo visible el par de fuerzas de acción y reacción.",
