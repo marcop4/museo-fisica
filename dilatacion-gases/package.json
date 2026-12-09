@@ -1,0 +1,18 @@
+{
+  "name": "museo-dilatacion-gases",
+  "version": "1.0.0",
+  "description": "Simulador 3D interactivo de dilatación de gases y Ley de Charles",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
